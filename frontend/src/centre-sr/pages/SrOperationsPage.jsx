@@ -122,37 +122,6 @@ const SrOperationsPage = () => {
                     />
                 </div>
 
-                {/* Optional Mini-Month Picker in Filter Bar if they still need to change it */}
-                <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-2xl border-2 border-slate-100">
-                    <select
-                        className="bg-transparent px-3 py-2 font-black text-[#004d40] outline-none"
-                        value={month}
-                        onChange={(e) => {
-                            const m = parseInt(e.target.value);
-                            setMonth(m);
-                            updateUrl(m, year, activeTab);
-                        }}
-                    >
-                        {[...Array(12)].map((_, i) => (
-                            <option key={i + 1} value={i + 1}>
-                                {new Date(0, i).toLocaleString('fr-FR', { month: 'short' })}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        className="bg-transparent px-3 py-2 font-black text-slate-500 outline-none"
-                        value={year}
-                        onChange={(e) => {
-                            const y = parseInt(e.target.value);
-                            setYear(y);
-                            updateUrl(month, y, activeTab);
-                        }}
-                    >
-                        {[currentYear - 1, currentYear, currentYear + 1].map(y => (
-                            <option key={y} value={y}>{y}</option>
-                        ))}
-                    </select>
-                </div>
             </div>
 
             {/* Tabs Navigation - Hidden for Costs SR as requested */}

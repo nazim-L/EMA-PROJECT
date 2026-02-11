@@ -14,6 +14,27 @@ const CostForm = ({ month, year, searchTerm = '', filterSr = '' }) => {
         fetchData();
     }, [month, year]);
 
+    // Reset when SR filter changes
+    useEffect(() => {
+        if (filterSr) {
+            resetInputs();
+        }
+    }, [filterSr]);
+
+    const resetInputs = () => {
+        setData(prev => prev.map(item => ({
+            ...item,
+            cost_energy_da: '',
+            cost_spare_parts_da: '',
+            cost_small_equipment_da: '',
+            cost_tools_equipment_da: '',
+            cost_external_repairs_da: '',
+            cost_fuel_lubricants_da: '',
+            cost_epi_da: '',
+            cost_hardware_tools_da: '',
+        })));
+    };
+
     const fetchData = async () => {
         setLoading(true);
         setError(null);
@@ -96,8 +117,11 @@ const CostForm = ({ month, year, searchTerm = '', filterSr = '' }) => {
             };
 
             await apiSr.post('/costs', payload);
-            setSuccess("Données de coûts enregistrées avec succès !");
-            fetchData();
+            setSuccess("Données enregistrées et formulaire réinitialisé !");
+
+            // Reset as requested
+            resetInputs();
+
             setTimeout(() => setSuccess(null), 3000);
         } catch (err) {
             console.error("Error saving costs", err);
