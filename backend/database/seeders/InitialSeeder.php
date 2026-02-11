@@ -1,0 +1,71 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use App\Models\Role;
+use App\Models\Dg;
+use App\Models\Zone;
+use App\Models\Unite;
+use App\Models\Centre;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+
+class InitialSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // 1. Roles
+        $adminRole = Role::firstOrCreate(['slug' => 'admin_centre'], ['name' => 'Admin Centre']);
+        $srAdminRole = Role::firstOrCreate(['slug' => 'centre_sr_admin'], ['name' => 'Admin Centre SR']);
+
+        // 2. Hierarchy for ONA
+        $dg = Dg::firstOrCreate(['code' => 'DG_ONA'], [
+            'name' => 'Direction Générale ONA',
+            'code' => 'DG_ONA',
+            'address' => 'Alger'
+        ]);
+
+        $zone = Zone::firstOrCreate(['code' => 'ZONE_OUEST'], [
+            'dg_id' => $dg->id,
+            'name' => 'Zone Ouest'
+        ]);
+
+        $unite = Unite::firstOrCreate(['code' => 'U_ALGER'], [
+            'zone_id' => $zone->id,
+            'name' => 'Unité Alger'
+        ]);
+
+        $centre = Centre::firstOrCreate(['code' => 'C_ALGER_C'], [
+            'unite_id' => $unite->id,
+            'name' => 'Centre Alger Centre',
+            'wilaya_name' => 'Alger',
+            'wilaya_code' => '16'
+        ]);
+
+        $centreSr = \App\Models\CentreSr::firstOrCreate(['code' => 'CS_ALGER_C'], [
+            'unite_id' => $unite->id,
+            'name' => 'Centre SR Alger',
+        ]);
+
+        // 3. Users
+
+        // User 1: Niveau Centre (centretst@gmail.com)
+        User::updateOrCreate(['email' => 'centretst@gmail.com'], [
+            'name' => 'Admin Centre Test',
+            'password' => Hash::make('password'),
+            'role_id' => $adminRole->id,
+            'centre_id' => $centre->id,
+            'is_active' => true
+        ]);
+
+        // User 2: Centre SR (centresrtst@gmail.com) - Explicit Name
+        User::updateOrCreate(['email' => 'centresrtst@gmail.com'], [
+            'name' => 'Admin SR Test',
+            'password' => Hash::make('password'),
+            'role_id' => $srAdminRole->id,
+            'centre_sr_id' => $centreSr->id,
+            'is_active' => true
+        ]);
+    }
+}

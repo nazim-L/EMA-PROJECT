@@ -1,0 +1,94 @@
+import React from 'react';
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../auth/AuthProvider';
+import {
+    Building2,
+    CalendarDays,
+    BarChart3,
+    MapPin,
+    LogOut,
+    UserCircle2,
+    ChevronRight,
+    LayoutDashboard
+} from 'lucide-react';
+
+const CentreLayout = () => {
+    const { user, logout } = useAuth();
+    const location = useLocation();
+
+    const menuItems = [
+        { path: '/dashboard', label: 'T. de Bord', icon: LayoutDashboard },
+        { path: '/communes', label: 'Communes', icon: Building2 },
+        { path: '/daily', label: 'Quotidien', icon: CalendarDays },
+        { path: '/weekly', label: 'Hebdomadaire', icon: BarChart3 },
+        { path: '/points-noirs', label: 'Points Noirs', icon: MapPin },
+    ];
+
+    return (
+        <div className="flex min-h-screen bg-slate-50 text-black font-sans">
+            {/* Sidebar */}
+            <aside className="w-72 bg-gradient-to-b from-ona-green to-[#006400] text-white flex flex-col sticky top-0 h-screen shadow-2xl z-50">
+                <div className="p-8 border-b border-white/10">
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-inner group transition-transform hover:scale-110">
+                            <span className="text-ona-green font-black text-2xl ona-title">ONA</span>
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-xl font-extrabold tracking-tight ona-title">EMA</span>
+                            <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-white/60">Gestion Exploitation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <nav className="flex-1 p-6 space-y-2 overflow-y-auto">
+                    {menuItems.map(item => {
+                        const Icon = item.icon;
+                        const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
+                        return (
+                            <Link
+                                key={item.path}
+                                to={item.path}
+                                className={`flex items-center justify-between px-5 py-4 rounded-2xl font-bold transition-all duration-300 group ${isActive
+                                    ? 'bg-white text-ona-green shadow-xl translate-x-2'
+                                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-4">
+                                    <Icon className={`w-5 h-5 transition-colors ${isActive ? 'text-ona-green' : 'text-white/60 group-hover:text-white'}`} strokeWidth={2.5} />
+                                    <span className="tracking-tight">{item.label}</span>
+                                </div>
+                                {isActive && <ChevronRight className="w-4 h-4" strokeWidth={3} />}
+                            </Link>
+                        );
+                    })}
+                </nav>
+
+                <div className="p-6 border-t border-white/10 bg-black/10">
+                    <button
+                        onClick={logout}
+                        className="flex items-center gap-4 w-full px-5 py-4 rounded-2xl text-white/80 hover:bg-ona-red hover:text-white font-black transition-all duration-300 group uppercase text-xs tracking-widest"
+                    >
+                        <LogOut className="w-5 h-5 text-white/60 group-hover:text-white" strokeWidth={2.5} />
+                        Déconnexion
+                    </button>
+                    <div className="mt-6 px-5 py-4 bg-black/20 rounded-2xl border border-white/5 flex items-center gap-3">
+                        <UserCircle2 className="w-8 h-8 text-white/40" strokeWidth={1.5} />
+                        <div>
+                            <p className="text-[10px] uppercase font-black text-white/40 mb-0.5 tracking-tighter">Utilisateur Actif</p>
+                            <p className="text-sm font-extrabold text-white tracking-tight">{user?.name || 'Admin Centre'}</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            {/* Main Content */}
+            <main className="flex-1 overflow-x-hidden">
+                <div className="container mx-auto max-w-screen-2xl">
+                    <Outlet />
+                </div>
+            </main>
+        </div>
+    );
+};
+
+export default CentreLayout;
