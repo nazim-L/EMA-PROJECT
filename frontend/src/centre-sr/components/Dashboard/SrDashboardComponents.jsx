@@ -33,7 +33,7 @@ export const PerformanceChart = ({ data, title, subtitle }) => (
             <h3 className="text-xl font-black text-slate-800 uppercase tracking-tighter">{title}</h3>
             <p className="text-xs text-slate-400 font-bold uppercase mt-1">{subtitle}</p>
         </div>
-        <div className="h-[350px] w-full">
+        <div className="h-[350px] w-full min-h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -64,7 +64,7 @@ export const CostDistribution = ({ data, colors, total }) => (
             <p className="text-xs text-slate-400 font-bold uppercase mt-1">Répartition Financière</p>
         </div>
         <div className="flex-1 flex flex-col justify-center">
-            <div className="h-[200px] w-full">
+            <div className="h-[200px] w-full min-h-[200px]">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <Pie

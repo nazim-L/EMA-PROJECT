@@ -11,8 +11,11 @@ use App\Http\Requests\Api\V1\CentreSr\StoreHighlightsRequest;
 use App\Models\SrExploitation;
 use App\Models\SrCost;
 use App\Models\SrHighlight;
+use App\Models\Sr;
+use App\Models\SrShutdown;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 
 class MonthlyReportController extends Controller
 {
@@ -48,9 +51,25 @@ class MonthlyReportController extends Controller
             ->with('sr:id,name,code')
             ->get();
 
-        $highlights = SrHighlight::where('centre_sr_id', $user->centre_sr_id)
-            ->where('month', $month)
+        $shutdowns = SrShutdown::where(function($q) use ($month, $year) {
+            $startDate = Carbon::createFromDate($year, $month, 1)->startOfDay();
+            $endDate = $startDate->copy()->endOfMonth();
+            $q->where('start_date', '<=', $endDate)
+              ->where(function($sub) use ($startDate) {
+                  $sub->where('end_date', '>=', $startDate)
+                      ->orWhereNull('end_date');
+              });
+        })->whereHas('sr', fn($q) => $q->where('centre_sr_id', $user->centre_sr_id))
+        ->with('sr:id,name,code')
+        ->get();
+
+        $srs = Sr::where('centre_sr_id', $user->centre_sr_id)
+            ->with('pumps')
+            ->get();
+
+        $highlights = SrHighlight::where('month', $month)
             ->where('year', $year)
+            ->where('centre_sr_id', $user->centre_sr_id)
             ->first();
 
         return $this->success([
@@ -58,7 +77,9 @@ class MonthlyReportController extends Controller
             'year' => $year,
             'exploitations' => $exploitations,
             'costs' => $costs,
-            'highlights' => $highlights
+            'highlights' => $highlights,
+            'shutdowns' => $shutdowns,
+            'srs' => $srs
         ]);
     }
 
@@ -74,6 +95,44 @@ class MonthlyReportController extends Controller
         } catch (\Exception $e) {
             return $this->error($e->getMessage());
         }
+    }
+
+    public function submit(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user->centre_sr_id) return $this->error('Non autorisé', [], 403);
+
+        $month = $request->input('month');
+        $year = $request->input('year');
+
+        if (!$month || !$year) {
+            return $this->error('Mois et année requis');
+        }
+
+        $highlight = SrHighlight::where('centre_sr_id', $user->centre_sr_id)
+            ->where('month', $month)
+            ->where('year', $year)
+            ->first();
+
+        if (!$highlight) {
+            // Create a record if it doesn't exist, just to mark as submitted
+            $highlight = SrHighlight::create([
+                'centre_sr_id' => $user->centre_sr_id,
+                'month' => $month,
+                'year' => $year,
+            ]);
+        }
+
+        if ($highlight->submitted_at) {
+            return $this->error('Ce rapport a déjà été envoyé à l\'unité');
+        }
+
+        $highlight->update([
+            'submitted_at' => now(),
+            'signature' => 'SIG-' . strtoupper(bin2hex(random_bytes(4))) . '-' . $user->id
+        ]);
+
+        return $this->success($highlight, 'Rapport envoyé avec succès à l\'unité');
     }
 
     public function storeCosts(StoreCostsRequest $request)

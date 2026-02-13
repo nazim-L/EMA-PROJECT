@@ -103,6 +103,7 @@ Route::prefix('v1/centre-sr')->middleware(['auth:sanctum'])->group(function () {
     Route::post('/exploitation', [MonthlyReportController::class, 'storeExploitation']);
     Route::post('/costs', [MonthlyReportController::class, 'storeCosts']);
     Route::post('/highlights', [MonthlyReportController::class, 'storeHighlights']);
+    Route::post('/submit-report', [MonthlyReportController::class, 'submit']);
 
     // 3. Gestion des Arrêts
     Route::get('/shutdowns', [ShutdownController::class, 'index']);

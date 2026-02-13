@@ -156,6 +156,7 @@ const SrOperationsPage = () => {
                         key={`consolidated-${month}-${year}`}
                         month={month}
                         year={year}
+                        searchTerm={searchTerm}
                         filterSr={filterSr}
                         filterDate={filterDate}
                         onBack={() => setShowConsolidated(false)}

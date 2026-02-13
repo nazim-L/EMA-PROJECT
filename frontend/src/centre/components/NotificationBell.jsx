@@ -11,7 +11,7 @@ export default function NotificationBell() {
 
     const fetchNotifications = async () => {
         try {
-            const response = await axios.get('/centre/notifications');
+            const response = await axios.get('/notifications');
             if (response.data.success) {
                 setNotifications(response.data.data.notifications);
                 setUnreadCount(response.data.data.unread_count);
@@ -41,7 +41,7 @@ export default function NotificationBell() {
     const markAsRead = async (id, e) => {
         e.stopPropagation();
         try {
-            await axios.post(`/centre/notifications/${id}/read`);
+            await axios.post(`/notifications/${id}/read`);
             // Update local state purely for UI responsiveness
             setNotifications(prev => prev.map(n =>
                 n.id === id ? { ...n, read_at: new Date().toISOString() } : n
@@ -55,7 +55,7 @@ export default function NotificationBell() {
     const markAllRead = async () => {
         try {
             setLoading(true);
-            await axios.post('/centre/notifications/read-all');
+            await axios.post('/notifications/read-all');
             setNotifications(prev => prev.map(n => ({ ...n, read_at: new Date().toISOString() })));
             setUnreadCount(0);
         } finally {

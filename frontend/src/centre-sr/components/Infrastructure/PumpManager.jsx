@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import axios from '../../../api/axios-sr';
-import { Plus, Trash2, Edit2, Zap, Droplets, Check, X } from 'lucide-react';
+import { Plus, Trash2, Edit2, Zap, Droplets, Check, X, Activity } from 'lucide-react';
 
 export const PumpManager = ({ sr, onUpdate }) => {
     const [isAdding, setIsAdding] = useState(false);
@@ -12,11 +12,12 @@ export const PumpManager = ({ sr, onUpdate }) => {
         reference: '',
         power_kw: '',
         flow_rate_m3h: '',
+        hmt_m: '',
         is_active: true
     });
 
     const resetForm = () => {
-        setFormData({ reference: '', power_kw: '', flow_rate_m3h: '', is_active: true });
+        setFormData({ reference: '', power_kw: '', flow_rate_m3h: '', hmt_m: '', is_active: true });
         setIsAdding(false);
         setEditingId(null);
     };
@@ -26,6 +27,7 @@ export const PumpManager = ({ sr, onUpdate }) => {
             reference: pump.reference,
             power_kw: pump.power_kw,
             flow_rate_m3h: pump.flow_rate_m3h,
+            hmt_m: pump.hmt_m || '',
             is_active: pump.is_active
         });
         setEditingId(pump.id);
@@ -100,12 +102,21 @@ export const PumpManager = ({ sr, onUpdate }) => {
                                     className="w-full bg-slate-900/50 border border-slate-700 rounded p-2 text-sm text-white"
                                 />
                             </div>
-                            <div className="col-span-2">
+                            <div>
                                 <label className="text-[10px] text-slate-400 uppercase">Débit (m³/h)</label>
                                 <input
                                     type="number"
                                     value={formData.flow_rate_m3h}
                                     onChange={e => setFormData({ ...formData, flow_rate_m3h: e.target.value })}
+                                    className="w-full bg-slate-900/50 border border-slate-700 rounded p-2 text-sm text-white"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-[10px] text-slate-400 uppercase">HMT (m)</label>
+                                <input
+                                    type="number"
+                                    value={formData.hmt_m}
+                                    onChange={e => setFormData({ ...formData, hmt_m: e.target.value })}
                                     className="w-full bg-slate-900/50 border border-slate-700 rounded p-2 text-sm text-white"
                                 />
                             </div>
@@ -141,6 +152,10 @@ export const PumpManager = ({ sr, onUpdate }) => {
                                 <div className="flex items-center gap-2">
                                     <Droplets className="w-3 h-3 text-blue-500" />
                                     <span className="font-bold">{pump.flow_rate_m3h} m³/h</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Activity className="w-3 h-3 text-emerald-500" />
+                                    <span className="font-bold">{pump.hmt_m || '-'} m</span>
                                 </div>
                             </div>
                         </div>

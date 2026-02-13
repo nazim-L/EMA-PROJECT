@@ -16,6 +16,7 @@ class SrHighlight extends Model
         'declassed_srs' => 'array',
         'relocated_srs' => 'array',
         'rehabilitation_data' => 'array',
+        'submitted_at' => 'datetime',
     ];
 
     public function centreSr()
