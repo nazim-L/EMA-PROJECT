@@ -1,0 +1,160 @@
+import React, { useState, useEffect } from 'react';
+import { Filter, Search, X, MapPin, Building2, AlertCircle, Activity } from 'lucide-react';
+import uniteApi from '../../services/unite.api';
+
+const PointsNoirsFilters = ({ filters, onFilterChange }) => {
+    const [metadata, setMetadata] = useState({ centres: [], communes: [] });
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const fetchMetadata = async () => {
+            setLoading(true);
+            try {
+                const data = await uniteApi.getFiltersMetadata();
+                setMetadata(data);
+            } catch (err) {
+                console.error("Failed to fetch filter metadata", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchMetadata();
+    }, []);
+
+    const handleChange = (field, value) => {
+        onFilterChange({ [field]: value });
+    };
+
+    const clearFilters = () => {
+        onFilterChange({
+            status: 'all',
+            commune: 'all',
+            centre_id: 'all',
+            nature: 'all',
+            search: ''
+        });
+    };
+
+    const hasActiveFilters = filters.status !== 'all' ||
+        filters.commune !== 'all' ||
+        filters.centre_id !== 'all' ||
+        filters.nature !== 'all' ||
+        filters.search;
+
+    return (
+        <div className="bg-white rounded-[32px] p-8 border border-slate-200 shadow-xl mb-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-slate-50 rounded-full -mr-32 -mt-32 z-0"></div>
+
+            <div className="relative z-10">
+                <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center gap-4">
+                        <div className="bg-slate-900 p-3 rounded-2xl text-white shadow-lg">
+                            <Filter size={20} />
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-black text-slate-900 tracking-tight">Barre de Filtrage</h3>
+                            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-0.5">Personnalisez votre vue</p>
+                        </div>
+                    </div>
+
+                    {hasActiveFilters && (
+                        <button
+                            onClick={clearFilters}
+                            className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-100 transition-all active:scale-95"
+                        >
+                            <X size={14} /> Réinitialiser
+                        </button>
+                    )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                    {/* Search Field */}
+                    <div className="lg:col-span-1">
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1 flex items-center gap-1.5">
+                            <Search size={12} className="text-slate-400" /> Recherche
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="Mots clés..."
+                            value={filters.search || ''}
+                            onChange={(e) => handleChange('search', e.target.value)}
+                            className="w-full bg-slate-50 border-2 border-transparent focus:border-slate-900 focus:bg-white px-5 py-3.5 rounded-2xl outline-none transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-inner"
+                        />
+                    </div>
+
+                    {/* Commune Filter */}
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1 flex items-center gap-1.5">
+                            <MapPin size={12} className="text-slate-400" /> Commune
+                        </label>
+                        <select
+                            value={filters.commune}
+                            onChange={(e) => handleChange('commune', e.target.value)}
+                            className="w-full bg-slate-50 border-2 border-transparent focus:border-slate-900 focus:bg-white px-5 py-3.5 rounded-2xl outline-none transition-all font-bold text-slate-700 shadow-inner appearance-none cursor-pointer"
+                        >
+                            <option value="all">Toutes les communes</option>
+                            {metadata?.communes?.map(c => (
+                                <option key={c.id} value={c.name}>{c.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Centre Filter */}
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1 flex items-center gap-1.5">
+                            <Building2 size={12} className="text-slate-400" /> Centre / Secteur
+                        </label>
+                        <select
+                            value={filters.centre_id}
+                            onChange={(e) => handleChange('centre_id', e.target.value)}
+                            className="w-full bg-slate-50 border-2 border-transparent focus:border-slate-900 focus:bg-white px-5 py-3.5 rounded-2xl outline-none transition-all font-bold text-slate-700 shadow-inner appearance-none cursor-pointer"
+                        >
+                            <option value="all">Tous les centres</option>
+                            {metadata?.centres?.map(c => (
+                                <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Nature Filter */}
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1 flex items-center gap-1.5">
+                            <AlertCircle size={12} className="text-slate-400" /> Nature
+                        </label>
+                        <select
+                            value={filters.nature}
+                            onChange={(e) => handleChange('nature', e.target.value)}
+                            className="w-full bg-slate-50 border-2 border-transparent focus:border-slate-900 focus:bg-white px-5 py-3.5 rounded-2xl outline-none transition-all font-bold text-slate-700 shadow-inner appearance-none cursor-pointer"
+                        >
+                            <option value="all">Toutes natures</option>
+                            <option value="Inondation">Inondation</option>
+                            <option value="Obstruction">Obstruction</option>
+                            <option value="Effondrement">Effondrement</option>
+                            <option value="Débordement">Débordement</option>
+                        </select>
+                    </div>
+
+                    {/* Status Filter */}
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1 flex items-center gap-1.5">
+                            <Activity size={12} className="text-slate-400" /> Statut
+                        </label>
+                        <select
+                            value={filters.status}
+                            onChange={(e) => handleChange('status', e.target.value)}
+                            className="w-full bg-slate-50 border-2 border-transparent focus:border-slate-900 focus:bg-white px-5 py-3.5 rounded-2xl outline-none transition-all font-bold text-slate-700 shadow-inner appearance-none cursor-pointer"
+                        >
+                            <option value="all">Tous les statuts</option>
+                            <option value="submitted">Soumis</option>
+                            <option value="validated">Validé</option>
+                            <option value="signed">Signé</option>
+                            <option value="rejected">Rejeté</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default PointsNoirsFilters;

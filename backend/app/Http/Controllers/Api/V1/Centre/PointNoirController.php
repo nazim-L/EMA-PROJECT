@@ -54,6 +54,9 @@ class PointNoirController extends Controller
 
         $point = PointNoir::create(array_merge($params, ['centre_id' => Auth::user()->centre_id]));
         
+        // Trigger consolidation to Unité (Level 2)
+        event(new \App\Events\RecordSubmitted($point, 'centre'));
+
         return $this->success($point, 'Point Noir created', 201);
     }
 

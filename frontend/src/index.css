@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 :root {
+  --color-primary: #10b981;
+  --color-secondary: #3b82f6;
+}
+
+:root {
   font-family: 'Roboto', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;

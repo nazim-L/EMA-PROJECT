@@ -17,6 +17,7 @@ import DailyConsolidatedPage from './centre/pages/DailyConsolidatedPage';
 import WeeklyDataPage from './centre/pages/WeeklyDataPage';
 import WeeklyConsolidatedPage from './centre/pages/WeeklyConsolidatedPage';
 import PointsNoirsPage from './centre/pages/PointsNoirsPage';
+import UniteRoutes from './unite/routes';
 import { Login } from './pages';
 
 function App() {
@@ -58,6 +59,11 @@ function App() {
               {/* Redirect old path to prevent errors */}
               <Route path="/centre-sr/reports" element={<Navigate to="/centre-sr/exploitation" replace />} />
             </Route>
+          </Route>
+
+          {/* Module Niveau Unité (L2) */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/unite/*" element={<UniteRoutes />} />
           </Route>
 
         </Routes>

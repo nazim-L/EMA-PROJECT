@@ -312,27 +312,29 @@ const DashboardPage = () => {
                     </div>
 
                     <div className="h-[400px] min-h-[400px]">
-                        <ResponsiveContainer width="100%" height="100%" minHeight={0}>
-                            <RechartsBarChart data={travauxData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
-                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
-                                <Tooltip
-                                    contentStyle={{ borderRadius: '2rem', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)' }}
-                                />
-                                <Legend wrapperStyle={{ paddingTop: '20px' }} />
-                                {travMetrics.map(key => (
-                                    <Bar
-                                        key={key}
-                                        dataKey={key}
-                                        fill={travOptions.find(o => o.key === key).color}
-                                        radius={[10, 10, 0, 0]}
-                                        name={travOptions.find(o => o.key === key).label}
-                                        barSize={40}
+                        {isLayoutReady && (
+                            <ResponsiveContainer width="100%" height="100%" minHeight={0}>
+                                <RechartsBarChart data={travauxData}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
+                                    <Tooltip
+                                        contentStyle={{ borderRadius: '2rem', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)' }}
                                     />
-                                ))}
-                            </RechartsBarChart>
-                        </ResponsiveContainer>
+                                    <Legend wrapperStyle={{ paddingTop: '20px' }} />
+                                    {travMetrics.map(key => (
+                                        <Bar
+                                            key={key}
+                                            dataKey={key}
+                                            fill={travOptions.find(o => o.key === key).color}
+                                            radius={[10, 10, 0, 0]}
+                                            name={travOptions.find(o => o.key === key).label}
+                                            barSize={40}
+                                        />
+                                    ))}
+                                </RechartsBarChart>
+                            </ResponsiveContainer>
+                        )}
                     </div>
                 </div>
 
@@ -353,26 +355,28 @@ const DashboardPage = () => {
                     </div>
 
                     <div className="h-[400px] min-h-[400px] relative z-10">
-                        <ResponsiveContainer width="100%" height="100%" minHeight={0}>
-                            <LineChart data={monthlyFraisData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
-                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
-                                <Tooltip
-                                    contentStyle={{ borderRadius: '2rem', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', background: '#1e293b', color: '#fff' }}
-                                    itemStyle={{ color: '#fff', fontWeight: '900' }}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="total"
-                                    stroke="#008000"
-                                    strokeWidth={6}
-                                    dot={{ r: 8, fill: '#008000', strokeWidth: 4, stroke: '#fff' }}
-                                    activeDot={{ r: 12, fill: '#008000', shadow: '0 0 20px rgba(0,128,0,0.5)' }}
-                                    name="Frais Totaux (DA)"
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
+                        {isLayoutReady && (
+                            <ResponsiveContainer width="100%" height="100%" minHeight={0}>
+                                <LineChart data={monthlyFraisData}>
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: '900' }} />
+                                    <Tooltip
+                                        contentStyle={{ borderRadius: '2rem', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', background: '#1e293b', color: '#fff' }}
+                                        itemStyle={{ color: '#fff', fontWeight: '900' }}
+                                    />
+                                    <Line
+                                        type="monotone"
+                                        dataKey="total"
+                                        stroke="#008000"
+                                        strokeWidth={6}
+                                        dot={{ r: 8, fill: '#008000', strokeWidth: 4, stroke: '#fff' }}
+                                        activeDot={{ r: 12, fill: '#008000', shadow: '0 0 20px rgba(0,128,0,0.5)' }}
+                                        name="Frais Totaux (DA)"
+                                    />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        )}
                     </div>
 
                     <div className="mt-12 flex items-center justify-between p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">

@@ -37,6 +37,8 @@ const LoginPage = () => {
                 const role = response.user?.role?.slug || response.user?.role?.name;
                 if (role === 'centre_sr_admin' || role === 'centre_sr_user') {
                     navigate('/centre-sr/dashboard');
+                } else if (role === 'unite_admin') {
+                    navigate('/unite/dashboard');
                 } else {
                     navigate('/communes');
                 }
@@ -117,6 +119,7 @@ const LoginPage = () => {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="nom@ona.dz"
+                                    autoComplete="username"
                                     required
                                     className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl pl-14 pr-6 py-5 focus:ring-4 focus:ring-ona-green/10 focus:border-ona-green outline-none font-bold text-ona-black transition-all placeholder:text-ona-gray/40 text-lg"
                                 />
@@ -135,6 +138,7 @@ const LoginPage = () => {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="••••••••••••"
+                                    autoComplete="current-password"
                                     required
                                     className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl pl-14 pr-14 py-5 focus:ring-4 focus:ring-ona-green/10 focus:border-ona-green outline-none font-bold text-ona-black transition-all placeholder:text-ona-gray/40 text-lg"
                                 />

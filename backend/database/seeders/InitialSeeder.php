@@ -18,6 +18,7 @@ class InitialSeeder extends Seeder
         // 1. Roles
         $adminRole = Role::firstOrCreate(['slug' => 'admin_centre'], ['name' => 'Admin Centre']);
         $srAdminRole = Role::firstOrCreate(['slug' => 'centre_sr_admin'], ['name' => 'Admin Centre SR']);
+        $uniteAdminRole = Role::firstOrCreate(['slug' => 'unite_admin'], ['name' => 'Admin Unité']);
 
         // 2. Hierarchy for ONA
         $dg = Dg::firstOrCreate(['code' => 'DG_ONA'], [
@@ -65,6 +66,15 @@ class InitialSeeder extends Seeder
             'password' => Hash::make('password'),
             'role_id' => $srAdminRole->id,
             'centre_sr_id' => $centreSr->id,
+            'is_active' => true
+        ]);
+
+        // User 3: Niveau Unité (unitetst@gmail.com)
+        User::updateOrCreate(['email' => 'unitetst@gmail.com'], [
+            'name' => 'Admin Unité Test',
+            'password' => Hash::make('password'),
+            'role_id' => $uniteAdminRole->id,
+            'unite_id' => $unite->id,
             'is_active' => true
         ]);
     }

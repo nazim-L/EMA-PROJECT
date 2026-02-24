@@ -27,6 +27,12 @@ const ReadinessScoreCard = () => {
     }, []);
 
     const fetchReadinessScore = async () => {
+        // Only fetch if we are in a centre context
+        if (!window.localStorage.getItem('user_centre_id') && !JSON.parse(window.localStorage.getItem('user') || '{}').centre_id) {
+            setLoading(false);
+            return;
+        }
+
         try {
             const response = await onboardingService.getReadinessScore();
             setReadiness(response.data);
@@ -142,8 +148,8 @@ const ReadinessScoreCard = () => {
                         <div
                             key={criterion.key}
                             className={`p-6 rounded-2xl border-2 transition-all ${criterion.completed
-                                    ? 'bg-green-50 border-green-200'
-                                    : 'bg-slate-50 border-slate-200'
+                                ? 'bg-green-50 border-green-200'
+                                : 'bg-slate-50 border-slate-200'
                                 }`}
                         >
                             <div className="flex items-start justify-between mb-3">

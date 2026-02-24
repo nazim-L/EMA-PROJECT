@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\CentreSr;
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ApiResponse;
 use App\Services\CentreSr\SrReportingService;
+use App\Services\U2SubmissionService;
 use App\Http\Requests\Api\V1\CentreSr\StoreExploitationRequest;
 use App\Http\Requests\Api\V1\CentreSr\StoreCostsRequest;
 use App\Http\Requests\Api\V1\CentreSr\StoreHighlightsRequest;
@@ -15,6 +16,7 @@ use App\Models\Sr;
 use App\Models\SrShutdown;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Carbon;
 
 class MonthlyReportController extends Controller
@@ -22,10 +24,12 @@ class MonthlyReportController extends Controller
     use ApiResponse;
 
     protected $service;
+    protected $u2Service;
 
-    public function __construct(SrReportingService $service)
+    public function __construct(SrReportingService $service, U2SubmissionService $u2Service)
     {
         $this->service = $service;
+        $this->u2Service = $u2Service;
     }
 
     public function index(Request $request)
@@ -151,16 +155,34 @@ class MonthlyReportController extends Controller
 
     public function storeHighlights(StoreHighlightsRequest $request)
     {
-        // Highlights logic is simple enough to keep here or move to service if it grows
         $user = Auth::user();
         if (!$user->centre_sr_id) return $this->error('Non autorisé', [], 403);
 
         $validated = $request->validated();
-        
+
+        // Delete old L2 record to allow re-consolidation
+        $oldHighlight = SrHighlight::where('centre_sr_id', $user->centre_sr_id)
+            ->where('month', $validated['month'])
+            ->where('year', $validated['year'])
+            ->first();
+
+        if ($oldHighlight) {
+            \App\Models\Unite\U2SrHighlight::where('source_id', $oldHighlight->id)
+                ->where('source_level', 'centre_sr')
+                ->delete();
+        }
+
         $highlights = SrHighlight::updateOrCreate(
             ['centre_sr_id' => $user->centre_sr_id, 'month' => $validated['month'], 'year' => $validated['year']],
             collect($validated)->only(['transferred_srs', 'declassed_srs', 'relocated_srs', 'rehabilitation_data'])->toArray()
         );
+
+        // 🔗 Consolidate to Unité level (L2)
+        try {
+            $this->u2Service->consolidate($highlights, 'centre_sr');
+        } catch (\Throwable $e) {
+            Log::warning("U2 consolidation failed for SrHighlight #{$highlights->id}: " . $e->getMessage());
+        }
 
         return $this->success($highlights, 'Faits marquants enregistrés');
     }

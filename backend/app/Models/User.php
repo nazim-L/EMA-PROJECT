@@ -57,6 +57,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user has a specific role.
+     */
+    public function hasRole(string $roleSlug): bool
+    {
+        return $this->role && $this->role->slug === $roleSlug;
+    }
+
+    /**
      * Check if user has a specific permission via their role
      */
     public function hasPermission($slug)

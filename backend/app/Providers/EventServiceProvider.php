@@ -18,6 +18,9 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
+        \App\Events\RecordSubmitted::class => [
+            \App\Listeners\ConsolidateToUniteListener::class,
+        ],
     ];
 
     /**
