@@ -1,0 +1,236 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Unite;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Traits\ApiResponse;
+use App\Models\Unite\U2CoutsFraisStep;
+use App\Models\Unite\U2CoutsFraisSr;
+use App\Models\Unite\U2CoutsFraisCentre;
+use App\Models\Unite\U2CoutsEffectifs;
+use App\Models\Unite\U2RatioExploitation;
+use App\Models\Unite\U2MoyenMateriel;
+use App\Models\Unite\U2CollecteStatique;
+use App\Models\Unite\U2PointNoir;
+use App\Models\Unite\U2SrStatique;
+
+class DashboardController extends Controller
+{
+    use ApiResponse;
+
+    public function stats(Request $request)
+    {
+        $unite = $request->user()->unite;
+        if (!$unite) {
+            return $this->error('Unité non trouvée.', 404);
+        }
+
+        $month = (int)$request->query('month', date('n'));
+        $year = (int)$request->query('year', date('Y'));
+
+        // 1. Financial Stats (Operating Costs)
+        $costs = $this->aggregateCosts($unite->id, $month, $year);
+
+        // 2. Operational Stats (Collections & SR)
+        $operations = $this->aggregateOperations($unite->id, $month, $year);
+
+        // 3. Efficiency Ratios
+        $ratios = $this->getRatios($unite->id, $month, $year, $costs);
+
+        // 4. Resource Stats (Staff & Equipment)
+        $resources = $this->aggregateResources($unite->id, $month, $year);
+
+        // 5. Validation Workflow Tracking
+        $workflow = $this->getWorkflowStatus($unite->id, $month, $year);
+
+        return $this->success([
+            'period' => ['month' => $month, 'year' => $year],
+            'summary' => [
+                'total_operating_cost' => $costs['total'],
+                'collection_volume' => $ratios['volumes']['total'],
+                'staff_total' => $resources['staff']['total'],
+                'equipment_availability' => $resources['equipment']['availability_rate']
+            ],
+            'costs' => $costs,
+            'operations' => $operations,
+            'ratios' => $ratios['ratios'],
+            'resources' => $resources,
+            'workflow' => $workflow
+        ]);
+    }
+
+    private function aggregateCosts($uniteId, $month, $year)
+    {
+        $step = U2CoutsFraisStep::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->get();
+        $sr = U2CoutsFraisSr::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->get();
+        $centres = U2CoutsFraisCentre::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->get();
+
+        $cat = [
+            'personnel' => 0,
+            'energy' => 0,
+            'maintenance' => 0,
+            'chemicals' => 0,
+            'other' => 0
+        ];
+
+        // STEP Aggregation
+        foreach ($step as $s) {
+            $cat['personnel'] += ($s->cadre_da + $s->maitrise_da + $s->execution_da);
+            $cat['energy'] += $s->energie_facture_da;
+            $cat['maintenance'] += ($s->pieces_rechanges_da + $s->petit_equipement_da + $s->materiel_outillage_da + $s->prestations_exterieures_da);
+            $cat['chemicals'] += ($s->produits_chimiques_da + $s->reactifs_labo_da);
+            $cat['other'] += ($s->carburants_lubrifiants_da + $s->epi_da + $s->quincaillerie_da);
+        }
+
+        // SR Aggregation
+        foreach ($sr as $s) {
+            $cat['personnel'] += ($s->frais_personnel_cadre + $s->frais_personnel_maitrise + $s->frais_personnel_execution);
+            $cat['energy'] += (float)$s->frais_energie;
+            $cat['maintenance'] += ($s->achats_pdr + $s->achats_petit_equipement + $s->achats_materiels_outillages + $s->prestations_exterieures);
+            $cat['other'] += ($s->carburants_lubrifiants + $s->epi + $s->quincaillerie);
+        }
+
+        // Centres Aggregation
+        foreach ($centres as $c) {
+            $cat['personnel'] += ($c->frais_personnel_cadre + $c->frais_personnel_maitrise + $c->frais_personnel_execution);
+            $cat['maintenance'] += ($c->achats_materiels_materiaux + $c->achats_pdr + $c->achats_outillages + $c->prestations_exterieures);
+            $cat['other'] += ($c->carburants_lubrifiants + $c->epi + $c->location_sous_traitance + $c->quincaillerie);
+        }
+
+        $totalStep = $step->sum('total_da');
+        $totalSr = $sr->sum('total_general_da');
+        $totalCentres = $centres->sum('total_general_da');
+
+        return [
+            'total' => $totalStep + $totalSr + $totalCentres,
+            'by_source' => [
+                'step' => $totalStep,
+                'sr' => $totalSr,
+                'centres' => $totalCentres
+            ],
+            'by_category' => $cat
+        ];
+    }
+
+    private function aggregateOperations($uniteId, $month, $year)
+    {
+        // Points Noirs
+        $pnCount = U2PointNoir::where('unite_id', $uniteId)
+            ->whereMonth('date_debut', $month)
+            ->whereYear('date_debut', $year)
+            ->count();
+        $pnEliminated = 0; // status_actuel column not found in u2_points_noirs
+
+        // SR Status (Placeholder if dynamic status tracking exists, otherwise aggregate from sr_exploit)
+        $srTotal = U2SrStatique::where('unite_id', $uniteId)->count();
+
+        return [
+            'points_noirs' => [
+                'total' => $pnCount,
+                'eliminated' => $pnEliminated,
+                'elimination_rate' => $pnCount > 0 ? round(($pnEliminated / $pnCount) * 100, 1) : 0
+            ],
+            'sr_count' => $srTotal
+        ];
+    }
+
+    private function getRatios($uniteId, $month, $year, $costs)
+    {
+        $data = U2RatioExploitation::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->first();
+
+        $vols = [
+            'epure' => $data ? (float)$data->volume_epure_m3 : 0,
+            'releve' => $data ? (float)$data->volume_releve_m3 : 0,
+            'collecte' => $data ? (float)$data->volume_collecte_m3 : 0,
+            'total' => $data ? ($data->volume_epure_m3 + $data->volume_releve_m3 + $data->volume_collecte_m3) : 0
+        ];
+
+        return [
+            'volumes' => $vols,
+            'ratios' => [
+                'r1' => $vols['epure'] > 0 ? round($costs['by_source']['step'] / $vols['epure'], 2) : 0,
+                'r2' => $vols['releve'] > 0 ? round($costs['by_source']['sr'] / $vols['releve'], 2) : 0,
+                'r3' => $vols['collecte'] > 0 ? round($costs['by_source']['centres'] / $vols['collecte'], 2) : 0,
+            ]
+        ];
+    }
+
+    private function aggregateResources($uniteId, $month, $year)
+    {
+        // Staff
+        $effectif = U2CoutsEffectifs::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->first();
+        $staff = [
+            'permanent' => $effectif ? ($effectif->nb_cadre + $effectif->nb_maitrise + $effectif->nb_execution) : 0,
+            'daip' => $effectif ? $effectif->nb_daip : 0,
+            'cta' => $effectif ? $effectif->nb_cta : 0,
+            'total' => $effectif ? $effectif->total_effectif : 0
+        ];
+
+        // Equipment
+        $moyens = U2MoyenMateriel::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->get();
+        $totalEquip = 0;
+        $panneEquip = 0;
+        foreach ($moyens as $m) {
+            $totalEquip += ($m->centre_total + $m->step_total + $m->sr_total);
+            $panneEquip += ($m->centre_panne + $m->step_panne + $m->sr_panne);
+        }
+
+        return [
+            'staff' => $staff,
+            'equipment' => [
+                'total' => $totalEquip,
+                'panne' => $panneEquip,
+                'availability_rate' => $totalEquip > 0 ? round((($totalEquip - $panneEquip) / $totalEquip) * 100, 1) : 0
+            ]
+        ];
+    }
+
+    private function getWorkflowStatus($uniteId, $month, $year)
+    {
+        $models = [
+            'Collecte' => U2CollecteStatique::class,
+            'Points Noirs' => U2PointNoir::class,
+            'Stations' => U2SrStatique::class,
+            'Coûts Centres' => U2CoutsFraisCentre::class,
+            'Coûts STEP' => U2CoutsFraisStep::class,
+            'Coûts SR' => U2CoutsFraisSr::class,
+        ];
+
+        $stats = [];
+        $totalRecords = 0;
+        $signedRecords = 0;
+
+        foreach ($models as $label => $class) {
+            $q = $class::where('unite_id', $uniteId);
+            
+            // For static models, we might not have month/year, but for costs we do
+            if (in_array($label, ['Coûts Centres', 'Coûts STEP', 'Coûts SR'])) {
+                $q->where('month', $month)->where('year', $year);
+            } elseif ($label === 'Points Noirs') {
+                $q->whereMonth('date_debut', $month)->whereYear('date_debut', $year);
+            }
+
+            $count = $q->count();
+            $signed = (clone $q)->where('status', 'signed')->count();
+            $pending = (clone $q)->whereIn('status', ['submitted', 'validated'])->count();
+
+            $stats[] = [
+                'module' => $label,
+                'total' => $count,
+                'signed' => $signed,
+                'pending' => $pending,
+                'percentage' => $count > 0 ? round(($signed / $count) * 100) : 0
+            ];
+
+            $totalRecords += $count;
+            $signedRecords += $signed;
+        }
+
+        return [
+            'modules' => $stats,
+            'global_completion' => $totalRecords > 0 ? round(($signedRecords / $totalRecords) * 100) : 0
+        ];
+    }
+}

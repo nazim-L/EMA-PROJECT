@@ -145,6 +145,16 @@ class U2ConsolidationController extends Controller
             }
         }
 
+        if ($modelClass === 'U2CoutsFraisCentre' || $modelClass === 'U2CoutsCentres' || $modelClass === 'U2CoutsFraisSr') {
+            $query->select($tableName . '.*')
+                  ->join('centres', $tableName . '.centre_id', '=', 'centres.id')
+                  ->addSelect('centres.name as centre_name');
+            
+            if ($request->has('centre_id') && $request->centre_id !== 'all') {
+                $query->where($tableName . '.centre_id', $request->centre_id);
+            }
+        }
+
         if (strpos($modelClass, 'Sr') !== false) {
             $query->select($tableName . '.*');
             
@@ -185,23 +195,45 @@ class U2ConsolidationController extends Controller
         }
 
         if ($request->has('commune') && $request->commune !== 'all') {
-            $query->where($tableName . '.commune', $request->commune);
+            if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'commune')) {
+                $query->where($tableName . '.commune', $request->commune);
+            }
         }
 
         if ($request->has('nature') && $request->nature !== 'all') {
-            $query->where($tableName . '.nature', 'like', '%' . $request->nature . '%');
+            if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'nature')) {
+                $query->where($tableName . '.nature', 'like', '%' . $request->nature . '%');
+            }
         }
 
         if ($request->has('search') && $request->search !== '') {
-            $query->where(function($q) use ($request, $tableName) {
-                $q->where($tableName . '.nature', 'like', '%' . $request->search . '%')
-                  ->orWhere($tableName . '.agglomeration', 'like', '%' . $request->search . '%')
-                  ->orWhere($tableName . '.adresse', 'like', '%' . $request->search . '%');
+            $searchTerm = '%' . $request->search . '%';
+            $query->where(function($q) use ($searchTerm, $tableName, $modelClass) {
+                if ($modelClass === 'U2EnergieStep') {
+                    $q->where($tableName . '.station_epuration_name', 'like', $searchTerm);
+                } elseif ($modelClass === 'U2EnergieSr') {
+                    $q->where($tableName . '.station_relevage_name', 'like', $searchTerm);
+                } else {
+                    // Fallback search columns
+                    $columns = ['nature', 'agglomeration', 'adresse', 'designation_operation', 'step_sr_name'];
+                    foreach ($columns as $idx => $col) {
+                        if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, $col)) {
+                            if ($idx === 0) {
+                                $q->where($tableName . '.' . $col, 'like', $searchTerm);
+                            } else {
+                                $q->orWhere($tableName . '.' . $col, 'like', $searchTerm);
+                            }
+                        }
+                    }
+                }
             });
         }
 
-        if ($request->has('month') && $request->has('year') && $request->month !== 'all') {
-            $query->where($tableName . '.month', $request->month)->where($tableName . '.year', $request->year);
+        if ($request->has('year') && $request->year !== '') {
+            $query->where($tableName . '.year', $request->year);
+            if ($request->has('month') && $request->month !== 'all' && $request->month !== '') {
+                $query->where($tableName . '.month', $request->month);
+            }
         }
 
         if ($request->has('week_number') && $request->has('year')) {

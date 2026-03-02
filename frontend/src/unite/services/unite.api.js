@@ -167,7 +167,15 @@ const uniteApi = {
      * Store diagnostic record
      */
     storeDiagnostic: async (data) => {
-        const response = await axios.post(`${API_BASE}/entry/diagnostic`, data);
+        const response = await uniteAxios.post(`${API_BASE}/entry/diagnostic`, data);
+        return response.data;
+    },
+
+    /**
+     * Update diagnostic record
+     */
+    updateDiagnostic: async (id, data) => {
+        const response = await uniteAxios.put(`${API_BASE}/consolidated/U2SrDiagnostic/${id}`, data);
         return response.data;
     },
 
@@ -175,7 +183,23 @@ const uniteApi = {
      * Store maintenance record
      */
     storeMaintenance: async (data) => {
-        const response = await axios.post(`${API_BASE}/entry/maintenance`, data);
+        const response = await uniteAxios.post(`${API_BASE}/entry/maintenance`, data);
+        return response.data;
+    },
+
+    /**
+     * Store energy consumption record (STEP)
+     */
+    storeEnergieStep: async (data) => {
+        const response = await uniteAxios.post(`${API_BASE}/entry/energie-step`, data);
+        return response.data;
+    },
+
+    /**
+     * Store energy consumption record (SR)
+     */
+    storeEnergieSr: async (data) => {
+        const response = await uniteAxios.post(`${API_BASE}/entry/energie-sr`, data);
         return response.data;
     },
 
@@ -183,7 +207,99 @@ const uniteApi = {
      * Get filtering metadata (centres, communes)
      */
     getFiltersMetadata: async () => {
-        const response = await axios.get(`${API_BASE}/filters/metadata`);
+        const response = await uniteAxios.get(`${API_BASE}/filters/metadata`);
+        return response.data;
+    },
+
+    // ==========================================
+    // COST/FRAIS ENTRY (UNITE)
+    // ==========================================
+
+    /**
+     * Fetch STEP exploitation costs (Frais)
+     */
+    fetchFraisStep: async (filters = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/frais-step`, { params: filters });
+        return response.data;
+    },
+
+    /**
+     * Store STEP exploitation costs (bulk save)
+     */
+    saveFraisStep: async (data) => {
+        const response = await uniteAxios.post(`${API_BASE}/frais-step`, data);
+        return response.data;
+    },
+
+    /**
+     * Fetch Means of Intervention (Moyens Matériels)
+     */
+    fetchMoyensMateriels: async (filters = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/moyens-materiels`, { params: filters });
+        return response.data;
+    },
+
+    /**
+     * Store Means of Intervention (bulk save)
+     */
+    saveMoyensMateriels: async (data) => {
+        const response = await uniteAxios.post(`${API_BASE}/moyens-materiels`, data);
+        return response.data;
+    },
+
+    // ==========================================
+    // EFFECTIFS OPÉRATIONNELS
+    // ==========================================
+
+    /**
+     * Fetch operational staff data (Effectifs)
+     * @param {object} params - Optional filters (month, year, etc.)
+     */
+    fetchEffectifs: async (params = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/effectifs`, { params });
+        return response.data;
+    },
+
+    /**
+     * Store operational staff data (Effectifs)
+     * @param {object} data - The data to be stored
+     */
+    saveEffectifs: async (data) => {
+        const response = await uniteAxios.post(`${API_BASE}/effectifs`, data);
+        return response.data;
+    },
+
+    /**
+     * Fetch SR exploitation costs (Frais)
+     */
+    fetchFraisSr: async (params = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/frais-sr`, { params });
+        return response.data;
+    },
+
+    /**
+     * Store SR exploitation costs (bulk save)
+     */
+    saveFraisSr: async (data) => {
+        const response = await uniteAxios.post(`${API_BASE}/frais-sr`, data);
+        return response.data;
+    },
+
+    fetchRatios: async (params = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/ratios-exploitation`, { params });
+        return response.data;
+    },
+
+    saveRatios: async (data) => {
+        const response = await uniteAxios.post(`${API_BASE}/ratios-exploitation`, data);
+        return response.data;
+    },
+
+    /**
+     * Fetch executive dashboard statistics
+     */
+    fetchDashboardStats: async (params = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/dashboard-stats`, { params });
         return response.data;
     },
 };

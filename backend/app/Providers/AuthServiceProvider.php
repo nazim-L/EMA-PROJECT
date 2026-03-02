@@ -16,6 +16,12 @@ class AuthServiceProvider extends ServiceProvider
         \App\Models\Sr::class => \App\Policies\SrPolicy::class,
         \App\Models\CentreCommuneDaily::class => \App\Policies\CentreCommuneDailyPolicy::class,
         \App\Models\DailyInterventions::class => \App\Policies\DailyInterventionsPolicy::class,
+        
+        // Unite Maintenance Models
+        \App\Models\Unite\U2MaintenanceBilan::class       => \App\Policies\U2ConsolidationPolicy::class,
+        \App\Models\Unite\U2SrDiagnostic::class           => \App\Policies\U2ConsolidationPolicy::class,
+        \App\Models\Unite\U2EnergieStep::class            => \App\Policies\U2ConsolidationPolicy::class,
+        \App\Models\Unite\U2EnergieSr::class              => \App\Policies\U2ConsolidationPolicy::class,
     ];
 
     /**

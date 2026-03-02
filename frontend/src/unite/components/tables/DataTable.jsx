@@ -23,8 +23,9 @@ const DataTable = ({
     selectable = false,
     selectedRows = [],
     onSelectionChange,
-    rowClassName, // Function: (row) => string
-    loading = false
+    rowClassName,
+    loading = false,
+    emptyMessage = null  // custom empty state JSX
 }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -165,9 +166,11 @@ const DataTable = ({
                         ) : paginatedData.length === 0 ? (
                             <tr>
                                 <td colSpan={columns.length + (selectable ? 1 : 0)} className="px-6 py-20 text-center">
-                                    <p className="text-slate-400 font-semibold text-lg">
-                                        {searchTerm ? 'Aucun résultat trouvé' : 'Aucune donnée disponible'}
-                                    </p>
+                                    {emptyMessage ? emptyMessage : (
+                                        <p className="text-slate-400 font-semibold text-lg">
+                                            {searchTerm ? 'Aucun résultat trouvé' : 'Aucune donnée disponible'}
+                                        </p>
+                                    )}
                                 </td>
                             </tr>
                         ) : (

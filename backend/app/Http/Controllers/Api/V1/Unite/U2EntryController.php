@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Api\V1\Unite;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Unite\U2SrStatique;
-use App\Models\U2SrDiagnostic;
-use App\Models\U2MaintenanceBilan;
 use App\Http\Traits\ApiResponse;
 
 class U2EntryController extends Controller
@@ -19,17 +16,17 @@ class U2EntryController extends Controller
     public function storeSrStatique(Request $request)
     {
         $validated = $request->validate([
-            'nom_sr' => 'required|string',
-            'localisation' => 'nullable|string',
-            'annee_service' => 'nullable|integer',
+            'nom_sr'              => 'required|string|max:255',
+            'localisation'        => 'nullable|string',
+            'annee_service'       => 'nullable|integer',
             'annee_transfert_ona' => 'nullable|integer',
-            'etat' => 'nullable|string',
-            'nb_pompes_n_plus_1' => 'nullable|integer',
-            'nb_pompes_arret' => 'nullable|integer',
-            'nb_pompes_marche' => 'nullable|integer',
-            'type_pompage' => 'nullable|string',
-            'destination_eaux' => 'nullable|string',
-            'impact' => 'nullable|string',
+            'etat'                => 'nullable|string',
+            'nb_pompes_n_plus_1'  => 'nullable|integer',
+            'nb_pompes_arret'     => 'nullable|integer',
+            'nb_pompes_marche'    => 'nullable|integer',
+            'type_pompage'        => 'nullable|string',
+            'destination_eaux'    => 'nullable|string',
+            'impact'              => 'nullable|string',
             // Pump details
             'p1_hmt' => 'nullable|numeric', 'p1_debit' => 'nullable|numeric', 'p1_puissance' => 'nullable|numeric',
             'p2_hmt' => 'nullable|numeric', 'p2_debit' => 'nullable|numeric', 'p2_puissance' => 'nullable|numeric',
@@ -37,110 +34,90 @@ class U2EntryController extends Controller
             'p4_hmt' => 'nullable|numeric', 'p4_debit' => 'nullable|numeric', 'p4_puissance' => 'nullable|numeric',
         ]);
 
-        $validated['unite_id'] = auth()->user()->unite_id;
-        $validated['source_level'] = 'centre_sr'; // Manual entry at Unit level
+        $validated['unite_id']    = auth()->user()->unite_id;
+        $validated['source_level'] = 'manual';
         $validated['source_table'] = 'manual';
-        $validated['source_id'] = 0;
-        $validated['status'] = 'draft';
+        $validated['source_id']   = 0;
+        $validated['status']      = 'draft';
 
-        $record = U2SrStatique::create($validated);
+        $record = \App\Models\Unite\U2SrStatique::create($validated);
 
         return $this->success($record, 'Station de Relevage créée avec succès', 201);
     }
 
     /**
      * Store a new SR Diagnostic.
+     * POST /api/v1/unite/entry/diagnostic
      */
     public function storeDiagnostic(Request $request)
     {
         $validated = $request->validate([
-            'u2_sr_statique_id' => 'required|exists:u2_sr_statique,id',
-            'nom_sr' => 'required|string',
-            'ouvrage' => 'required|string',
-            'equipement' => 'required|string',
-            'quantite' => 'required|integer',
+            'u2_sr_statique_id'       => 'required|exists:u2_sr_statique,id',
+            'nom_sr'                  => 'required|string|max:255',
+            'commune'                 => 'nullable|string|max:255',
+            'adresse'                 => 'nullable|string|max:255',
+            'ouvrage'                 => 'required|string|max:255',
+            'equipement'              => 'required|string|max:255',
+            'quantite'                => 'required|integer|min:0',
             'caracteristiques_marque' => 'nullable|string',
-            'etat_detaille' => 'required|string',
+            'etat_detaille'           => 'required|string|max:255',
         ]);
 
-        $validated['unite_id'] = auth()->user()->unite_id;
-        $validated['status'] = 'draft';
+        $validated['unite_id']   = auth()->user()->unite_id;
+        $validated['created_by'] = auth()->id();
+        $validated['status']     = 'draft';
 
-        $diagnostic = U2SrDiagnostic::create($validated);
+        $diagnostic = \App\Models\Unite\U2SrDiagnostic::create($validated);
 
-        return $this->success($diagnostic, 'Diagnostic recorded', 201);
+        return $this->success($diagnostic, 'Diagnostic enregistré avec succès', 201);
     }
 
     /**
      * Store a new Maintenance Bilan.
+     * POST /api/v1/unite/entry/maintenance
      */
     public function storeMaintenance(Request $request)
     {
         $validated = $request->validate([
-            'step_sr_name' => 'required|string',
-            'nature_intervention' => 'required|in:preventive,curative',
-            'month' => 'required|integer|between:1,12',
-            'year' => 'required|integer',
-            'couts_directs_da' => 'required|numeric',
-            'designation_operation' => 'nullable|string',
-            'causes' => 'nullable|string',
+            'step_sr_name'          => 'required|string|max:255',
+            'ouvrage'               => 'nullable|string|max:255',
+            'lieu_intervention'     => 'nullable|string|max:255',
+            'designation_operation' => 'nullable|string|max:255',
+            'nature_intervention'   => 'required|in:preventive,curative',
+            'causes'                => 'nullable|string',
+            'couts_directs_da'      => 'required|numeric|min:0',
+            'observations'          => 'nullable|string',
+            'month'                 => 'required|integer|between:1,12',
+            'year'                  => 'required|integer',
         ]);
 
         $validated['unite_id'] = auth()->user()->unite_id;
-        $validated['status'] = 'draft';
+        $validated['status']   = 'draft';
 
-        $maintenance = U2MaintenanceBilan::create($validated);
+        $record = \App\Models\Unite\U2MaintenanceBilan::create($validated);
 
-        return response()->json(['success' => true, 'message' => 'Maintenance record created.']);
+        return $this->success($record, 'Maintenance enregistrée avec succès', 201);
     }
 
     /**
-     * Complete missing cost fields for Centre costs.
-     * POST /api/v1/unite/couts/centres/{id}/complete
-     */
-    public function completeCentresCosts(int $id, Request $request): JsonResponse
-    {
-        $record = \App\Models\Unite\U2CoutsFraisCentre::findOrFail($id);
-        
-        $this->authorize('update', $record);
-
-        // Only allow updating nullable fields
-        $allowedFields = ['salaires', 'electricite', 'eau', 'carburant', 'maintenance', 'autres'];
-        $updates = [];
-
-        foreach ($allowedFields as $field) {
-            if ($request->has($field) && is_null($record->{$field})) {
-                $updates[$field] = $request->input($field);
-            }
-        }
-
-        if (empty($updates)) {
-            return response()->json(['success' => false, 'message' => 'No completable fields provided.'], 422);
-        }
-
-        $record->update($updates);
-
-        return response()->json(['success' => true, 'message' => 'Centre costs completed successfully.', 'data' => $record]);
-    }
-
-    /**
-     * Store a new SR Exploitation record (Manual entry at Unit level).
+     * Store a new SR Exploitation record.
+     * POST /api/v1/unite/entry/sr-exploitation
      */
     public function storeSrExploitation(Request $request)
     {
         $validated = $request->validate([
-            'u2_sr_statique_id' => 'required|exists:u2_sr_statique,id',
-            'month' => 'required|integer|between:1,12',
-            'year' => 'required|integer',
-            'volume_releve_m3' => 'required|numeric',
+            'u2_sr_statique_id'  => 'required|exists:u2_sr_statique,id',
+            'month'              => 'required|integer|between:1,12',
+            'year'               => 'required|integer',
+            'volume_releve_m3'   => 'required|numeric',
             'dechets_extraits_m3' => 'required|numeric',
-            'energie_kwh' => 'required|numeric',
+            'energie_kwh'        => 'required|numeric',
         ]);
 
-        $validated['unite_id'] = auth()->user()->unite_id;
-        $validated['source_level'] = 'centre_sr';
-        $validated['source_id'] = 0; // Manual
-        $validated['status'] = 'draft';
+        $validated['unite_id']    = auth()->user()->unite_id;
+        $validated['source_level'] = 'manual';
+        $validated['source_id']   = 0;
+        $validated['status']      = 'draft';
 
         $record = \App\Models\Unite\U2SrExploitation::create($validated);
 
@@ -148,7 +125,8 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store a new SR Arrêt (Shutdown) record (Manual entry at Unit level).
+     * Store a new SR Arrêt (Shutdown) record.
+     * POST /api/v1/unite/entry/sr-arret
      */
     public function storeSrArret(Request $request)
     {
@@ -163,12 +141,12 @@ class U2EntryController extends Controller
 
         $statique = \App\Models\Unite\U2SrStatique::findOrFail($validated['u2_sr_statique_id']);
 
-        $validated['unite_id']   = auth()->user()->unite_id;
+        $validated['unite_id']     = auth()->user()->unite_id;
         $validated['source_level'] = 'manual';
-        $validated['source_id']  = 0;
-        $validated['nom_sr']     = $statique->nom_sr;
+        $validated['source_id']    = 0;
+        $validated['nom_sr']       = $statique->nom_sr;
         $validated['localisation'] = $statique->localisation;
-        $validated['status']     = 'draft';
+        $validated['status']       = 'draft';
 
         $record = \App\Models\Unite\U2SrArret::create($validated);
 
@@ -176,7 +154,8 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store manual SR Highlights (Faits Marquants) record at Unit level.
+     * Store SR Highlights (Faits Marquants).
+     * POST /api/v1/unite/entry/sr-highlights
      */
     public function storeSrHighlights(Request $request)
     {
@@ -191,11 +170,11 @@ class U2EntryController extends Controller
             'rehabilitation_data.*.organism' => 'nullable|string',
         ]);
 
-        $validated['unite_id']    = auth()->user()->unite_id;
+        $validated['unite_id']     = auth()->user()->unite_id;
         $validated['source_level'] = 'manual';
-        $validated['source_id']   = 0;
+        $validated['source_id']    = 0;
         $validated['source_table'] = 'u2_sr_highlights';
-        $validated['status']      = 'draft';
+        $validated['status']       = 'draft';
 
         $record = \App\Models\Unite\U2SrHighlight::create($validated);
 
@@ -203,31 +182,56 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Complete missing cost fields for SR costs.
-     * POST /api/v1/unite/couts/sr/{id}/complete
+     * Store a new STEP Energy Consumption record.
+     * POST /api/v1/unite/entry/energie-step
      */
-    public function completeSrCosts(int $id, Request $request): JsonResponse
+    public function storeEnergieStep(Request $request)
     {
-        $record = \App\Models\Unite\U2CoutsFraisSr::findOrFail($id);
-        
-        $this->authorize('update', $record);
+        $validated = $request->validate([
+            'station_epuration_name'   => 'required|string|max:255',
+            'pmd_kw'                   => 'required|numeric|min:0',
+            'energie_active_kwh'       => 'required|numeric|min:0',
+            'energie_reactive_kvarh'   => 'required|numeric|min:0',
+            'pma_kw'                   => 'required|numeric|min:0',
+            'rapport_q_p'              => 'nullable|numeric|min:0',
+            'montant_facture_da'       => 'required|numeric|min:0',
+            'taux_consommation_kwh_m3' => 'nullable|numeric|min:0',
+            'month'                    => 'required|integer|between:1,12',
+            'year'                     => 'required|integer',
+        ]);
 
-        // Only allow updating nullable fields
-        $allowedFields = ['salaires', 'electricite', 'carburant', 'maintenance', 'autres'];
-        $updates = [];
+        $validated['unite_id'] = auth()->user()->unite_id;
+        $validated['status']   = 'draft';
 
-        foreach ($allowedFields as $field) {
-            if ($request->has($field) && is_null($record->{$field})) {
-                $updates[$field] = $request->input($field);
-            }
-        }
+        $record = \App\Models\Unite\U2EnergieStep::create($validated);
 
-        if (empty($updates)) {
-            return response()->json(['success' => false, 'message' => 'No completable fields provided.'], 422);
-        }
+        return $this->success($record, 'Consommation d\'énergie STEP enregistrée', 201);
+    }
 
-        $record->update($updates);
+    /**
+     * Store a new SR Energy Consumption record.
+     * POST /api/v1/unite/entry/energie-sr
+     */
+    public function storeEnergieSr(Request $request)
+    {
+        $validated = $request->validate([
+            'station_relevage_name'    => 'required|string|max:255',
+            'pmd_kw'                   => 'required|numeric|min:0',
+            'energie_active_kwh'       => 'required|numeric|min:0',
+            'energie_reactive_kvarh'   => 'required|numeric|min:0',
+            'pma_kw'                   => 'required|numeric|min:0',
+            'rapport_q_p'              => 'nullable|numeric|min:0',
+            'montant_facture_da'       => 'required|numeric|min:0',
+            'taux_consommation_kwh_m3' => 'nullable|numeric|min:0',
+            'month'                    => 'required|integer|between:1,12',
+            'year'                     => 'required|integer',
+        ]);
 
-        return response()->json(['success' => true, 'message' => 'SR costs completed successfully.', 'data' => $record]);
+        $validated['unite_id'] = auth()->user()->unite_id;
+        $validated['status']   = 'draft';
+
+        $record = \App\Models\Unite\U2EnergieSr::create($validated);
+
+        return $this->success($record, 'Consommation d\'énergie SR enregistrée', 201);
     }
 }

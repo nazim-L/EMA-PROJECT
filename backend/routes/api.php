@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 
 Route::prefix('v1')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
+    require base_path('routes/unite.php');
 });
 
 Route::prefix('v1/centre')->middleware(['auth:sanctum'])->group(function () {
@@ -111,38 +112,3 @@ Route::prefix('v1/centre-sr')->middleware(['auth:sanctum'])->group(function () {
     Route::put('/shutdowns/{id}/close', [ShutdownController::class, 'close']); // Clôturer (Remise en service)
 });
 
-// ==========================================
-// MODULE: NIVEAU UNITE (Level 2)
-// ==========================================
-Route::prefix('v1/unite')->middleware(['auth:sanctum', 'role:unite_validator'])->group(function () {
-    
-    // Dynamic Consolidation Endpoints
-    Route::get('consolidated/{modelClass}', [\App\Http\Controllers\Api\V1\Unite\U2ConsolidationController::class, 'index']);
-    Route::put('consolidated/{modelClass}/{id}', [\App\Http\Controllers\Api\V1\Unite\U2ConsolidationController::class, 'update']);
-    
-    // Status Transitions
-    Route::post('status/{modelClass}/{id}', [\App\Http\Controllers\Api\V1\Unite\U2ConsolidationController::class, 'updateStatus']);
-
-    // Unit Entry Handlers
-    Route::post('entry/sr', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'storeSrStatique']);
-    Route::post('entry/sr-exploitation', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'storeSrExploitation']);
-    Route::post('entry/sr-arret', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'storeSrArret']);
-    Route::post('entry/sr-highlights', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'storeSrHighlights']);
-    Route::post('entry/diagnostic', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'storeDiagnostic']);
-    Route::post('entry/maintenance', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'storeMaintenance']);
-    
-    // Cost Completion (Critical Feature)
-    Route::post('couts/centres/{id}/complete', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'completeCentresCosts']);
-    Route::post('couts/sr/{id}/complete', [\App\Http\Controllers\Api\V1\Unite\U2EntryController::class, 'completeSrCosts']);
-    
-    // Validation Workflow
-    Route::post('u2/{model}/{id}/submit', [\App\Http\Controllers\Api\V1\Unite\U2ValidationController::class, 'submit']);
-    Route::post('u2/{model}/{id}/validate', [\App\Http\Controllers\Api\V1\Unite\U2ValidationController::class, 'validateRecord']);
-    Route::post('u2/{model}/{id}/reject', [\App\Http\Controllers\Api\V1\Unite\U2ValidationController::class, 'reject']);
-    
-    // Digital Signature (Requires unite_signer role)
-    Route::post('u2/{model}/{id}/sign', [\App\Http\Controllers\Api\V1\Unite\U2SignatureController::class, 'sign']);
-
-    // Filtering Metadata
-    Route::get('filters/metadata', [\App\Http\Controllers\Api\V1\Unite\U2ConsolidationController::class, 'getFiltersMetadata']);
-});

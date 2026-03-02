@@ -16,6 +16,7 @@ import { Lock } from 'lucide-react';
  */
 const FormField = ({
     label,
+    name,
     value,
     onChange,
     isLocked = false,
@@ -23,39 +24,64 @@ const FormField = ({
     type = 'text',
     placeholder = '',
     readOnly = false,
-    error = null
+    error = null,
+    options = [],
+    ...props
 }) => {
     const isDisabled = isLocked || readOnly;
 
     const inputClassName = `w-full px-4 py-3 border-2 rounded-xl outline-none transition-all ${isDisabled
-            ? 'bg-slate-100 border-slate-200 text-slate-600 cursor-not-allowed'
-            : 'border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200'
+        ? 'bg-slate-100 border-slate-200 text-slate-600 cursor-not-allowed'
+        : 'border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200'
         } ${error ? 'border-red-500' : ''}`;
 
     const renderInput = () => {
         if (type === 'textarea') {
             return (
                 <textarea
+                    name={name}
                     value={value || ''}
-                    onChange={(e) => !isDisabled && onChange && onChange(e.target.value)}
+                    onChange={(e) => !isDisabled && onChange && onChange(e)}
                     placeholder={placeholder}
                     disabled={isDisabled}
                     readOnly={readOnly}
                     className={`${inputClassName} resize-none`}
                     rows="4"
+                    {...props}
                 />
+            );
+        }
+
+        if (type === 'select') {
+            return (
+                <select
+                    name={name}
+                    value={value || ''}
+                    onChange={(e) => !isDisabled && onChange && onChange(e)}
+                    disabled={isDisabled}
+                    className={inputClassName}
+                    {...props}
+                >
+                    {options?.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                        </option>
+                    ))}
+                </select>
             );
         }
 
         return (
             <input
                 type={type}
+                name={name}
                 value={value || ''}
-                onChange={(e) => !isDisabled && onChange && onChange(e.target.value)}
+                onChange={(e) => !isDisabled && onChange && onChange(e)}
                 placeholder={placeholder}
                 disabled={isDisabled}
                 readOnly={readOnly}
                 className={inputClassName}
+                {...props}
             />
         );
     };

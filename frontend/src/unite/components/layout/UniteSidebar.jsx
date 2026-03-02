@@ -78,7 +78,12 @@ const UniteSidebar = () => {
             id: 'maintenance',
             label: 'Maintenance',
             icon: Wrench,
-            path: '/unite/maintenance',
+            expandable: true,
+            children: [
+                { label: 'Bilans interventions', path: '/unite/maintenance/interventions' },
+                { label: 'Énergie STEP', path: '/unite/maintenance/energie-step' },
+                { label: 'Énergie SR', path: '/unite/maintenance/energie-sr' },
+            ],
         },
         {
             id: 'couts',
@@ -86,10 +91,12 @@ const UniteSidebar = () => {
             icon: DollarSign,
             expandable: true,
             children: [
-                { label: 'Coûts Centres', path: '/unite/couts/centres' },
-                { label: 'Coûts SR', path: '/unite/couts/sr' },
                 { label: 'Effectifs', path: '/unite/couts/effectifs' },
-                { label: 'Énergie', path: '/unite/couts/energie' },
+                { label: 'Ratios d\'Exploitation', path: '/unite/couts/ratios' },
+                { label: 'Frais d\'Exploitation STEP', path: '/unite/couts/saisie-step' },
+                { label: 'Frais d\'Exploitation SR', path: '/unite/couts/saisie-sr' },
+                { label: 'Frais d\'Exploitation Centres', path: '/unite/couts/centres' },
+                { label: 'Moyens d\'Intervention', path: '/unite/couts/moyens-materiels' },
             ],
         },
     ];
@@ -141,8 +148,8 @@ const UniteSidebar = () => {
                                                     key={child.path}
                                                     to={child.path}
                                                     className={`block px-4 py-2 rounded-lg text-sm transition-all ${isActive(child.path)
-                                                            ? 'bg-emerald-500 text-white font-bold shadow-lg'
-                                                            : 'text-slate-300 hover:bg-slate-700/30 hover:text-white'
+                                                        ? 'bg-emerald-500 text-white font-bold shadow-lg'
+                                                        : 'text-slate-300 hover:bg-slate-700/30 hover:text-white'
                                                         }`}
                                                 >
                                                     {child.label}
@@ -155,8 +162,8 @@ const UniteSidebar = () => {
                                 <Link
                                     to={item.path}
                                     className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive(item.path)
-                                            ? 'bg-emerald-500 text-white font-bold shadow-lg'
-                                            : 'hover:bg-slate-700/50 text-slate-200'
+                                        ? 'bg-emerald-500 text-white font-bold shadow-lg'
+                                        : 'hover:bg-slate-700/50 text-slate-200'
                                         }`}
                                 >
                                     <Icon className="w-5 h-5" strokeWidth={2} />

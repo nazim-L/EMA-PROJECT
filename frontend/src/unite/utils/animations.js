@@ -30,3 +30,16 @@ export const hoverScale = {
     whileHover: { scale: 1.02, transition: { duration: 0.2 } },
     whileTap: { scale: 0.98 },
 };
+
+export const slideUp = (delay = 0) => ({
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            delay,
+            duration: 0.6,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    },
+});

@@ -9,12 +9,20 @@ import CollecteDaily from './pages/Collecte/CollecteDaily';
 import CollecteTravaux from './pages/Collecte/CollecteTravaux';
 import CollecteWeekly from './pages/Collecte/CollecteWeekly';
 import CoutsCentres from './pages/Couts/CoutsCentres';
-import CoutsSr from './pages/Couts/CoutsSr';
+import SaisieFraisStep from './pages/entry/SaisieFraisStep';
+import SaisieMoyensMateriels from './pages/entry/SaisieMoyensMateriels';
+import SaisieEffectifs from './pages/entry/SaisieEffectifs';
+import SaisieFraisSr from './pages/entry/SaisieFraisSr';
+import RatiosExploitation from './pages/entry/RatiosExploitation';
 import PointsNoirs from './pages/PointsNoirs/PointsNoirs';
 import SrStatique from './pages/Sr/SrStatique';
 import SrExploitation from './pages/Sr/SrExploitation';
 import SrArret from './pages/Sr/SrArret';
 import SrHighlights from './pages/Sr/SrHighlights';
+import SrDiagnostic from './pages/Sr/SrDiagnostic';
+import MaintenanceBilan from './pages/Maintenance/MaintenanceBilan';
+import MaintenanceEnergie from './pages/Maintenance/MaintenanceEnergie';
+import MaintenanceEnergieSr from './pages/Maintenance/MaintenanceEnergieSr';
 
 // Placeholder component for unimplemented pages
 const PlaceholderPage = ({ title }) => (
@@ -50,16 +58,21 @@ const UniteRoutes = () => {
                 <Route path="sr/highlights" element={<SrHighlights />} />
 
                 {/* Diagnostic */}
-                <Route path="diagnostic" element={<PlaceholderPage title="Diagnostic SR" />} />
+                <Route path="diagnostic" element={<SrDiagnostic />} />
 
                 {/* Maintenance */}
-                <Route path="maintenance" element={<PlaceholderPage title="Maintenance" />} />
+                <Route path="maintenance/interventions" element={<MaintenanceBilan />} />
+                <Route path="maintenance/energie-step" element={<MaintenanceEnergie />} />
+                <Route path="maintenance/energie-sr" element={<MaintenanceEnergieSr />} />
+                <Route path="maintenance" element={<Navigate to="maintenance/interventions" replace />} />
 
                 {/* Coûts */}
                 <Route path="couts/centres" element={<CoutsCentres />} />
-                <Route path="couts/sr" element={<CoutsSr />} />
-                <Route path="couts/effectifs" element={<PlaceholderPage title="Effectifs" />} />
-                <Route path="couts/energie" element={<PlaceholderPage title="Énergie" />} />
+                <Route path="couts/saisie-step" element={<SaisieFraisStep />} />
+                <Route path="couts/saisie-sr" element={<SaisieFraisSr />} />
+                <Route path="couts/ratios" element={<RatiosExploitation />} />
+                <Route path="couts/moyens-materiels" element={<SaisieMoyensMateriels />} />
+                <Route path="couts/effectifs" element={<SaisieEffectifs />} />
             </Route>
         </Routes>
     );
