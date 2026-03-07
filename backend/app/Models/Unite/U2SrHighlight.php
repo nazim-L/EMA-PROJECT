@@ -11,5 +11,6 @@ class U2SrHighlight extends U2BaseModel
         'sr_declassees'      => 'array',
         'sr_delocalisees'    => 'array',
         'rehabilitation_data' => 'array',
+        'date'               => 'date',
     ];
 }

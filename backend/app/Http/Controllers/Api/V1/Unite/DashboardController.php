@@ -24,7 +24,7 @@ class DashboardController extends Controller
     {
         $unite = $request->user()->unite;
         if (!$unite) {
-            return $this->error('Unité non trouvée.', 404);
+            return $this->error('Unité non trouvée.', [], 404);
         }
 
         $month = (int)$request->query('month', date('n'));

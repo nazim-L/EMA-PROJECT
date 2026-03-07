@@ -24,6 +24,8 @@ class U2SubmissionService
         \App\Models\SrExploitation::class => \App\Models\Unite\U2SrExploitation::class,
         \App\Models\SrShutdown::class => \App\Models\Unite\U2SrArret::class,
         \App\Models\SrHighlight::class => \App\Models\Unite\U2SrHighlight::class,
+        \App\Models\CentreCommuneDaily::class => \App\Models\Unite\U2CollecteDaily::class,
+        \App\Models\CentreWeekly::class => \App\Models\Unite\U2WeeklyPreventive::class,
     ];
 
     /**
@@ -43,6 +45,8 @@ class U2SubmissionService
 
         $targetClass = $this->mapping[$sourceClass];
         $uniteId = $this->resolveUniteId($record, $sourceLevel);
+        $centreId = $this->resolveCentreId($record, $sourceLevel);
+        $communeId = $this->resolveCommuneId($record, $sourceLevel);
 
         if (!$uniteId) {
             Log::error("Could not resolve unite_id for record ID {$record->id} of type {$sourceClass}");
@@ -64,14 +68,89 @@ class U2SubmissionService
         }
 
         // Duplication Protection: Check if already consolidated
-        if ($targetClass::where($context)->exists()) {
+        // For Static data, we want to update the existing record to reflect the latest state
+        $staticClasses = [
+            \App\Models\Unite\U2CollecteStatique::class,
+            \App\Models\Unite\U2SrStatique::class
+        ];
+
+        $isStatic = in_array($targetClass, $staticClasses);
+        $existing = $targetClass::where($context)->first();
+
+        if ($existing) {
+            if ($isStatic) {
+                // Prepare data fields only
+                $updateData = $record->toArray();
+                unset($updateData['id'], $updateData['created_at'], $updateData['updated_at'],
+                      $updateData['status'], $updateData['validated_by'], $updateData['validated_at'],
+                      $updateData['rejection_reason'], $updateData['signature_token']);
+
+                // Add metadata resolution for updates
+                $updateData['centre_id'] = $centreId;
+                $updateData['commune_id'] = $communeId;
+                $updateData['unite_id'] = $uniteId;
+
+                // Only reset status if not yet validated or signed (preserve approval state)
+                if (!in_array($existing->status, ['validated', 'signed'])) {
+                    $updateData['status'] = 'submitted';
+                }
+
+                // Use direct DB update to bypass model guard on signed records
+                if ($sourceClass === \App\Models\Sr::class) {
+                    $pumps = $record->pumps()->take(4)->get();
+                    foreach ($pumps as $index => $pump) {
+                        $pNum = $index + 1;
+                        $updateData["p{$pNum}_hmt"] = $pump->hmt_m;
+                        $updateData["p{$pNum}_debit"] = $pump->flow_rate_m3h;
+                        $updateData["p{$pNum}_puissance"] = $pump->power_kw;
+                    }
+                }
+
+                \Illuminate\Support\Facades\DB::table($existing->getTable())
+                    ->where('id', $existing->id)
+                    ->update($updateData);
+                return;
+            }
             return;
         }
 
         // Prepare data for L2
         $data = $record->toArray();
 
-        // Special handling for Points Noirs: Resolve commune name
+        // --- Special handling for Daily (Interventions/Travaux) ---
+        if ($sourceClass === \App\Models\DailyInterventions::class || $sourceClass === \App\Models\DailyTravaux::class) {
+            $data['date_reference'] = $record->daily->date;
+            
+            if ($sourceClass === \App\Models\DailyTravaux::class && isset($record->montant)) {
+                $data['montant_ht'] = $record->montant;
+            }
+        }
+
+        if ($sourceClass === \App\Models\CentreCommuneDaily::class) {
+            $data['date_reference'] = $record->date;
+            // If consolidating from header, we need content from child
+            if ($record->interventions) {
+                $data = array_merge($data, $record->interventions->toArray());
+            }
+        }
+
+        // --- Special handling for Weekly (Preventive/Curative) ---
+        if ($sourceClass === \App\Models\WeeklyPreventive::class || $sourceClass === \App\Models\WeeklyCurative::class) {
+            $weekStart = \Carbon\Carbon::parse($record->weekly->week_start);
+            $data['week_start'] = $weekStart->format('Y-m-d');
+            $data['week_number'] = $weekStart->weekOfYear;
+            $data['month'] = $weekStart->month;
+            $data['year'] = $weekStart->year;
+        }
+
+        if ($sourceClass === \App\Models\CentreWeekly::class) {
+            $data['week_start'] = $record->week_start;
+            if ($record->preventive) {
+                $data = array_merge($data, $record->preventive->toArray());
+            }
+        }
+
+        // --- Special handling for Points Noirs ---
         if ($sourceClass === \App\Models\PointNoir::class) {
             $data['commune'] = $record->commune?->name ?? 'N/A';
         }
@@ -105,6 +184,7 @@ class U2SubmissionService
             }
             
             $data['u2_sr_statique_id'] = $statique->id;
+            $data['date'] = $record->submission_date ? \Carbon\Carbon::parse($record->submission_date)->toDateString() : now()->toDateString();
             unset($data['sr_id']);
         }
 
@@ -137,6 +217,7 @@ class U2SubmissionService
             $data['sr_transferees']  = $record->transferred_srs;
             $data['sr_declassees']   = $record->declassed_srs;
             $data['sr_delocalisees'] = $record->relocated_srs;
+            $data['date']            = $record->submitted_at ? \Carbon\Carbon::parse($record->submitted_at)->toDateString() : now()->toDateString();
 
             unset(
                 $data['transferred_srs'],
@@ -153,6 +234,8 @@ class U2SubmissionService
         // Merge Metadata
         $finalData = array_merge($data, $context, [
             'unite_id' => $uniteId,
+            'centre_id' => $centreId,
+            'commune_id' => $communeId,
             'status' => 'submitted',
             'validated_by' => null,
             'validated_at' => null,
@@ -171,12 +254,54 @@ class U2SubmissionService
         if ($sourceLevel === 'centre') {
             // Check for direct centre_id or traverse via relation
             $centreId = $record->centre_id ?? ($record->daily->centre_id ?? ($record->weekly->centre_id ?? null));
+            
+            if (!$centreId && method_exists($record, 'daily') && $record->daily) {
+                $centreId = $record->daily->centre_id;
+            }
+            if (!$centreId && method_exists($record, 'weekly') && $record->weekly) {
+                $centreId = $record->weekly->centre_id;
+            }
+
             return $centreId ? Centre::find($centreId)?->unite_id : null;
         }
 
         if ($sourceLevel === 'centre_sr') {
             $centreSrId = $record->centre_sr_id ?? ($record->sr->centre_sr_id ?? null);
             return $centreSrId ? CentreSr::find($centreSrId)?->unite_id : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve the Centre ID based on the source record.
+     */
+    protected function resolveCentreId(Model $record, string $sourceLevel): ?int
+    {
+        if ($sourceLevel === 'centre') {
+            return $record->centre_id ?? ($record->daily->centre_id ?? ($record->weekly->centre_id ?? null));
+        }
+        if ($sourceLevel === 'centre_sr') {
+            return $record->centre_sr_id ?? ($record->sr->centre_sr_id ?? null);
+        }
+        return null;
+    }
+
+    /**
+     * Resolve the Commune ID based on the source record.
+     */
+    protected function resolveCommuneId(Model $record, string $sourceLevel): ?int
+    {
+        if ($record->commune_id) {
+            return $record->commune_id;
+        }
+
+        if (method_exists($record, 'daily') && $record->daily && $record->daily->commune_id) {
+            return $record->daily->commune_id;
+        }
+
+        if (method_exists($record, 'weekly') && $record->weekly && $record->weekly->commune_id) {
+            return $record->weekly->commune_id;
         }
 
         return null;

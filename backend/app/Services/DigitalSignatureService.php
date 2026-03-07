@@ -25,9 +25,10 @@ class DigitalSignatureService
      * 
      * @param Model $model
      * @param User $user
+     * @param string $timestamp
      * @return string SHA-256 hash
      */
-    public function generateSignature(Model $model, User $user): string
+    public function generateSignature(Model $model, User $user, string $timestamp): string
     {
         // Extract date/week identifier
         $dateIdentifier = $this->extractDateIdentifier($model);
@@ -38,7 +39,7 @@ class DigitalSignatureService
             $user->id,
             $this->extractCentreId($model),
             $dateIdentifier,
-            now()->toIso8601String(),
+            $timestamp,
             config('app.key') // Application secret for additional security
         );
         
@@ -60,13 +61,16 @@ class DigitalSignatureService
             throw new \Exception('Ce rapport a déjà été soumis et ne peut plus être modifié.');
         }
         
-        // Generate signature
-        $signature = $this->generateSignature($model, $user);
+        // Use a consistent, database-friendly timestamp to avoid microsecond or timezone mismatch
+        $timestampStr = now()->toDateTimeString(); 
         
-        // Update model with signature data
+        // Generate signature
+        $signature = $this->generateSignature($model, $user, $timestampStr);
+        
+        // Update model with signature data and the exact same timestamp
         $model->update([
             'submitted_by' => $user->id,
-            'submitted_at' => now(),
+            'submitted_at' => $timestampStr,
             'signature_hash' => $signature,
         ]);
         
@@ -105,12 +109,16 @@ class DigitalSignatureService
         // Reconstruct the signature using stored data
         $dateIdentifier = $this->extractDateIdentifier($model);
         
+        $submittedAt = $model->submitted_at instanceof \Carbon\Carbon 
+            ? $model->submitted_at->toIso8601String() 
+            : \Carbon\Carbon::parse($model->submitted_at)->toIso8601String();
+
         $data = sprintf(
             '%d|%d|%s|%s|%s',
             $model->submitted_by,
             $this->extractCentreId($model),
             $dateIdentifier,
-            $model->submitted_at->toIso8601String(),
+            $submittedAt,
             config('app.key')
         );
         

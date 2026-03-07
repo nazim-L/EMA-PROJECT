@@ -106,18 +106,32 @@ class U2EntryController extends Controller
     public function storeSrExploitation(Request $request)
     {
         $validated = $request->validate([
-            'u2_sr_statique_id'  => 'required|exists:u2_sr_statique,id',
-            'month'              => 'required|integer|between:1,12',
-            'year'               => 'required|integer',
+            'nom_sr'             => 'required|string|max:255',
+            'date'               => 'required|date',
+            'month'              => 'nullable|integer|between:1,12',
+            'year'               => 'nullable|integer',
             'volume_releve_m3'   => 'required|numeric',
             'dechets_extraits_m3' => 'required|numeric',
             'energie_kwh'        => 'required|numeric',
         ]);
 
-        $validated['unite_id']    = auth()->user()->unite_id;
-        $validated['source_level'] = 'manual';
-        $validated['source_id']   = 0;
-        $validated['status']      = 'draft';
+        if (empty($validated['month']) || empty($validated['year'])) {
+            $date = \Carbon\Carbon::parse($validated['date']);
+            $validated['month'] = $date->month;
+            $validated['year'] = $date->year;
+        }
+
+        // Try to link to an existing U2SrStatique entry by name
+        $uniteId = auth()->user()->unite_id;
+        $statique = \App\Models\Unite\U2SrStatique::where('unite_id', $uniteId)
+            ->where('nom_sr', $validated['nom_sr'])
+            ->first();
+
+        $validated['u2_sr_statique_id'] = $statique?->id;
+        $validated['unite_id']          = $uniteId;
+        $validated['source_level']      = 'manual';
+        $validated['source_id']         = 0;
+        $validated['status']            = 'draft';
 
         $record = \App\Models\Unite\U2SrExploitation::create($validated);
 
@@ -160,8 +174,9 @@ class U2EntryController extends Controller
     public function storeSrHighlights(Request $request)
     {
         $validated = $request->validate([
-            'month'               => 'required|integer|between:1,12',
-            'year'                => 'required|integer',
+            'date'                => 'required|date',
+            'month'               => 'nullable|integer|between:1,12',
+            'year'                => 'nullable|integer',
             'sr_transferees'      => 'nullable|array',
             'sr_declassees'       => 'nullable|array',
             'sr_delocalisees'     => 'nullable|array',
@@ -169,6 +184,12 @@ class U2EntryController extends Controller
             'rehabilitation_data.*.sr_name'  => 'required_with:rehabilitation_data|string',
             'rehabilitation_data.*.organism' => 'nullable|string',
         ]);
+
+        if (empty($validated['month']) || empty($validated['year'])) {
+            $date = \Carbon\Carbon::parse($validated['date']);
+            $validated['month'] = $date->month;
+            $validated['year'] = $date->year;
+        }
 
         $validated['unite_id']     = auth()->user()->unite_id;
         $validated['source_level'] = 'manual';

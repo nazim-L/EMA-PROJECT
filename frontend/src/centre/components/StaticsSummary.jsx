@@ -49,8 +49,9 @@ const StaticsSummary = ({ data, onEdit }) => {
                     <h4 className="text-md font-semibold text-purple-600 mb-3 border-b">Assets Count</h4>
                     <InfoRow label="Regards" value={data.nombre_regards} />
                     <InfoRow label="Avaloirs" value={data.nombre_avaloirs} />
-                    <InfoRow label="DVO" value={data.nombre_dvo} />
+                    <InfoRow label="Fosses" value={data.nombre_fosses} />
                     <InfoRow label="Fosses Septiques" value={data.nombre_fosses_septiques} />
+                    <InfoRow label="DVO" value={data.nombre_dvo} />
                 </div>
 
                 <div>

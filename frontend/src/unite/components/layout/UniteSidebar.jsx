@@ -10,10 +10,13 @@ import {
     DollarSign,
     ChevronDown,
     ChevronRight,
-    Building2
+    Building2,
+    LogOut
 } from 'lucide-react';
+import { useAuth } from '../../../auth/AuthProvider';
 
 const UniteSidebar = () => {
+    const { logout, user } = useAuth();
     const location = useLocation();
     const [expandedSections, setExpandedSections] = useState({
         collecte: true,
@@ -174,6 +177,26 @@ const UniteSidebar = () => {
                     );
                 })}
             </nav>
+
+            {/* Logout Section */}
+            <div className="p-4 border-t border-slate-700 bg-slate-900/50">
+                <div className="flex items-center gap-3 px-4 py-3 mb-2">
+                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[10px] font-black text-emerald-400 uppercase">
+                        {user?.name?.substring(0, 2) || 'U'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-white truncate">{user?.name || 'Utilisateur'}</p>
+                        <p className="text-[10px] text-slate-400 font-medium truncate uppercase tracking-tighter">Administrateur Unité</p>
+                    </div>
+                </div>
+                <button
+                    onClick={logout}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-rose-500 hover:text-white transition-all group"
+                >
+                    <LogOut className="w-5 h-5 group-hover:rotate-12 transition-transform" strokeWidth={2} />
+                    <span className="font-semibold text-sm">Déconnexion</span>
+                </button>
+            </div>
         </aside>
     );
 };

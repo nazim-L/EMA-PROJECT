@@ -1,0 +1,12 @@
+--- SR DATA ---
+ID: 1, Name: Chetouane, Centre SR ID: 1
+ID: 2, Name: blida, Centre SR ID: 1
+ID: 3, Name: beraki, Centre SR ID: 1
+ID: 4, Name: blida, Centre SR ID: 1
+
+--- USER DATA ---
+ID: 1, Name: Administrateur, Role Slug: admin_centre, Centre SR ID: NULL
+ID: 2, Name: Admin Centre Test, Role Slug: admin_centre, Centre SR ID: NULL
+ID: 3, Name: Admin SR Test, Role Slug: centre_sr_admin, Centre SR ID: 1
+ID: 4, Name: Admin SR Test, Role Slug: centre_sr_admin, Centre SR ID: 1
+ID: 5, Name: Admin Unité Test, Role Slug: unite_admin, Centre SR ID: NULL

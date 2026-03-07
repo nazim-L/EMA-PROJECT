@@ -10,9 +10,18 @@ const UniteContext = createContext();
 export const UniteProvider = ({ children }) => {
     const { user } = useAuth();
 
+    const getLocalDate = (d = new Date()) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
     const [filters, setFilters] = useState({
+        date: getLocalDate(),
         month: new Date().getMonth() + 1,
         year: new Date().getFullYear(),
+        week_number: Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / (86400000 * 7)),
         status: 'all',
     });
 
@@ -21,7 +30,21 @@ export const UniteProvider = ({ children }) => {
     const [error, setError] = useState(null);
 
     const updateFilters = useCallback((newFilters) => {
-        setFilters(prev => ({ ...prev, ...newFilters }));
+        setFilters(prev => {
+            const next = { ...prev, ...newFilters };
+
+            // If date changed, sync month and year
+            if (newFilters.date && newFilters.date !== prev.date) {
+                const dateObj = new Date(newFilters.date);
+                next.month = dateObj.getMonth() + 1;
+                next.year = dateObj.getFullYear();
+            }
+            // If month or year changed, we might want to sync date, 
+            // but usually it's better to just let it be or set to 1st of month.
+            // For now, prioritising date -> month/year sync.
+
+            return next;
+        });
     }, []);
 
     const clearError = useCallback(() => {
@@ -50,6 +73,7 @@ export const UniteProvider = ({ children }) => {
     const value = {
         user,
         filters,
+        setFilters,
         updateFilters,
         consolidatedData,
         setConsolidatedData,

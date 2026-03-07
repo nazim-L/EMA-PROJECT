@@ -26,10 +26,9 @@ class SrReportingService
     {
         $this->isMonthClosed($data['month'], $data['year']);
 
-        // Remove existing L2 record to allow re-consolidation
+        // Remove existing L2 record for the same day to allow re-consolidation
         $existing = SrExploitation::where('sr_id', $data['sr_id'])
-            ->where('month', $data['month'])
-            ->where('year', $data['year'])
+            ->where('submission_date', $data['submission_date'])
             ->first();
 
         if ($existing) {
@@ -38,17 +37,21 @@ class SrReportingService
                 ->delete();
         }
 
+        if (empty($data['submission_date'])) {
+            $data['submission_date'] = now()->toDateString();
+        }
+
         $exploitation = SrExploitation::updateOrCreate(
             [
                 'sr_id' => $data['sr_id'],
-                'month' => $data['month'],
-                'year'  => $data['year'],
+                'submission_date' => $data['submission_date'],
             ],
             [
+                'month' => $data['month'],
+                'year'  => $data['year'],
                 'volume_releve_m3'   => $data['volume_releve_m3'],
                 'dechets_extraits_m3' => $data['dechets_extraits_m3'],
                 'energie_kwh'        => $data['energie_kwh'],
-                'submission_date'    => $data['submission_date'] ?? null,
             ]
         );
 
@@ -75,19 +78,22 @@ class SrReportingService
                       ($data['cost_epi_da'] ?? 0) +
                       ($data['cost_hardware_tools_da'] ?? 0);
 
+        if (empty($data['submission_date'])) {
+            $data['submission_date'] = now()->toDateString();
+        }
+
         return SrCost::updateOrCreate(
             [
                 'sr_id' => $data['sr_id'],
-                'month' => $data['month'],
-                'year'  => $data['year'],
+                'submission_date' => $data['submission_date'],
             ],
             [
+                'month' => $data['month'],
+                'year'  => $data['year'],
                 'cost_energy_da'      => $data['cost_energy_da'] ?? 0,
                 'cost_maintenance_da' => $data['cost_maintenance_da'] ?? $maintenanceTotal,
                 'cost_other_da'       => $data['cost_other_da'] ?? $otherTotal,
-                'submission_date'     => $data['submission_date'] ?? null,
-
-                // Detailed Breakdown
+                // ... (rest of fields stay same)
                 'cost_spare_parts_da'     => $data['cost_spare_parts_da'] ?? 0,
                 'cost_small_equipment_da' => $data['cost_small_equipment_da'] ?? 0,
                 'cost_tools_equipment_da' => $data['cost_tools_equipment_da'] ?? 0,

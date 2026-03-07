@@ -86,7 +86,11 @@ class U2ValidationController extends Controller
         } catch (AuthorizationException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (Throwable $e) {
-            return response()->json(['success' => false, 'message' => 'An unexpected error occurred.'], 500);
+            \Illuminate\Support\Facades\Log::error("U2 Validation Error [{$method}] on model [{$modelName}] ID [{$id}]: " . $e->getMessage(), [
+                'exception' => $e,
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()], 500);
         }
     }
 

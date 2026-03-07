@@ -21,8 +21,8 @@ const SrHighlights = () => {
     const [filters, setFilters] = useState({
         status: 'all',
         centre_id: 'all',
-        year: new Date().getFullYear(),
-        month: new Date().getMonth() + 1,
+        date: new Date().toISOString().split('T')[0],
+        search: ''
     });
 
     useEffect(() => {
@@ -37,8 +37,7 @@ const SrHighlights = () => {
 
     const handleAddRecord = () => {
         const emptyRecord = {
-            month: filters.month,
-            year: filters.year,
+            date: filters.date,
             sr_transferees: [],
             sr_declassees: [],
             sr_delocalisees: [],
@@ -101,10 +100,12 @@ const SrHighlights = () => {
 
     const columns = [
         {
-            key: 'period',
-            label: 'Période',
-            render: (_, row) => (
-                <span className="font-bold text-slate-600 whitespace-nowrap">{row.month}/{row.year}</span>
+            key: 'date',
+            label: 'Date',
+            render: (val) => (
+                <span className="font-bold text-slate-600 whitespace-nowrap">
+                    {val ? new Date(val).toLocaleDateString('fr-FR') : 'N/A'}
+                </span>
             ),
         },
         {
@@ -168,43 +169,29 @@ const SrHighlights = () => {
                         </div>
                         <div>
                             <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-                                Faits <span className="text-purple-600">Marquants SR</span>
+                                Faits <span className="text-purple-600">Marquants SR Daily</span>
                             </h1>
                             <p className="text-slate-500 font-medium">
-                                Synthèse mensuelle des changements de statut des stations
+                                Synthèse quotidienne des changements de statut des stations
                             </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-4">
-                        {/* Month & Year filters */}
-                        <div className="flex items-center gap-2 bg-slate-100 rounded-2xl px-4 py-2">
-                            <Calendar size={16} className="text-slate-500" />
-                            <select
-                                value={filters.month}
-                                onChange={(e) => setFilters(p => ({ ...p, month: parseInt(e.target.value) }))}
-                                className="bg-transparent text-sm font-bold text-slate-700 outline-none"
-                            >
-                                {Array.from({ length: 12 }, (_, i) => (
-                                    <option key={i + 1} value={i + 1}>
-                                        {new Date(0, i).toLocaleString('fr-FR', { month: 'long' })}
-                                    </option>
-                                ))}
-                            </select>
-                            <select
-                                value={filters.year}
-                                onChange={(e) => setFilters(p => ({ ...p, year: parseInt(e.target.value) }))}
-                                className="bg-transparent text-sm font-bold text-slate-700 outline-none"
-                            >
-                                {[2023, 2024, 2025, 2026].map(y => (
-                                    <option key={y} value={y}>{y}</option>
-                                ))}
-                            </select>
-                        </div>
+                        <ModuleFilters
+                            filters={filters}
+                            onFilterChange={(f) => setFilters(p => ({ ...p, ...f }))}
+                            onSearch={(s) => setFilters(p => ({ ...p, search: s }))}
+                            type="daily"
+                            showCentre={true}
+                            metadataType="centre_sr"
+                            showStats={false}
+                            totalCount={data?.length || 0}
+                        />
 
                         <button
                             onClick={handleAddRecord}
-                            className="flex items-center gap-3 px-8 py-4 bg-purple-600 text-white rounded-[2rem] font-black hover:bg-purple-700 transition-all shadow-xl shadow-purple-100 hover:-translate-y-1 active:scale-95 duration-300"
+                            className="flex items-center gap-3 px-8 py-4 bg-purple-600 text-white rounded-[2rem] font-black hover:bg-purple-700 transition-all shadow-xl shadow-purple-100 hover:-translate-y-1 active:scale-95 duration-300 whitespace-nowrap"
                         >
                             <Plus size={20} />
                             Saisir faits marquants

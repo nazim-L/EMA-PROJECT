@@ -75,57 +75,60 @@ const SrOperationsPage = () => {
                     </p>
                 </div>
 
-                <button
-                    onClick={() => setShowConsolidated(true)}
-                    className="flex items-center gap-3 px-8 py-4 bg-gradient-to-br from-[#004d40] to-[#00695c] text-white font-black rounded-3xl hover:shadow-xl hover:shadow-[#004d40]/20 transition-all hover:-translate-y-1 group"
-                >
-                    <FileBarChart className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                    <span>VUE CONSOLIDÉE</span>
-                </button>
-            </div>
-
-            {/* Filter Bar */}
-            <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 flex flex-wrap items-center gap-4 print:hidden">
-                <div className="relative flex-1 min-w-[200px]">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input
-                        type="text"
-                        placeholder="Rechercher une station (Nom ou Code)..."
-                        className="w-full pl-12 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-[#004d40] outline-none transition-all font-bold text-slate-700"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-
-                <div className="flex items-center gap-2 min-w-[200px]">
-                    <div className="bg-slate-50 p-3 rounded-2xl border-2 border-slate-100">
-                        <Filter className="w-5 h-5 text-slate-400" />
-                    </div>
-                    <select
-                        className="flex-1 bg-slate-50 border-2 border-slate-100 rounded-2xl px-4 py-3 font-bold text-slate-700 outline-none focus:border-[#004d40] transition-all"
-                        value={filterSr}
-                        onChange={(e) => setFilterSr(e.target.value)}
+                {!showConsolidated && (
+                    <button
+                        onClick={() => setShowConsolidated(true)}
+                        className="flex items-center gap-3 px-8 py-4 bg-gradient-to-br from-[#004d40] to-[#00695c] text-white font-black rounded-3xl hover:shadow-xl hover:shadow-[#004d40]/20 transition-all hover:-translate-y-1 group"
                     >
-                        <option value="">Toutes les SR...</option>
-                        {srs.map(sr => (
-                            <option key={sr.id} value={sr.name}>{sr.name}</option>
-                        ))}
-                    </select>
-                </div>
-
-                <div className="flex items-center gap-2 min-w-[150px]">
-                    <input
-                        type="date"
-                        className="flex-1 bg-slate-50 border-2 border-slate-100 rounded-2xl px-4 py-3 font-bold text-slate-700 outline-none focus:border-[#004d40] transition-all"
-                        value={filterDate}
-                        onChange={(e) => setFilterDate(e.target.value)}
-                    />
-                </div>
-
+                        <FileBarChart className="w-6 h-6 group-hover:scale-110 transition-transform" />
+                        <span>VUE CONSOLIDÉE</span>
+                    </button>
+                )}
             </div>
 
-            {/* Tabs Navigation - Hidden for Costs SR as requested */}
-            {activeTab !== 'costs' && (
+            {/* Filter Bar - Hidden when ConsolidatedView is shown because it has its own filter bar */}
+            {!showConsolidated && (
+                <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 flex flex-wrap items-center gap-4 print:hidden">
+                    <div className="relative flex-1 min-w-[200px]">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Rechercher une station (Nom ou Code)..."
+                            className="w-full pl-12 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-[#004d40] outline-none transition-all font-bold text-slate-700"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-2 min-w-[200px]">
+                        <div className="bg-slate-50 p-3 rounded-2xl border-2 border-slate-100">
+                            <Filter className="w-5 h-5 text-slate-400" />
+                        </div>
+                        <select
+                            className="flex-1 bg-slate-50 border-2 border-slate-100 rounded-2xl px-4 py-3 font-bold text-slate-700 outline-none focus:border-[#004d40] transition-all"
+                            value={filterSr}
+                            onChange={(e) => setFilterSr(e.target.value)}
+                        >
+                            <option value="">Toutes les SR...</option>
+                            {srs.map(sr => (
+                                <option key={sr.id} value={sr.name}>{sr.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="flex items-center gap-2 min-w-[150px]">
+                        <input
+                            type="date"
+                            className="flex-1 bg-slate-50 border-2 border-slate-100 rounded-2xl px-4 py-3 font-bold text-slate-700 outline-none focus:border-[#004d40] transition-all"
+                            value={filterDate}
+                            onChange={(e) => setFilterDate(e.target.value)}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {/* Tabs Navigation - Hidden for Costs SR or when ConsolidatedView is shown */}
+            {activeTab !== 'costs' && !showConsolidated && (
                 <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-1 print:hidden">
                     {tabs.map(tab => {
                         const Icon = tab.icon;

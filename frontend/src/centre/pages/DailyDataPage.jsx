@@ -63,15 +63,27 @@ const DailyDataPage = () => {
     };
 
     const handleSaveInterventions = async (data) => {
-        if (dailyHeader) await updateInterventions(dailyHeader.id, data);
+        if (dailyHeader) {
+            try {
+                await updateInterventions(dailyHeader.id, data);
+            } catch (err) { }
+        }
     };
 
     const handleSaveTravaux = async (data) => {
-        if (dailyHeader) await updateTravaux(dailyHeader.id, data);
+        if (dailyHeader) {
+            try {
+                await updateTravaux(dailyHeader.id, data);
+            } catch (err) { }
+        }
     };
 
     const handleSaveFrais = async (data) => {
-        if (dailyHeader) await updateFrais(dailyHeader.id, data);
+        if (dailyHeader) {
+            try {
+                await updateFrais(dailyHeader.id, data);
+            } catch (err) { }
+        }
     };
 
     const tabs = [

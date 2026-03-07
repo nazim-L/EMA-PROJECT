@@ -101,47 +101,20 @@ class U2ConsolidationController extends Controller
         $tableName = (new $fullModelClass)->getTable();
         $query = $fullModelClass::where($tableName . '.unite_id', $uniteId);
 
-        // Add joins for names if it's a consolidation model
-        if ($modelClass === 'U2CollecteDaily') {
-            $query->select($tableName . '.*')
-                  ->join('centre_commune_daily', $tableName . '.source_id', '=', 'centre_commune_daily.id')
-                  ->join('centres', 'centre_commune_daily.centre_id', '=', 'centres.id')
-                  ->join('communes', 'centre_commune_daily.commune_id', '=', 'communes.id')
-                  ->addSelect('centres.name as centre_name', 'centres.sector as sector_name', 'communes.name as commune_name');
-        }
+        // Unified joins for location metadata using new direct columns
+        $locationModels = [
+            'U2CollecteDaily', 'U2CollecteStatique', 'U2CollecteTravaux', 
+            'U2WeeklyPreventive', 'U2WeeklyCurative', 'U2PointNoir'
+        ];
 
-        if ($modelClass === 'U2CollecteStatique') {
+        if (in_array($modelClass, $locationModels) || strpos($modelClass, 'PointNoir') !== false || strpos($modelClass, 'Weekly') !== false) {
             $query->select($tableName . '.*')
-                  ->join('centre_commune_statics', $tableName . '.source_id', '=', 'centre_commune_statics.id')
-                  ->join('centres', 'centre_commune_statics.centre_id', '=', 'centres.id')
-                  ->join('communes', 'centre_commune_statics.commune_id', '=', 'communes.id')
-                  ->addSelect(
-                      'centres.name as centre_name', 
-                      'centre_commune_statics.secteur_assainissement as sector_name', 
-                      'communes.name as commune_name'
-                  );
-        }
-
-        if ($modelClass === 'U2PointNoir' || (strpos($modelClass, 'PointNoir') !== false)) {
-            $query->select($tableName . '.*')
-                  ->join('point_noirs', $tableName . '.source_id', '=', 'point_noirs.id')
-                  ->join('centres', 'point_noirs.centre_id', '=', 'centres.id')
-                  ->join('communes', 'point_noirs.commune_id', '=', 'communes.id')
+                  ->leftJoin('centres', $tableName . '.centre_id', '=', 'centres.id')
+                  ->leftJoin('communes', $tableName . '.commune_id', '=', 'communes.id')
                   ->addSelect('centres.name as centre_name', 'communes.name as commune_name');
 
             if ($request->has('centre_id') && $request->centre_id !== 'all') {
-                $query->where('point_noirs.centre_id', $request->centre_id);
-            }
-        }
-
-        if (strpos($modelClass, 'Weekly') !== false) {
-            $query->select($tableName . '.*')
-                  ->join('centre_weekly', $tableName . '.weekly_id', '=', 'centre_weekly.id')
-                  ->join('centres', 'centre_weekly.centre_id', '=', 'centres.id')
-                  ->addSelect('centres.name as centre_name');
-
-            if ($request->has('centre_id') && $request->centre_id !== 'all') {
-                $query->where('centre_weekly.centre_id', $request->centre_id);
+                $query->where($tableName . '.centre_id', $request->centre_id);
             }
         }
 
@@ -159,10 +132,13 @@ class U2ConsolidationController extends Controller
             $query->select($tableName . '.*');
             
             if ($modelClass === 'U2SrExploitation' || $modelClass === 'U2SrArret') {
-                // These have u2_sr_statique_id → join via u2_sr_statique → srs → centre_sr
-                $query->join('u2_sr_statique', $tableName . '.u2_sr_statique_id', '=', 'u2_sr_statique.id')
-                      ->addSelect('u2_sr_statique.nom_sr as nom_sr', 'u2_sr_statique.localisation as localisation');
-                
+                // Use LEFT JOIN so manual entries (no u2_sr_statique_id) still appear
+                $query->leftJoin('u2_sr_statique', $tableName . '.u2_sr_statique_id', '=', 'u2_sr_statique.id')
+                      ->addSelect(
+                          \Illuminate\Support\Facades\DB::raw("COALESCE(NULLIF({$tableName}.nom_sr, ''), u2_sr_statique.nom_sr) as nom_sr"),
+                          \Illuminate\Support\Facades\DB::raw("u2_sr_statique.localisation as localisation")
+                      );
+
                 $query->leftJoin('srs', 'u2_sr_statique.source_id', '=', 'srs.id')
                       ->leftJoin('centre_sr', 'srs.centre_sr_id', '=', 'centre_sr.id')
                       ->addSelect('centre_sr.name as centre_name');
@@ -194,18 +170,6 @@ class U2ConsolidationController extends Controller
             $query->where($tableName . '.status', $request->status);
         }
 
-        if ($request->has('commune') && $request->commune !== 'all') {
-            if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'commune')) {
-                $query->where($tableName . '.commune', $request->commune);
-            }
-        }
-
-        if ($request->has('nature') && $request->nature !== 'all') {
-            if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'nature')) {
-                $query->where($tableName . '.nature', 'like', '%' . $request->nature . '%');
-            }
-        }
-
         if ($request->has('search') && $request->search !== '') {
             $searchTerm = '%' . $request->search . '%';
             $query->where(function($q) use ($searchTerm, $tableName, $modelClass) {
@@ -214,8 +178,7 @@ class U2ConsolidationController extends Controller
                 } elseif ($modelClass === 'U2EnergieSr') {
                     $q->where($tableName . '.station_relevage_name', 'like', $searchTerm);
                 } else {
-                    // Fallback search columns
-                    $columns = ['nature', 'agglomeration', 'adresse', 'designation_operation', 'step_sr_name'];
+                    $columns = ['nature', 'agglomeration', 'adresse', 'designation_operation', 'step_sr_name', 'nom_sr'];
                     foreach ($columns as $idx => $col) {
                         if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, $col)) {
                             if ($idx === 0) {
@@ -229,15 +192,48 @@ class U2ConsolidationController extends Controller
             });
         }
 
-        if ($request->has('year') && $request->year !== '') {
-            $query->where($tableName . '.year', $request->year);
-            if ($request->has('month') && $request->month !== 'all' && $request->month !== '') {
-                $query->where($tableName . '.month', $request->month);
-            }
-        }
+        // Time filtering (Skipped for static models as they are persistent and shouldn't be filtered by date)
+        $isStaticModel = in_array($modelClass, ['U2CollecteStatique', 'U2SrStatique']);
 
-        if ($request->has('week_number') && $request->has('year')) {
-            $query->where($tableName . '.week_number', $request->week_number)->where($tableName . '.year', $request->year);
+        if (!$isStaticModel) {
+            if ($request->has('date') && $request->date !== '') {
+                if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date')) {
+                    $query->where($tableName . '.date', $request->date);
+                } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_reference')) {
+                    $query->where($tableName . '.date_reference', $request->date);
+                } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'week_start')) {
+                    $query->where($tableName . '.week_start', $request->date);
+                } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_arret')) {
+                    $query->where($tableName . '.date_arret', $request->date);
+                }
+            } 
+            
+            if ($request->has('year') && $request->year !== '') {
+                $year = $request->year;
+                if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'year')) {
+                    $query->where($tableName . '.year', $year);
+                } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date')) {
+                    $query->whereYear($tableName . '.date', $year);
+                }
+                
+                if ($request->has('month') && $request->month !== 'all' && $request->month !== '') {
+                    $month = $request->month;
+                    if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'month')) {
+                        $query->where($tableName . '.month', $month);
+                    } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date')) {
+                        $query->whereMonth($tableName . '.date', $month);
+                    } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_reference')) {
+                        $query->whereMonth($tableName . '.date_reference', $month);
+                    }
+                }
+            }
+
+            if ($request->has('week_number') && $request->has('year') && $request->week_number !== '') {
+                if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'week_number')) {
+                    $query->where($tableName . '.week_number', $request->week_number)
+                          ->where($tableName . '.year', $request->year);
+                }
+            }
         }
 
         return $query->paginate(20);
@@ -245,20 +241,35 @@ class U2ConsolidationController extends Controller
     /**
      * Get filtering metadata (centres, communes) for the Unité.
      */
-    public function getFiltersMetadata()
+    public function getFiltersMetadata(Request $request)
     {
         $uniteId = auth()->user()->unite_id;
-        $unite = \App\Models\Unite::with(['centres.communes'])->findOrFail($uniteId);
+        $unite = \App\Models\Unite::with(['centres.communes', 'centreSrs'])->findOrFail($uniteId);
 
-        $centres = $unite->centres->map(fn($c) => [
-            'id' => $c->id,
-            'name' => $c->name
-        ]);
+        $type = $request->get('type', 'centre');
 
-        $communes = $unite->centres->flatMap->communes->unique('id')->map(fn($c) => [
-            'id' => $c->id,
-            'name' => $c->name
-        ])->values();
+        if ($type === 'centre_sr') {
+            $centres = $unite->centreSrs->map(fn($c) => [
+                'id' => $c->id,
+                'name' => $c->name
+            ]);
+            
+            // Communes are usually linked to centres, keep them as is for now or filter if needed
+            $communes = $unite->centres->flatMap->communes->unique('id')->map(fn($c) => [
+                'id' => $c->id,
+                'name' => $c->name
+            ])->values();
+        } else {
+            $centres = $unite->centres->map(fn($c) => [
+                'id' => $c->id,
+                'name' => $c->name
+            ]);
+
+            $communes = $unite->centres->flatMap->communes->unique('id')->map(fn($c) => [
+                'id' => $c->id,
+                'name' => $c->name
+            ])->values();
+        }
 
         return response()->json([
             'centres' => $centres,

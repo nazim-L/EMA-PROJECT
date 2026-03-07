@@ -12,13 +12,14 @@ import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
 import FormField from '../../components/forms/FormField';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 /**
  * Advanced Intervention Interface for Unité Level
  * Includes KPIs, Filters, Bulk Validation, Map, and Export features.
  */
 const CollecteDaily = () => {
-    const { filters, setFilters, isRecordLocked, canModifyRecord } = useUnite();
+    const { filters, updateFilters, isRecordLocked, canModifyRecord } = useUnite();
     const { data, loading, error, fetchData } = useU2Api('U2CollecteDaily');
 
     // States
@@ -32,9 +33,20 @@ const CollecteDaily = () => {
     }, [filters, fetchData]);
 
     // KPI Calculations
+    const processedData = useMemo(() => {
+        if (!data) return [];
+        // Sort by centre_name to ensure grouping works
+        const sorted = [...data].sort((a, b) => (a.centre_name || '').localeCompare(b.centre_name || ''));
+
+        return sorted.map((row, index, activeArray) => {
+            const isFirstInGroup = index === 0 || row.centre_name !== activeArray[index - 1].centre_name;
+            return { ...row, isFirstInGroup };
+        });
+    }, [data]);
+
     const kpis = useMemo(() => {
-        if (!data || data.length === 0) return null;
-        const totalInt = data.reduce((acc, r) => acc + (r.nb_interventions_preventives || 0) + (r.nb_interventions_curatives || 0), 0);
+        if (!processedData || processedData.length === 0) return null;
+        const totalInt = processedData.reduce((acc, r) => acc + (r.nb_interventions_preventives || 0) + (r.nb_interventions_curatives || 0), 0);
         const avgTaux = (data.reduce((acc, r) => acc + parseFloat(r.taux_curage || 0), 0) / data.length).toFixed(1);
         const pendingComplaints = data.reduce((acc, r) => acc + (r.nb_reclamations_non_traitees || 0), 0);
         const signedCount = data.filter(r => r.status === 'signed').length;
@@ -72,40 +84,61 @@ const CollecteDaily = () => {
     };
 
     const groups = [
-        { label: 'Localisation', colspan: 4, className: 'bg-slate-100 text-slate-700' },
-        { label: 'Réclamations', colspan: 4, className: 'bg-emerald-50 text-emerald-700' },
-        { label: 'Incidents', colspan: 4, className: 'bg-rose-50 text-rose-700' },
-        { label: 'Performance', colspan: 3, className: 'bg-blue-50 text-blue-700' },
-        { label: 'Statut', colspan: 1, className: 'bg-slate-100 text-slate-700' },
+        { label: "Localisation", colspan: 3, className: 'bg-slate-100 text-slate-800 border-b-2 border-slate-200 font-black' },
+        { label: 'Reclamations', colspan: 4, className: 'bg-slate-100 text-slate-800 font-bold shadow-sm' },
+        { label: 'Incidents survenus', colspan: 4, className: 'bg-slate-50 text-slate-800 font-bold' },
+        { label: 'Indicateurs d\'exploitation', colspan: 10, className: 'bg-blue-600 text-white font-black tracking-wide' },
+        { label: 'Contrôle', colspan: 1, className: 'bg-slate-100 text-slate-700' },
     ];
 
     const columns = [
-        { key: 'centre_name', label: "Centre", className: 'font-bold' },
-        { key: 'sector_name', label: "Secteur", className: 'text-slate-500 text-[10px]' },
-        { key: 'commune_name', label: "Commune", className: 'font-semibold text-emerald-600' },
         {
-            key: 'map',
-            label: "Map",
-            render: () => (
-                <button
-                    onClick={(e) => { e.stopPropagation(); setShowMap(true); }}
-                    className="p-1 hover:bg-emerald-100 rounded text-emerald-600 transition-colors"
-                >
-                    <MapPin size={14} />
-                </button>
-            )
+            key: 'centre_name',
+            label: "Centres d'assainissement",
+            className: 'font-black bg-slate-50/50 border-r border-slate-100',
+            headerClassName: 'bg-slate-100 text-slate-800',
+            render: (value, row) => {
+                if (row.isFirstInGroup) {
+                    return <span className="text-slate-900 uppercase tracking-tighter">{value || 'N/A'}</span>;
+                }
+                return ""; // Fully clean grouping like the image
+            }
         },
-        { key: 'nb_reclamations_total', label: "Total", className: 'text-center font-bold' },
-        { key: 'nature_reclamations', label: "Nature", className: 'text-center text-[10px] italic' },
-        { key: 'nb_reclamations_traitees', label: "T.", className: 'text-center text-emerald-600 font-bold' },
-        { key: 'nb_reclamations_non_traitees', label: "N.T", className: 'text-center text-rose-500 font-bold' },
-        { key: 'nb_obstructions', label: "Obs", className: 'text-center' },
-        { key: 'nb_debordements', label: "Déb", className: 'text-center' },
-        { key: 'nb_obstructions_traitees', label: "O.T", className: 'text-center' },
-        { key: 'nb_debordements_traitees', label: "D.T", className: 'text-center' },
-        { key: 'lineaire_reseau_cure_ml', label: "Curé (ml)", className: 'text-center font-bold' },
-        { key: 'taux_curage', label: "Taux", render: (v) => `${v}%`, className: 'text-center font-black text-blue-600' },
-        { key: 'volume_collecte_m3', label: "Vol (m3)", className: 'text-center' },
+        {
+            key: 'secteur',
+            label: "Secteur d'assainissement",
+            className: 'text-center bg-slate-50/30 border-r border-slate-100 italic text-slate-400',
+            headerClassName: 'bg-slate-100 text-slate-800',
+            render: () => "/"
+        },
+        {
+            key: 'commune_name',
+            label: "Communes",
+            className: 'font-bold bg-white border-r border-slate-200 text-slate-800',
+            headerClassName: 'bg-slate-100 text-slate-800',
+            render: (v) => v || 'N/A'
+        },
+        // Group: Reclamations
+        { key: 'nb_reclamations_total', label: "Nombre de Réclamations = TRAITé et non traité", headerClassName: 'text-[9px] leading-tight', className: 'text-center font-bold bg-slate-50' },
+        { key: 'nature_reclamations', label: "Nature Réclamations", className: 'text-center text-[10px] italic' },
+        { key: 'nb_reclamations_traitees', label: "Nombre de Réclamations traitées", className: 'text-center text-emerald-600 font-bold' },
+        { key: 'nb_reclamations_non_traitees', label: "Nombres de Réclamations non traitées", className: 'text-center text-rose-500 font-bold' },
+        // Group: Incidents survenus
+        { key: 'nb_obstructions', label: "Nombre d'obstructions", className: 'text-center' },
+        { key: 'nb_debordements', label: "Nombre de débordements", className: 'text-center' },
+        { key: 'nb_obstructions_traitees', label: "Nombre d'obstructions traitées", className: 'text-center' },
+        { key: 'nb_debordements_traitees', label: "Nombre de débordements traitées", className: 'text-center' },
+        // Group: Indicateurs d'exploitation
+        { key: 'nb_interventions_preventives', label: "Nombre d'interventions préventives", className: 'text-center bg-blue-50/30' },
+        { key: 'nb_interventions_curatives', label: "Nombre d'interventions curatives", className: 'text-center bg-blue-50/30 font-bold' },
+        { key: 'lineaire_gere_km', label: "Linéaire géré (km)", className: 'text-center font-bold text-blue-700' },
+        { key: 'lineaire_reseau_cure_ml', label: "Linéaire du réseau curé (ml)", className: 'text-center font-black bg-blue-50/20 text-blue-900', headerClassName: 'bg-blue-600/10' },
+        { key: 'taux_curage', label: "Taux de curage (%)", render: (v) => `${v}%`, className: 'text-center font-black text-emerald-700' },
+        { key: 'nb_regards_cures', label: "Nombre de regards curés", className: 'text-center' },
+        { key: 'nb_avaloirs_cures', label: "Nombre d'avaloirs curés", className: 'text-center' },
+        { key: 'caniveaux_cures_ml', label: "Caniveaux (ml)", className: 'text-center' },
+        { key: 'volume_collecte_m3', label: "Volume collecté (m3)", className: 'text-center font-bold' },
+        { key: 'dechets_evacues_m3', label: "Déchets évacués (m3)", className: 'text-center font-bold' },
         {
             key: 'status',
             label: 'Statut',
@@ -187,72 +220,58 @@ const CollecteDaily = () => {
 
             <div className="p-8 max-w-[1600px] mx-auto space-y-6">
                 {/* Advanced Filter & Bulk Actions Bar */}
-                <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between sticky top-4 z-20 backdrop-blur-md bg-white/90">
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2 px-3 py-2 bg-slate-100 rounded-lg text-slate-600 border border-slate-200">
-                            <Filter size={16} />
-                            <span className="text-sm font-bold">Filtrer par:</span>
-                        </div>
-                        <select
-                            className="bg-white border border-slate-200 text-sm font-bold p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 transition-all cursor-pointer"
-                            onChange={(e) => setFilters(f => ({ ...f, status: e.target.value }))}
+                <ModuleFilters
+                    filters={filters}
+                    onFilterChange={updateFilters}
+                    onSearch={(val) => updateFilters({ search: val })}
+                    totalCount={data?.length || 0}
+                    type="daily"
+                />
+
+                {selectedRows.length > 0 && (
+                    <div className="flex items-center gap-4 animate-in slide-in-from-right fade-in">
+                        <span className="text-sm font-black text-slate-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100">
+                            {selectedRows.length} lignes sélectionnées
+                        </span>
+                        <button
+                            onClick={handleBulkSign}
+                            className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 active:scale-95"
                         >
-                            <option value="all">Tout (Statuts)</option>
-                            <option value="submitted">Envoyés</option>
-                            <option value="validated">Validés</option>
-                            <option value="signed">Signés</option>
-                        </select>
-                        <input
-                            type="date"
-                            className="bg-white border border-slate-200 text-sm font-bold p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
-                        />
+                            <CheckSquare size={18} />
+                            Signer & Valider ({selectedRows.length})
+                        </button>
                     </div>
+                )}
+            </div>
 
-                    {selectedRows.length > 0 && (
-                        <div className="flex items-center gap-4 animate-in slide-in-from-right fade-in">
-                            <span className="text-sm font-black text-slate-700 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100">
-                                {selectedRows.length} lignes sélectionnées
-                            </span>
-                            <button
-                                onClick={handleBulkSign}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 active:scale-95"
-                            >
-                                <CheckSquare size={18} />
-                                Signer & Valider ({selectedRows.length})
-                            </button>
-                        </div>
-                    )}
-                </div>
-
-                {/* Main Data Table */}
-                <div className="relative">
-                    {!loading ? (
-                        <DataTable
-                            data={data}
-                            groups={groups}
-                            columns={columns}
-                            selectable={true}
-                            selectedRows={selectedRows}
-                            onSelectionChange={setSelectedRows}
-                            onSelectRow={setSelectedRecord}
-                            selectedRowId={selectedRecord?.id}
-                            rowClassName={rowClassName}
-                            pageSize={20}
-                        />
-                    ) : (
-                        <div className="space-y-4">
-                            {[...Array(6)].map((_, i) => (
-                                <div key={i} className="h-20 bg-white border border-slate-200 rounded-3xl animate-pulse flex items-center px-8 gap-4">
-                                    <div className="w-8 h-8 bg-slate-100 rounded-lg" />
-                                    <div className="flex-1 space-y-2">
-                                        <div className="h-4 bg-slate-100 rounded w-1/4" />
-                                        <div className="h-3 bg-slate-50 rounded w-1/2" />
-                                    </div>
+            {/* Main Data Table */}
+            <div className="relative">
+                {!loading ? (
+                    <DataTable
+                        data={processedData}
+                        groups={groups}
+                        columns={columns}
+                        selectable={true}
+                        selectedRows={selectedRows}
+                        onSelectionChange={setSelectedRows}
+                        onSelectRow={setSelectedRecord}
+                        selectedRowId={selectedRecord?.id}
+                        rowClassName={rowClassName}
+                        pageSize={20}
+                    />
+                ) : (
+                    <div className="space-y-4">
+                        {[...Array(6)].map((_, i) => (
+                            <div key={i} className="h-20 bg-white border border-slate-200 rounded-3xl animate-pulse flex items-center px-8 gap-4">
+                                <div className="w-8 h-8 bg-slate-100 rounded-lg" />
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 bg-slate-100 rounded w-1/4" />
+                                    <div className="h-3 bg-slate-50 rounded w-1/2" />
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
 
             {/* Map Popup Modal */}
@@ -281,78 +300,75 @@ const CollecteDaily = () => {
                         </MapContainer>
                     </div>
                 </div>
-            )}
+            )
+            }
 
             {/* Right Side Detail Panel Overlay */}
-            {selectedRecord && (
-                <div className="fixed inset-y-0 right-0 w-[550px] z-[120] bg-white shadow-[-20px_0_60px_-15px_rgba(0,0,0,0.1)] border-l border-slate-100 border-t-[12px] border-t-emerald-500 animate-in slide-in-from-right duration-500 ease-out">
-                    <RecordDetailPanel
-                        record={selectedRecord}
-                        onClose={() => setSelectedRecord(null)}
-                        onStatusChange={() => fetchData(filters)}
-                        model="U2CollecteDaily"
-                        isLocked={isRecordLocked(selectedRecord.status)}
-                    >
-                        <div className="p-8 space-y-8 overflow-y-auto h-full pb-32">
-                            <div className="flex items-center justify-between">
-                                <div className="space-y-1">
-                                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Analyse <span className="text-emerald-500">Détaillée</span></h2>
-                                    <p className="text-slate-500 font-bold text-sm italic">{selectedRecord.centre_name} • {selectedRecord.commune_name}</p>
-                                </div>
-                                <StatusBadge status={selectedRecord.status} />
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-slate-50 p-6 rounded-[32px] border border-slate-100">
-                                    <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mb-1">Réclamations</p>
-                                    <h4 className="text-2xl font-black text-rose-500">{selectedRecord.nb_reclamations_total}</h4>
-                                </div>
-                                <div className="bg-slate-50 p-6 rounded-[32px] border border-slate-100">
-                                    <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mb-1">Taux Succès</p>
-                                    <h4 className="text-2xl font-black text-emerald-600">{selectedRecord.taux_curage}%</h4>
-                                </div>
-                            </div>
-
-                            <div className="bg-slate-900 p-8 rounded-[40px] shadow-2xl relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-8 opacity-10 text-white"><MapPin size={80} /></div>
-                                <h4 className="text-slate-400 font-black text-xs uppercase tracking-widest mb-6">Résumé Technique</h4>
-                                <div className="space-y-4">
-                                    <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                                        <span className="text-slate-300 font-bold">Linéaire Géré</span>
-                                        <span className="text-white font-black">{selectedRecord.lineaire_gere_km} km</span>
+            {
+                selectedRecord && (
+                    <div className="fixed inset-y-0 right-0 w-[550px] z-[120] bg-white shadow-[-20px_0_60px_-15px_rgba(0,0,0,0.1)] border-l border-slate-100 border-t-[12px] border-t-emerald-500 animate-in slide-in-from-right duration-500 ease-out">
+                        <RecordDetailPanel
+                            record={selectedRecord}
+                            onClose={() => setSelectedRecord(null)}
+                            onStatusChange={(newStatus) => {
+                                fetchData(filters);
+                                setSelectedRecord(prev => prev ? { ...prev, status: newStatus } : null);
+                            }}
+                            model="U2CollecteDaily"
+                            isLocked={isRecordLocked(selectedRecord.status)}
+                        >
+                            <div className="p-8 space-y-8 overflow-y-auto h-full pb-32">
+                                <div className="flex items-center justify-between">
+                                    <div className="space-y-1">
+                                        <h2 className="text-3xl font-black text-slate-900 tracking-tight">Analyse <span className="text-emerald-500">Détaillée</span></h2>
+                                        <p className="text-slate-500 font-bold text-sm italic">{selectedRecord.centre_name} • {selectedRecord.commune_name}</p>
                                     </div>
-                                    <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                                        <span className="text-slate-300 font-bold">Curé Réel</span>
-                                        <span className="text-blue-400 font-black">{selectedRecord.lineaire_reseau_cure_ml} ml</span>
+                                    <StatusBadge status={selectedRecord.status} />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="bg-slate-50 p-6 rounded-[32px] border border-slate-100">
+                                        <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mb-1">Réclamations</p>
+                                        <h4 className="text-2xl font-black text-rose-500">{selectedRecord.nb_reclamations_total}</h4>
                                     </div>
-                                    <div className="flex justify-between items-center">
-                                        <span className="text-slate-300 font-bold">Déchets Évacués</span>
-                                        <span className="text-amber-400 font-black">{selectedRecord.dechets_evacues_m3} m³</span>
+                                    <div className="bg-slate-50 p-6 rounded-[32px] border border-slate-100">
+                                        <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest mb-1">Taux Succès</p>
+                                        <h4 className="text-2xl font-black text-emerald-600">{selectedRecord.taux_curage}%</h4>
                                     </div>
                                 </div>
-                            </div>
 
-                            <FormField
-                                label="Remarques de Validation (Unité)"
-                                type="textarea"
-                                placeholder="Entrez vos observations techniques ici..."
-                                className="bg-white"
-                                isLocked={isRecordLocked(selectedRecord.status)}
-                            />
+                                <div className="bg-slate-900 p-8 rounded-[40px] shadow-2xl relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-8 opacity-10 text-white"><MapPin size={80} /></div>
+                                    <h4 className="text-slate-400 font-black text-xs uppercase tracking-widest mb-6">Résumé Technique</h4>
+                                    <div className="space-y-4">
+                                        <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                                            <span className="text-slate-300 font-bold">Linéaire Géré</span>
+                                            <span className="text-white font-black">{selectedRecord.lineaire_gere_km} km</span>
+                                        </div>
+                                        <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                                            <span className="text-slate-300 font-bold">Curé Réel</span>
+                                            <span className="text-blue-400 font-black">{selectedRecord.lineaire_reseau_cure_ml} ml</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-slate-300 font-bold">Déchets Évacués</span>
+                                            <span className="text-amber-400 font-black">{selectedRecord.dechets_evacues_m3} m³</span>
+                                        </div>
+                                    </div>
+                                </div>
 
-                            <div className="flex gap-4 pt-4">
-                                <button className="flex-1 py-4.5 bg-slate-100 text-slate-700 rounded-3xl font-black flex items-center justify-center gap-3 hover:bg-slate-200 transition-colors">
-                                    <Download size={20} /> Rapport
-                                </button>
-                                <button className="flex-[1.5] py-4.5 bg-emerald-500 text-white rounded-3xl font-black shadow-2xl shadow-emerald-200 hover:bg-emerald-600 hover:-translate-y-1 transition-all flex items-center justify-center gap-3">
-                                    <Save size={20} /> Valider le dossier
-                                </button>
+                                <FormField
+                                    label="Remarques de Validation (Unité)"
+                                    type="textarea"
+                                    placeholder="Entrez vos observations techniques ici..."
+                                    className="bg-white"
+                                    isLocked={isRecordLocked(selectedRecord.status)}
+                                />
                             </div>
-                        </div>
-                    </RecordDetailPanel>
-                </div>
-            )}
-        </div>
+                        </RecordDetailPanel>
+                    </div>
+                )
+            }
+        </div >
     );
 };
 

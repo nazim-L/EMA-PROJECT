@@ -72,6 +72,18 @@ const InterventionsForm = ({ data, onSave, isLocked, loading }) => {
         }
     }, [formData.lineaire_reseau_cure_ml, formData.lineaire_gere_km]);
 
+    // Auto-calculate Réclamations Non Traitées
+    useEffect(() => {
+        const total = parseFloat(formData.nb_reclamations_total) || 0;
+        const traitees = parseFloat(formData.nb_reclamations_traitees) || 0;
+
+        // Ensure non_traitees is not negative
+        const nonTraitees = Math.max(0, total - traitees);
+
+        setFormData(prev => ({ ...prev, nb_reclamations_non_traitees: nonTraitees }));
+    }, [formData.nb_reclamations_total, formData.nb_reclamations_traitees]);
+
+
     const handleChange = (e) => {
         const { name, value, type } = e.target;
         setFormData(prev => ({
@@ -82,7 +94,11 @@ const InterventionsForm = ({ data, onSave, isLocked, loading }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSave(formData);
+        const payload = { ...formData };
+        if (payload.nature_reclamations === '') {
+            payload.nature_reclamations = null;
+        }
+        onSave(payload);
     };
 
     const sectionTitleClasses = "text-sm font-black uppercase tracking-[0.2em] text-ona-green mb-6 flex items-center gap-3 ona-title border-l-4 border-ona-green pl-4";
@@ -104,7 +120,18 @@ const InterventionsForm = ({ data, onSave, isLocked, loading }) => {
                     </div>
                     <div className="space-y-1">
                         <label className={labelClasses}>Nature des Réclamations</label>
-                        <input type="text" name="nature_reclamations" value={formData.nature_reclamations} onChange={handleChange} disabled={isLocked || loading} className={inputClasses} placeholder="Ex: Fuites, Odeurs..." />
+                        <select
+                            name="nature_reclamations"
+                            value={formData.nature_reclamations}
+                            onChange={handleChange}
+                            disabled={isLocked || loading}
+                            className={inputClasses}
+                        >
+                            <option value="">Sélectionner...</option>
+                            <option value="public">Public</option>
+                            <option value="prive">Privé</option>
+                            <option value="prive_public">Public/Privé</option>
+                        </select>
                     </div>
                     <div className="space-y-1 text-ona-green">
                         <label className={labelClasses}>Réclamations Traitées</label>
@@ -112,7 +139,13 @@ const InterventionsForm = ({ data, onSave, isLocked, loading }) => {
                     </div>
                     <div className="space-y-1 text-ona-red">
                         <label className={labelClasses}>Réclamations Non Traitées</label>
-                        <input type="number" name="nb_reclamations_non_traitees" value={formData.nb_reclamations_non_traitees} onChange={handleChange} disabled={isLocked || loading} className={`${inputClasses} border-ona-red/20 focus:border-ona-red`} />
+                        <input
+                            type="number"
+                            name="nb_reclamations_non_traitees"
+                            value={formData.nb_reclamations_non_traitees}
+                            readOnly
+                            className={`${inputClasses} border-ona-red/20 text-ona-red bg-slate-100 cursor-not-allowed`}
+                        />
                     </div>
                 </div>
             </div>

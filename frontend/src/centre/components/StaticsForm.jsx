@@ -95,6 +95,14 @@ const StaticsForm = ({ initialData, onSubmit, loading, calculateTaux }) => {
                     <input type="number" name="nombre_avaloirs" value={formData.nombre_avaloirs} onChange={handleChange} className="w-full border p-2 rounded" />
                 </div>
                 <div className="mb-2">
+                    <label className="block text-sm font-medium mb-1">Nombre Fosses</label>
+                    <input type="number" name="nombre_fosses" value={formData.nombre_fosses} onChange={handleChange} className="w-full border p-2 rounded" />
+                </div>
+                <div className="mb-2">
+                    <label className="block text-sm font-medium mb-1">Nombre Fosses Septiques</label>
+                    <input type="number" name="nombre_fosses_septiques" value={formData.nombre_fosses_septiques} onChange={handleChange} className="w-full border p-2 rounded" />
+                </div>
+                <div className="mb-2 border-t-2 md:border-t-0 pt-2 md:pt-0">
                     <label className="block text-sm font-medium mb-1">Nombre DVO</label>
                     <input type="number" name="nombre_dvo" value={formData.nombre_dvo} onChange={handleChange} className="w-full border p-2 rounded" />
                 </div>

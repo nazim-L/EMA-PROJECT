@@ -17,12 +17,13 @@ import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
 import FormField from '../../components/forms/FormField';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 /**
  * Advanced Travaux & Prestations Interface
  */
 const CollecteTravaux = () => {
-    const { filters, setFilters, isRecordLocked, canModifyRecord } = useUnite();
+    const { filters, updateFilters, isRecordLocked, canModifyRecord } = useUnite();
     const { data, loading, error, fetchData } = useU2Api('U2CollecteTravaux');
 
     // States
@@ -45,18 +46,28 @@ const CollecteTravaux = () => {
         fetchData(filters);
     }, [filters, fetchData]);
 
+    // Pre-process data for table display (grouping)
+    const processedData = useMemo(() => {
+        if (!data) return [];
+        const sorted = [...data].sort((a, b) => (a.centre_name || '').localeCompare(b.centre_name || ''));
+        return sorted.map((row, index, activeArray) => {
+            const isFirstInGroup = index === 0 || row.centre_name !== activeArray[index - 1].centre_name;
+            return { ...row, isFirstInGroup };
+        });
+    }, [data]);
+
     // KPI Calculations
     const kpis = useMemo(() => {
-        if (!data || data.length === 0) return null;
+        if (!processedData || processedData.length === 0) return null;
 
-        const totalTravaux = data.length;
-        const totalPose = data.reduce((acc, r) => acc + parseFloat(r.pose_conduites_ml || 0), 0);
-        const totalRegards = data.reduce((acc, r) => acc + parseInt(r.regards_realises || 0), 0);
-        const totalAmount = data.reduce((acc, r) => acc + parseFloat(r.montant_ht || 0), 0);
-        const signedCount = data.filter(r => r.status === 'signed').length;
+        const totalTravaux = processedData.length;
+        const totalPose = processedData.reduce((acc, r) => acc + parseFloat(r.pose_conduites_ml || 0), 0);
+        const totalRegards = processedData.reduce((acc, r) => acc + parseInt(r.regards_realises || 0), 0);
+        const totalAmount = processedData.reduce((acc, r) => acc + parseFloat(r.montant_ht || 0), 0);
+        const signedCount = processedData.filter(r => r.status === 'signed').length;
 
         // Chart Data Prep
-        const centerDataMap = data.reduce((acc, r) => {
+        const centerDataMap = processedData.reduce((acc, r) => {
             acc[r.centre_name] = (acc[r.centre_name] || 0) + parseFloat(r.montant_ht || 0);
             return acc;
         }, {});
@@ -103,8 +114,18 @@ const CollecteTravaux = () => {
     ];
 
     const columns = [
-        { key: 'centre_name', label: "Centres", className: 'font-black bg-yellow-50/50' },
-        { key: 'commune_name', label: "Communes", className: 'font-bold text-slate-700' },
+        {
+            key: 'centre_name',
+            label: "Centres",
+            className: 'font-black bg-yellow-50/50',
+            render: (value, row) => {
+                if (row.isFirstInGroup) {
+                    return <span className="text-yellow-900 uppercase tracking-tighter">{value || 'N/A'}</span>;
+                }
+                return <span className="text-yellow-600/30 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity italic"> (Idem)</span>;
+            }
+        },
+        { key: 'commune_name', label: "Communes", className: 'font-bold text-slate-700', render: (v) => v || 'N/A' },
         {
             key: 'map',
             label: "Map",
@@ -277,63 +298,43 @@ const CollecteTravaux = () => {
             </header>
 
             <div className="p-8 max-w-[1600px] mx-auto space-y-6">
-                <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between backdrop-blur-md bg-white/90">
-                    <div className="flex items-center gap-4">
-                        <select
-                            className="bg-white border border-slate-200 text-sm font-bold p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500"
-                            onChange={(e) => setFilters(f => ({ ...f, status: e.target.value }))}
+                <ModuleFilters
+                    filters={filters}
+                    onFilterChange={updateFilters}
+                    onSearch={(val) => updateFilters({ search: val })}
+                    totalCount={data?.length || 0}
+                    type="daily"
+                />
+
+                {selectedRows.length > 0 && (
+                    <div className="flex items-center gap-4 animate-in slide-in-from-right">
+                        <span className="text-sm font-black text-slate-700">{selectedRows.length} prestations</span>
+                        <button
+                            onClick={handleBulkSign}
+                            className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-200"
                         >
-                            <option value="all">Tous les Statuts</option>
-                            <option value="submitted">Envoyés</option>
-                        </select>
-                        <select className="bg-white border border-slate-200 text-sm font-bold p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500">
-                            <option value="all">Tous les Types</option>
-                            <option value="curage">Curage</option>
-                            <option value="reparations">Réparations</option>
-                        </select>
-                    </div>
-
-                    {selectedRows.length > 0 && (
-                        <div className="flex items-center gap-4 animate-in slide-in-from-right">
-                            <span className="text-sm font-black text-slate-700">{selectedRows.length} prestations</span>
-                            <button
-                                onClick={handleBulkSign}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-200"
-                            >
-                                <CheckSquare size={18} />
-                                Valider la sélection
-                            </button>
-                        </div>
-                    )}
-                </div>
-
-                {!loading ? (
-                    <DataTable
-                        data={data}
-                        groups={groups}
-                        columns={columns}
-                        selectable={true}
-                        selectedRows={selectedRows}
-                        onSelectionChange={setSelectedRows}
-                        onSelectRow={setSelectedRecord}
-                        selectedRowId={selectedRecord?.id}
-                        pageSize={20}
-                    />
-                ) : (
-                    <div className="grid grid-cols-1 gap-4">
-                        {[...Array(5)].map((_, i) => <div key={i} className="h-20 bg-white border border-slate-200 rounded-3xl animate-pulse" />)}
+                            <CheckSquare size={18} />
+                            Valider la sélection
+                        </button>
                     </div>
                 )}
             </div>
 
-            {showMap && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-12 bg-slate-900/60 backdrop-blur-md">
-                    <div className="bg-white w-full max-w-5xl h-full max-h-[700px] rounded-[48px] overflow-hidden shadow-2xl relative">
-                        <button onClick={() => setShowMap(false)} className="absolute top-8 right-8 z-[110] p-3 bg-white shadow-xl rounded-2xl"><ChevronDown size={24} /></button>
-                        <MapContainer center={[36.75, 3.05]} zoom={11} className="h-full w-full">
-                            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                        </MapContainer>
-                    </div>
+            {!loading ? (
+                <DataTable
+                    data={processedData}
+                    groups={groups}
+                    columns={columns}
+                    selectable={true}
+                    selectedRows={selectedRows}
+                    onSelectionChange={setSelectedRows}
+                    onSelectRow={setSelectedRecord}
+                    selectedRowId={selectedRecord?.id}
+                    pageSize={20}
+                />
+            ) : (
+                <div className="grid grid-cols-1 gap-4">
+                    {[...Array(5)].map((_, i) => <div key={i} className="h-20 bg-white border border-slate-200 rounded-3xl animate-pulse" />)}
                 </div>
             )}
 
@@ -342,7 +343,10 @@ const CollecteTravaux = () => {
                     <RecordDetailPanel
                         record={selectedRecord}
                         onClose={() => setSelectedRecord(null)}
-                        onStatusChange={() => fetchData(filters)}
+                        onStatusChange={(newStatus) => {
+                            fetchData(filters);
+                            setSelectedRecord(prev => prev ? { ...prev, status: newStatus } : null);
+                        }}
                         model="U2CollecteTravaux"
                         isLocked={isRecordLocked(selectedRecord.status)}
                     >
@@ -372,11 +376,6 @@ const CollecteTravaux = () => {
                             </div>
 
                             <FormField label="Validation Technique Unité" type="textarea" placeholder="Note technique..." isLocked={isRecordLocked(selectedRecord.status)} />
-
-                            <div className="flex gap-4">
-                                <button className="flex-1 py-4 bg-slate-100 text-slate-700 rounded-3xl font-black">Rapport PDF</button>
-                                <button className="flex-[1.5] py-4 bg-blue-600 text-white rounded-3xl font-black shadow-xl shadow-blue-100">Soumettre</button>
-                            </div>
                         </div>
                     </RecordDetailPanel>
                 </div>

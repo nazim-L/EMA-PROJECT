@@ -13,7 +13,7 @@ import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
 import FormField from '../../components/forms/FormField';
 import KpiCard from '../../components/Dashboard/KpiCard';
-import PointsNoirsFilters from '../../components/Dashboard/PointsNoirsFilters';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 const PointsNoirs = () => {
     const { isRecordLocked, canModifyRecord } = useUnite();
@@ -256,9 +256,15 @@ const PointsNoirs = () => {
             </header>
 
             <div className="p-10">
-                <PointsNoirsFilters
+                <ModuleFilters
                     filters={pnFilters}
                     onFilterChange={(newFilters) => setPnFilters(prev => ({ ...prev, ...newFilters }))}
+                    onSearch={(s) => setPnFilters(prev => ({ ...prev, search: s }))}
+                    type="monthly"
+                    showCentre={true}
+                    showCommune={true}
+                    showNature={true}
+                    totalCount={data?.length || 0}
                 />
 
                 {/* Advanced Error/Empty state handling */}
@@ -338,7 +344,7 @@ const PointsNoirs = () => {
                                             label="Actions à entreprendre (Préconisations)"
                                             value={formData.action_a_entreprendre}
                                             type="textarea"
-                                            onChange={(v) => handleFieldChange('action_a_entreprendre', v)}
+                                            onChange={(e) => handleFieldChange('action_a_entreprendre', e.target.value)}
                                             isLocked={isLocked}
                                         />
                                         <div className="bg-emerald-50 p-6 rounded-3xl border border-emerald-100 border-dashed">
@@ -346,7 +352,7 @@ const PointsNoirs = () => {
                                                 label="Estimation Coût HT (DA)"
                                                 value={formData.estimation_cout_ht}
                                                 type="number"
-                                                onChange={(v) => handleFieldChange('estimation_cout_ht', v)}
+                                                onChange={(e) => handleFieldChange('estimation_cout_ht', e.target.value)}
                                                 isLocked={isLocked}
                                                 className="bg-transparent border-emerald-200"
                                             />

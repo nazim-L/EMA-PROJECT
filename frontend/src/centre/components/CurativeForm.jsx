@@ -64,6 +64,12 @@ const CurativeForm = ({ data, onSave, loading }) => {
         ...data
     });
 
+    const [natureData, setNatureData] = useState({
+        points_noirs: 0,
+        debordements: 0,
+        obstructions: 0
+    });
+
     useEffect(() => {
         if (data) {
             setFormData(prev => ({
@@ -71,6 +77,16 @@ const CurativeForm = ({ data, onSave, loading }) => {
                 ...data,
                 moyens_materiels: data.moyens_materiels || {}
             }));
+
+            // Reconstruct natureData from the stored string
+            if (data.nature_incident) {
+                const text = data.nature_incident;
+                setNatureData({
+                    points_noirs: parseInt(text.match(/(\d+)\s+Point noirs/i)?.[1] || 0, 10),
+                    debordements: parseInt(text.match(/(\d+)\s+Débordements/i)?.[1] || 0, 10),
+                    obstructions: parseInt(text.match(/(\d+)\s+Obstructions/i)?.[1] || 0, 10)
+                });
+            }
         }
     }, [data]);
 
@@ -94,7 +110,18 @@ const CurativeForm = ({ data, onSave, loading }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSave(formData);
+
+        let natureStrArr = [];
+        if (natureData.points_noirs > 0) natureStrArr.push(`${String(natureData.points_noirs).padStart(2, '0')} Point noirs`);
+        if (natureData.debordements > 0) natureStrArr.push(`${String(natureData.debordements).padStart(2, '0')} Débordements`);
+        if (natureData.obstructions > 0) natureStrArr.push(`${String(natureData.obstructions).padStart(2, '0')} Obstructions`);
+
+        const finalData = {
+            ...formData,
+            nature_incident: natureStrArr.join('\n')
+        };
+
+        onSave(finalData);
     };
 
     return (
@@ -185,15 +212,29 @@ const CurativeForm = ({ data, onSave, loading }) => {
                         </div>
                         <h3 className="text-lg font-black text-ona-black uppercase tracking-tight ona-title">Nature de l'incident</h3>
                     </div>
-                    <textarea
-                        name="nature_incident"
-                        value={formData.nature_incident || ''}
-                        onChange={handleChange}
-                        disabled={loading}
-                        rows="4"
-                        placeholder="Décrivez l'incident technique..."
-                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-3xl px-6 py-5 text-ona-black font-medium outline-none focus:ring-4 focus:ring-ona-green/10 focus:border-ona-green transition-all resize-none shadow-inner"
-                    ></textarea>
+                    <div className="space-y-4 mt-6">
+                        {['points_noirs', 'debordements', 'obstructions'].map(type => {
+                            const labels = {
+                                points_noirs: "Point noirs",
+                                debordements: "Débordements",
+                                obstructions: "Obstructions"
+                            };
+                            return (
+                                <div key={type} className="flex items-center justify-between bg-slate-50 p-4 rounded-2xl border border-slate-100 hover:border-ona-red/20 transition-all">
+                                    <label className="font-black text-ona-gray uppercase tracking-widest text-xs">{labels[type]}</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        value={natureData[type] || ''}
+                                        onChange={(e) => setNatureData(prev => ({ ...prev, [type]: parseInt(e.target.value) || 0 }))}
+                                        placeholder="0"
+                                        disabled={loading}
+                                        className="w-24 bg-white border-2 border-slate-200 rounded-xl px-4 py-2 text-center text-ona-black font-black outline-none focus:border-ona-red transition-all"
+                                    />
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
 
                 <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-6">

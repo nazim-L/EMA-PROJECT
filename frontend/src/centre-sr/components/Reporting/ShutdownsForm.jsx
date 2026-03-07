@@ -152,15 +152,15 @@ const ShutdownsForm = ({ month, year, searchTerm = '', filterSr = '', filterDate
                                         <td className="p-5">
                                             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 font-bold text-xs">
                                                 <Calendar className="w-3 h-3" />
-                                                {format(new Date(shutdown.start_date), 'dd/MM/yyyy')}
+                                                {format(new Date(sh.start_date), 'dd/MM/yyyy')}
                                             </span>
                                         </td>
-                                        <td className="p-5 text-sm text-slate-600 max-w-xs">{shutdown.reason}</td>
-                                        <td className="p-5 text-sm text-slate-600 max-w-xs">{shutdown.impact || '-'}</td>
-                                        <td className="p-5 text-sm text-slate-600 max-w-xs">{shutdown.actions_taken || '-'}</td>
+                                        <td className="p-5 text-sm text-slate-600 max-w-xs">{sh.reason}</td>
+                                        <td className="p-5 text-sm text-slate-600 max-w-xs">{sh.impact || '-'}</td>
+                                        <td className="p-5 text-sm text-slate-600 max-w-xs">{sh.actions_taken || '-'}</td>
                                         <td className="p-5 text-sm text-slate-600">
-                                            {shutdown.estimated_restart_date
-                                                ? format(new Date(shutdown.estimated_restart_date), 'dd/MM/yyyy')
+                                            {sh.estimated_restart_date
+                                                ? format(new Date(sh.estimated_restart_date), 'dd/MM/yyyy')
                                                 : <span className="text-slate-400 italic">Non définie</span>
                                             }
                                         </td>

@@ -1,24 +1,55 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from '../../../api/axios-sr';
-import { X, Save, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { X, Save, AlertTriangle, Droplets } from 'lucide-react';
+
+// A simple, clean Input component pulled outside to prevent re-renders causing focus loss
+const Input = React.memo(({ label, name, value, onChange, type = "text", ...props }) => (
+    <div>
+        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">{label}</label>
+        <input
+            type={type}
+            name={name}
+            value={value}
+            onChange={onChange}
+            className="w-full bg-slate-50 border-2 border-transparent focus:bg-white focus:border-[#004d40] rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 outline-none transition-all"
+            {...props}
+        />
+    </div>
+));
+
+const PumpRow = React.memo(({ pump, index, onChange }) => (
+    <tr className="group hover:bg-slate-50 transition-colors">
+        <td className="py-3 pl-2 pr-4">
+            <div className="font-black text-slate-700 text-sm">{pump.reference}</div>
+        </td>
+        <td className="py-2 pr-4">
+            <input type="number" className="w-full bg-slate-50 focus:bg-white border-2 border-transparent rounded-lg px-3 py-1.5 text-sm font-semibold outline-none focus:border-[#004d40] transition-colors"
+                value={pump.hmt_m} onChange={e => onChange(index, 'hmt_m', e.target.value)} />
+        </td>
+        <td className="py-2 pr-4">
+            <input type="number" className="w-full bg-slate-50 focus:bg-white border-2 border-transparent rounded-lg px-3 py-1.5 text-sm font-semibold outline-none focus:border-[#004d40] transition-colors"
+                value={pump.flow_rate_m3h} onChange={e => onChange(index, 'flow_rate_m3h', e.target.value)} />
+        </td>
+        <td className="py-2 pr-2">
+            <input type="number" className="w-full bg-slate-50 focus:bg-white border-2 border-transparent rounded-lg px-3 py-1.5 text-sm font-semibold outline-none focus:border-[#004d40] transition-colors"
+                value={pump.power_kw} onChange={e => onChange(index, 'power_kw', e.target.value)} />
+        </td>
+    </tr>
+));
 
 export const EditSrModal = ({ isOpen, onClose, sr, onSuccess }) => {
     const [formData, setFormData] = useState({
-        name: '',
-        code: '',
-        commune: '',
-        location: '',
-        capacity_nominal_m3h: '',
-        hmt_m: '',
-        power_installed_kw: '',
-        number_of_pumps: '',
-        // New Fields
-        type_pompage: '',
-        destination_eaux: '',
-        impact: '',
-        annee_mise_service: '',
-        annee_transfert_ona: '',
-        etat: 'En service'
+        name: '', code: '', commune: '', location: '',
+        capacity_nominal_m3h: '', hmt_m: '', power_installed_kw: '',
+        number_of_pumps: '', nb_pompes_marche: '', nb_pompes_arret: '',
+        type_pompage: '', destination_eaux: '', impact: '',
+        annee_mise_service: '', annee_transfert_ona: '', etat: 'En service',
+        pumps: [
+            { reference: 'P1', hmt_m: '', flow_rate_m3h: '', power_kw: '' },
+            { reference: 'P2', hmt_m: '', flow_rate_m3h: '', power_kw: '' },
+            { reference: 'P3', hmt_m: '', flow_rate_m3h: '', power_kw: '' },
+            { reference: 'P4', hmt_m: '', flow_rate_m3h: '', power_kw: '' }
+        ]
     });
 
     const [loading, setLoading] = useState(false);
@@ -26,6 +57,24 @@ export const EditSrModal = ({ isOpen, onClose, sr, onSuccess }) => {
 
     useEffect(() => {
         if (sr) {
+            const pumpCount = parseInt(sr.number_of_pumps, 10) || (sr.pumps ? Math.max(4, sr.pumps.length) : 4);
+            const mappedPumps = Array(pumpCount).fill(null).map((_, i) => ({
+                reference: `P${i + 1}`, hmt_m: '', flow_rate_m3h: '', power_kw: ''
+            }));
+
+            if (sr.pumps && sr.pumps.length > 0) {
+                sr.pumps.forEach((p, i) => {
+                    if (i < mappedPumps.length) {
+                        mappedPumps[i] = {
+                            reference: p.reference || `P${i + 1}`,
+                            hmt_m: p.hmt_m || '',
+                            flow_rate_m3h: p.flow_rate_m3h || '',
+                            power_kw: p.power_kw || ''
+                        };
+                    }
+                });
+            }
+
             setFormData({
                 name: sr.name || '',
                 code: sr.code || '',
@@ -34,23 +83,51 @@ export const EditSrModal = ({ isOpen, onClose, sr, onSuccess }) => {
                 capacity_nominal_m3h: sr.capacity_nominal_m3h || '',
                 hmt_m: sr.hmt_m || '',
                 power_installed_kw: sr.power_installed_kw || '',
-                number_of_pumps: sr.number_of_pumps || '',
+                number_of_pumps: sr.number_of_pumps || pumpCount,
+                nb_pompes_marche: sr.nb_pompes_marche || 0,
+                nb_pompes_arret: sr.nb_pompes_arret || 0,
                 type_pompage: sr.type_pompage || '',
                 destination_eaux: sr.destination_eaux || '',
                 impact: sr.impact || '',
                 annee_mise_service: sr.annee_mise_service || '',
                 annee_transfert_ona: sr.annee_transfert_ona || '',
-                etat: sr.etat || 'En service'
+                etat: sr.etat || 'En service',
+                pumps: mappedPumps
             });
         }
     }, [sr]);
 
-    if (!isOpen) return null;
-
-    const handleChange = (e) => {
+    const handleChange = useCallback((e) => {
         const { name, value } = e.target;
+
+        if (name === 'number_of_pumps') {
+            const count = parseInt(value, 10);
+            if (!isNaN(count) && count >= 0 && count <= 20) {
+                setFormData(prev => {
+                    let newPumps = [...prev.pumps];
+                    if (count > newPumps.length) {
+                        for (let i = newPumps.length; i < count; i++) {
+                            newPumps.push({ reference: `P${i + 1}`, hmt_m: '', flow_rate_m3h: '', power_kw: '' });
+                        }
+                    } else if (count < newPumps.length) {
+                        newPumps = newPumps.slice(0, count);
+                    }
+                    return { ...prev, [name]: value, pumps: newPumps };
+                });
+                return;
+            }
+        }
+
         setFormData(prev => ({ ...prev, [name]: value }));
-    };
+    }, []);
+
+    const handlePumpChange = useCallback((index, field, value) => {
+        setFormData(prev => {
+            const newPumps = [...prev.pumps];
+            newPumps[index] = { ...newPumps[index], [field]: value };
+            return { ...prev, pumps: newPumps };
+        });
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -58,7 +135,11 @@ export const EditSrModal = ({ isOpen, onClose, sr, onSuccess }) => {
         setError('');
 
         try {
-            await axios.put(`/srs/${sr.id}`, formData);
+            // Filter out empty pumps to avoid sending junk if they are all empty
+            const payload = { ...formData };
+            payload.pumps = payload.pumps.filter(p => p.hmt_m || p.flow_rate_m3h || p.power_kw);
+
+            await axios.put(`/srs/${sr.id}`, payload);
             onSuccess();
             onClose();
         } catch (err) {
@@ -69,139 +150,96 @@ export const EditSrModal = ({ isOpen, onClose, sr, onSuccess }) => {
         }
     };
 
+    if (!isOpen) return null;
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white rounded-[2rem] w-full max-w-4xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-                {/* Header */}
-                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <div>
-                        <h2 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Modifier la Fiche Technique</h2>
-                        <p className="text-slate-500 font-bold text-sm">Station: {sr?.name} ({sr?.code})</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+            <div className="bg-white rounded-3xl w-full max-w-5xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-white">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
+                            <Droplets className="w-5 h-5 text-[#004d40]" />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-black text-slate-800 tracking-tight">Fiche Technique SR</h2>
+                            <p className="text-slate-400 font-bold text-xs">Station: {sr?.name} ({sr?.code})</p>
+                        </div>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors">
-                        <X className="w-6 h-6 text-slate-400" />
+                    <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                        <X className="w-5 h-5 text-slate-400" />
                     </button>
                 </div>
 
-                {/* Form Body */}
-                <div className="p-8 overflow-y-auto custom-scrollbar space-y-8">
+                <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50">
                     {error && (
-                        <div className="bg-red-50 text-red-600 p-4 rounded-xl flex items-center gap-3 font-bold text-sm">
-                            <AlertTriangle className="w-5 h-5" />
-                            {error}
+                        <div className="bg-red-50 text-red-600 p-3 rounded-lg flex items-center gap-2 font-bold text-sm mb-6 border border-red-100">
+                            <AlertTriangle className="w-4 h-4" /> {error}
                         </div>
                     )}
 
-                    <form id="edit-sr-form" onSubmit={handleSubmit} className="space-y-8">
-                        {/* Section 1: Identity */}
-                        <div className="space-y-4">
-                            <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 border-b border-slate-100 pb-2">Identité</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Nom de la Station</label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Commune</label>
-                                    <input
-                                        type="text"
-                                        name="commune"
-                                        value={formData.commune}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
+                    <form id="edit-sr-form" onSubmit={handleSubmit} className="space-y-6">
+                        {/* Section 1: Globals */}
+                        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                            <h3 className="text-xs font-black uppercase text-slate-800 mb-4 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Identité & Localisation
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <Input label="Nom de la SR" name="name" value={formData.name} onChange={handleChange} />
+                                <Input label="Commune" name="commune" value={formData.commune} onChange={handleChange} />
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Localisation (GPS / Adresse)</label>
-                                    <input
-                                        type="text"
-                                        name="location"
-                                        value={formData.location}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                        placeholder="Ex: 34.000, -6.000"
-                                    />
+                                    <Input label="Localisation" name="location" value={formData.location} onChange={handleChange} placeholder="Ex: GPS ou Adresse" />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Section 2: Technical Data */}
-                        <div className="space-y-4">
-                            <h3 className="text-sm font-black uppercase tracking-widest text-[#004d40] border-b border-slate-100 pb-2">Caractéristiques Techniques</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Capacité Nominale (m³/h)</label>
-                                    <input
-                                        type="number"
-                                        name="capacity_nominal_m3h"
-                                        value={formData.capacity_nominal_m3h}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">HMT (m)</label>
-                                    <input
-                                        type="number"
-                                        name="hmt_m"
-                                        value={formData.hmt_m}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Puissance Installée (kW)</label>
-                                    <input
-                                        type="number"
-                                        name="power_installed_kw"
-                                        value={formData.power_installed_kw}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
+                        {/* Section 2: Tech & Pumps */}
+                        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-5">
+                            <h3 className="text-xs font-black uppercase text-slate-800 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Caractéristiques Techniques & Pompes
+                            </h3>
+
+                            {/* Globals */}
+                            <div className="grid grid-cols-2 md:grid-cols-6 gap-4 p-4 bg-teal-50/30 rounded-xl border border-teal-50">
+                                <Input label="Capacité (m³/h)" name="capacity_nominal_m3h" type="number" value={formData.capacity_nominal_m3h} onChange={handleChange} />
+                                <Input label="HMT Globale (m)" name="hmt_m" type="number" value={formData.hmt_m} onChange={handleChange} />
+                                <Input label="Puissance Totale (kW)" name="power_installed_kw" type="number" value={formData.power_installed_kw} onChange={handleChange} />
+                                <Input label="Nombre Total (N+1)" name="number_of_pumps" type="number" value={formData.number_of_pumps} onChange={handleChange} />
+                                <Input label="En Marche" name="nb_pompes_marche" type="number" value={formData.nb_pompes_marche} onChange={handleChange} />
+                                <Input label="À l'Arrêt" name="nb_pompes_arret" type="number" value={formData.nb_pompes_arret} onChange={handleChange} />
+                            </div>
+
+                            {/* Pumps Grid */}
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr className="border-b-2 border-slate-100">
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400 w-24 pl-2">Réf</th>
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400">HMT (m)</th>
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400">Débit Nominal (l/s ou m³/h)</th>
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400">Puissance (kW)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-50">
+                                        {formData.pumps.map((pump, index) => (
+                                            <PumpRow key={index} pump={pump} index={index} onChange={handlePumpChange} />
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
 
-                        {/* Section 3: Context & Environment (New Fields) */}
-                        <div className="space-y-4">
-                            <h3 className="text-sm font-black uppercase tracking-widest text-blue-500 border-b border-slate-100 pb-2">Contexte & Environnement</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Section 3: Context */}
+                        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                            <h3 className="text-xs font-black uppercase text-slate-800 mb-4 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Contexte & État
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <Input label="Destination des Eaux" name="destination_eaux" value={formData.destination_eaux} onChange={handleChange} />
+                                <Input label="Impact" name="impact" value={formData.impact} onChange={handleChange} />
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Destination des Eaux</label>
-                                    <input
-                                        type="text"
-                                        name="destination_eaux"
-                                        value={formData.destination_eaux}
-                                        onChange={handleChange}
-                                        placeholder="Ex: STEP, Oued..."
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Impact Environnemental</label>
-                                    <input
-                                        type="text"
-                                        name="impact"
-                                        value={formData.impact}
-                                        onChange={handleChange}
-                                        placeholder="Ex: Fort, Moyen, Faible"
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Type de Pompage</label>
-                                    <select
-                                        name="type_pompage"
-                                        value={formData.type_pompage}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    >
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Type de Pompage</label>
+                                    <select name="type_pompage" value={formData.type_pompage} onChange={handleChange}
+                                        className="w-full bg-slate-50 border-2 border-transparent focus:bg-white focus:border-[#004d40] rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 outline-none transition-all">
                                         <option value="">Sélectionner...</option>
                                         <option value="Eaux Usées">Eaux Usées</option>
                                         <option value="Eaux Pluviales">Eaux Pluviales</option>
@@ -209,65 +247,29 @@ export const EditSrModal = ({ isOpen, onClose, sr, onSuccess }) => {
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">État Actuel</label>
-                                    <select
-                                        name="etat"
-                                        value={formData.etat}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    >
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">État de la SR</label>
+                                    <select name="etat" value={formData.etat} onChange={handleChange}
+                                        className="w-full bg-slate-50 border-2 border-transparent focus:bg-white focus:border-[#004d40] rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 outline-none transition-all">
                                         <option value="En service">En service</option>
                                         <option value="À l'arrêt">À l'arrêt</option>
                                         <option value="En maintenance">En maintenance</option>
                                         <option value="Abandonnée">Abandonnée</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Année Mise en Service</label>
-                                    <input
-                                        type="number"
-                                        name="annee_mise_service"
-                                        value={formData.annee_mise_service}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Année Transfert ONA</label>
-                                    <input
-                                        type="number"
-                                        name="annee_transfert_ona"
-                                        value={formData.annee_transfert_ona}
-                                        onChange={handleChange}
-                                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold text-slate-700 focus:border-[#004d40] outline-none transition-colors"
-                                    />
-                                </div>
+                                <Input label="Mise en Service (Année)" name="annee_mise_service" type="number" value={formData.annee_mise_service} onChange={handleChange} />
+                                <Input label="Transfert ONA (Année)" name="annee_transfert_ona" type="number" value={formData.annee_transfert_ona} onChange={handleChange} />
                             </div>
                         </div>
                     </form>
                 </div>
 
-                {/* Footer */}
-                <div className="p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-4">
-                    <button
-                        onClick={onClose}
-                        className="px-6 py-3 rounded-xl font-bold text-slate-500 hover:bg-slate-200 transition-colors uppercase tracking-wider text-xs"
-                    >
+                <div className="p-5 border-t border-slate-100 bg-white flex justify-end gap-3 shrink-0">
+                    <button onClick={onClose} className="px-5 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition-colors text-sm">
                         Annuler
                     </button>
-                    <button
-                        onClick={handleSubmit}
-                        disabled={loading}
-                        className="bg-[#004d40] hover:bg-[#003d33] text-white px-8 py-3 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg shadow-teal-900/20 flex items-center gap-2 transition-all transform hover:scale-105 disabled:opacity-50 disabled:scale-100"
-                    >
-                        {loading ? <span className="animate-pulse">Enregistrement...</span> : (
-                            <>
-                                <Save className="w-5 h-5" />
-                                Enregistrer
-                            </>
-                        )}
+                    <button onClick={handleSubmit} disabled={loading}
+                        className="bg-[#004d40] hover:bg-[#003d33] text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-teal-900/20 flex items-center gap-2 transition-transform transform active:scale-95 disabled:opacity-50 disabled:scale-100">
+                        {loading ? <span className="animate-pulse">Sauvegarde...</span> : <><Save className="w-4 h-4" /> Sauvegarder</>}
                     </button>
                 </div>
             </div>

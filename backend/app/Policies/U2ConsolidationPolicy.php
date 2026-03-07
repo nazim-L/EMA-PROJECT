@@ -35,7 +35,7 @@ class U2ConsolidationPolicy
     public function update(User $user, Model $record)
     {
         // Must have Unite manager/validator role + same Unité
-        return $user->hasRole('unite_validator') && $user->unite_id === $record->unite_id;
+        return $user->hasRole('unite_admin') && $user->unite_id === $record->unite_id;
     }
 
     /**
@@ -44,6 +44,6 @@ class U2ConsolidationPolicy
     public function sign(User $user, Model $record)
     {
         // Must have Unite signer role + same Unité
-        return $user->hasRole('unite_signer') && $user->unite_id === $record->unite_id;
+        return $user->hasRole('unite_admin') && $user->unite_id === $record->unite_id;
     }
 }

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
 
 /**
  * Custom hook to prepare data for professional reporting (PDF/Excel)
@@ -22,7 +21,7 @@ const useReportData = (currentData, kpis, trends, filters) => {
         return {
             title: 'Rapport d\'Activités Mensuel - Niveau Unité',
             period: `${months[filters.month - 1]} ${filters.year}`,
-            generatedAt: format(new Date(), 'dd/MM/yyyy HH:mm', { locale: fr }),
+            generatedAt: new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ''),
             statusFilter: filters.status === 'all' ? 'Tous les statuts' : filters.status,
             unite: 'Unité Territoriale ONA' // Placeholder, could be dynamic
         };

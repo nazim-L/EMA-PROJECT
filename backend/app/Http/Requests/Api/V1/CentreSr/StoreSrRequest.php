@@ -21,11 +21,20 @@ class StoreSrRequest extends FormRequest
             'capacity_nominal_m3h' => 'nullable|numeric|min:0',
             'hmt_m' => 'nullable|numeric|min:0',
             'power_installed_kw' => 'nullable|numeric|min:0',
-            'number_of_pumps' => 'required|integer|min:1',
-            'pumps' => 'present|array|min:1',
-            'pumps.*.reference' => 'required|string',
+            'number_of_pumps' => 'required|integer|min:0',
+            'nb_pompes_marche' => 'nullable|integer|min:0',
+            'nb_pompes_arret' => 'nullable|integer|min:0',
+            'type_pompage' => 'nullable|string',
+            'destination_eaux' => 'nullable|string',
+            'impact' => 'nullable|string',
+            'annee_mise_service' => 'nullable|integer|between:1901,2155',
+            'annee_transfert_ona' => 'nullable|integer|between:1901,2155',
+            'etat' => 'nullable|string',
+            'pumps' => 'nullable|array',
+            'pumps.*.reference' => 'nullable|string',
             'pumps.*.power_kw' => 'nullable|numeric|min:0',
             'pumps.*.flow_rate_m3h' => 'nullable|numeric|min:0',
+            'pumps.*.hmt_m' => 'nullable|numeric|min:0',
         ];
     }
 

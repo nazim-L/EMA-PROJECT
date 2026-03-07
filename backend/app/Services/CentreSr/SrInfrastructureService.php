@@ -49,6 +49,12 @@ class SrInfrastructureService
     {
         $sr = DB::transaction(function () use ($sr, $data) {
             $sr->update(collect($data)->except(['pumps'])->toArray());
+            
+            if (isset($data['pumps'])) {
+                $sr->pumps()->delete(); // Clear old pumps
+                $sr->pumps()->createMany($data['pumps']); // Insert new ones
+            }
+            
             return $sr->fresh(['pumps']);
         });
 

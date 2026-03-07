@@ -31,7 +31,8 @@ const InfrastructurePage = () => {
             fetchSrs();
         } catch (error) {
             console.error('Erreur suppression:', error);
-            alert("Erreur lors de la suppression de la station.");
+            const message = error.response?.data?.message || "Erreur lors de la suppression de la station.";
+            alert(message);
         }
     };
 

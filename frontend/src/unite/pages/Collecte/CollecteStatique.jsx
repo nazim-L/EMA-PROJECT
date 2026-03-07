@@ -7,15 +7,31 @@ import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
 import FormField from '../../components/forms/FormField';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
+import { motion, AnimatePresence } from 'framer-motion';
+import { fadeIn, containerVariants, slideUp } from '../../utils/animations';
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 const CollecteStatique = () => {
-    const { filters, isRecordLocked, canModifyRecord } = useUnite();
+    const { filters, updateFilters, isRecordLocked, canModifyRecord } = useUnite();
     const { data, loading, error, fetchData, clearError } = useU2Api('U2CollecteStatique');
     const [selectedRecord, setSelectedRecord] = useState(null);
     const [formData, setFormData] = useState({});
     const [saveLoading, setSaveLoading] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    // Filtered data based on search term
+    const filteredData = useMemo(() => {
+        if (!data || !Array.isArray(data)) return [];
+        if (!searchTerm.trim()) return data;
+
+        const term = searchTerm.toLowerCase().trim();
+        return data.filter(r =>
+            (r.commune_name?.toLowerCase().includes(term)) ||
+            (r.centre_name?.toLowerCase().includes(term))
+        );
+    }, [data, searchTerm]);
 
     // Advanced KPI Calculations
     const kpis = useMemo(() => {
@@ -87,7 +103,6 @@ const CollecteStatique = () => {
     // Table groups configuration (Top Row)
     const groups = [
         { label: "Centres d'assainissement", colspan: 1, className: 'bg-yellow-400 text-slate-900 border-b-2 border-yellow-500' },
-        { label: "Secteurs d'assainissement", colspan: 1, className: 'bg-yellow-400 text-slate-900 border-b-2 border-yellow-500' },
         { label: 'Communes gérées', colspan: 1, className: 'bg-yellow-400 text-slate-900 border-b-2 border-yellow-500' },
         { label: 'Population raccordée Hab', colspan: 1, className: 'bg-yellow-400 text-slate-900 border-b-2 border-yellow-500 border-l border-yellow-500/30' },
         { label: "Nombre d'abonnés", colspan: 1, className: 'bg-yellow-400 text-slate-900 border-b-2 border-yellow-500' },
@@ -104,7 +119,6 @@ const CollecteStatique = () => {
     // Table columns configuration (Main Row)
     const columns = [
         { key: 'centre_name', label: '', className: 'font-black bg-yellow-50/30' },
-        { key: 'sector_name', label: '', className: 'font-bold text-slate-700' },
         { key: 'commune_name', label: '', className: 'font-bold text-slate-900' },
         { key: 'population_raccordee', label: '', className: 'text-center font-bold text-blue-700 bg-blue-50/10' },
         { key: 'nombre_abonnes', label: '', className: 'text-center font-bold' },
@@ -142,6 +156,7 @@ const CollecteStatique = () => {
                     </div>
                 </div>
             </header>
+
 
             <div className="p-10">
                 {/* Dashboard Section */}
@@ -265,6 +280,16 @@ const CollecteStatique = () => {
                     </div>
                 </div>
 
+                <div className="mb-6">
+                    <ModuleFilters
+                        filters={filters}
+                        onFilterChange={updateFilters}
+                        onSearch={setSearchTerm}
+                        totalCount={filteredData.length}
+                        type="static"
+                    />
+                </div>
+
                 <div className="grid grid-cols-12 gap-6">
                     {/* Left: Data Table */}
                     <div className={selectedRecord ? 'col-span-7' : 'col-span-12'}>
@@ -297,13 +322,13 @@ const CollecteStatique = () => {
                         {/* Data Table */}
                         {!loading && (
                             <DataTable
-                                data={data}
+                                data={filteredData}
                                 columns={columns}
                                 groups={groups}
                                 onSelectRow={setSelectedRecord}
                                 rowStatusAccessor="status"
                                 selectedRowId={selectedRecord?.id}
-                                pageSize={10}
+                                pageSize={15}
                             />
                         )}
                     </div>

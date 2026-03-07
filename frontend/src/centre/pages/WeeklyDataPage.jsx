@@ -38,7 +38,14 @@ const WeeklyDataPage = () => {
         clearError
     } = useWeeklyData();
 
-    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [selectedDate, setSelectedDate] = useState(() => {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const dayStr = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${dayStr}`;
+    });
+
     const [activeTab, setActiveTab] = useState('preventive');
     const [viewMode, setViewMode] = useState('form'); // 'form' or 'table'
 
@@ -56,7 +63,10 @@ const WeeklyDataPage = () => {
         const diff = (day + 1) % 7;
         const sat = new Date(date);
         sat.setDate(date.getDate() - diff);
-        return sat.toISOString().split('T')[0];
+        const year = sat.getFullYear();
+        const month = String(sat.getMonth() + 1).padStart(2, '0');
+        const dayStr = String(sat.getDate()).padStart(2, '0');
+        return `${year}-${month}-${dayStr}`;
     };
 
     useEffect(() => {

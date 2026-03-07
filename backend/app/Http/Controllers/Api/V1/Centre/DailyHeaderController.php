@@ -11,6 +11,7 @@ use App\Services\DigitalSignatureService;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Events\RecordSubmitted;
 
 class DailyHeaderController extends Controller
 {
@@ -81,9 +82,7 @@ class DailyHeaderController extends Controller
         $user = Auth::user();
         
         // Find and verify ownership
-        $daily = CentreCommuneDaily::where('id', $id)
-            ->where('centre_id', $user->centre_id)
-            ->firstOrFail();
+        $daily = CentreCommuneDaily::findOrFail($id);
 
         $this->authorize('update', $daily);
 
@@ -98,6 +97,14 @@ class DailyHeaderController extends Controller
 
             // Log the submission
             $this->auditService->logSubmit($daily, $user);
+
+            // 🚀 Trigger consolidation to Unité (Level 2)
+            if ($daily->interventions) {
+                event(new RecordSubmitted($daily->interventions, 'centre'));
+            }
+            if ($daily->travaux) {
+                event(new RecordSubmitted($daily->travaux, 'centre'));
+            }
 
             return $this->success([
                 'daily' => $daily->fresh(['interventions', 'travaux', 'frais']),

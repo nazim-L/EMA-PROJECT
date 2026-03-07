@@ -1,141 +1,242 @@
-import React, { useState } from 'react';
-import { X, Plus, Trash2, Save } from 'lucide-react';
+import React, { useState, useCallback } from 'react';
 import axios from '../../../api/axios-sr';
+import { X, Save, AlertTriangle, Droplets } from 'lucide-react';
+
+// A simple, clean Input component pulled outside to prevent re-renders causing focus loss
+const Input = React.memo(({ label, name, value, onChange, type = "text", ...props }) => (
+    <div>
+        <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">{label}</label>
+        <input type={type} name={name} value={value} onChange={onChange}
+            className="w-full bg-slate-50 border-2 border-transparent focus:bg-white focus:border-[#004d40] rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 outline-none transition-all" {...props} />
+    </div>
+));
+
+const PumpRow = React.memo(({ pump, index, onChange }) => (
+    <tr className="group hover:bg-slate-50 transition-colors">
+        <td className="py-3 pl-2 pr-4">
+            <div className="font-black text-slate-700 text-sm">{pump.reference}</div>
+        </td>
+        <td className="py-2 pr-4">
+            <input type="number" className="w-full bg-slate-50 focus:bg-white border-2 border-transparent rounded-lg px-3 py-1.5 text-sm font-semibold outline-none focus:border-[#004d40] transition-colors"
+                value={pump.hmt_m} onChange={e => onChange(index, 'hmt_m', e.target.value)} />
+        </td>
+        <td className="py-2 pr-4">
+            <input type="number" className="w-full bg-slate-50 focus:bg-white border-2 border-transparent rounded-lg px-3 py-1.5 text-sm font-semibold outline-none focus:border-[#004d40] transition-colors"
+                value={pump.flow_rate_m3h} onChange={e => onChange(index, 'flow_rate_m3h', e.target.value)} />
+        </td>
+        <td className="py-2 pr-2">
+            <input type="number" className="w-full bg-slate-50 focus:bg-white border-2 border-transparent rounded-lg px-3 py-1.5 text-sm font-semibold outline-none focus:border-[#004d40] transition-colors"
+                value={pump.power_kw} onChange={e => onChange(index, 'power_kw', e.target.value)} />
+        </td>
+    </tr>
+));
 
 export const CreateSrModal = ({ isOpen, onClose, onSuccess }) => {
-    if (!isOpen) return null;
-
-    const [msg, setMsg] = useState(null);
-    const [loading, setLoading] = useState(false);
-
     const [formData, setFormData] = useState({
-        code: '',
-        name: '',
-        commune: '',
-        location: '',
-        capacity_nominal_m3h: '',
-        hmt_m: '',
-        power_installed_kw: '',
-        number_of_pumps: 2
+        name: '', commune: '', location: '',
+        capacity_nominal_m3h: '', hmt_m: '', power_installed_kw: '',
+        number_of_pumps: '', nb_pompes_marche: '', nb_pompes_arret: '',
+        type_pompage: '', destination_eaux: '', impact: '',
+        annee_mise_service: '', annee_transfert_ona: '', etat: 'En service',
+        pumps: [
+            { reference: 'P1', hmt_m: '', flow_rate_m3h: '', power_kw: '' },
+            { reference: 'P2', hmt_m: '', flow_rate_m3h: '', power_kw: '' },
+            { reference: 'P3', hmt_m: '', flow_rate_m3h: '', power_kw: '' },
+            { reference: 'P4', hmt_m: '', flow_rate_m3h: '', power_kw: '' }
+        ]
     });
 
-    // Dynamic Pumps State
-    const [pumps, setPumps] = useState([
-        { reference: '', power_kw: '', flow_rate_m3h: '' },
-        { reference: '', power_kw: '', flow_rate_m3h: '' }
-    ]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
-    const handlePumpChange = (index, field, value) => {
-        const newPumps = [...pumps];
-        newPumps[index][field] = value;
-        setPumps(newPumps);
-    };
+    const handleChange = useCallback((e) => {
+        const { name, value } = e.target;
 
-    const addPump = () => {
-        setPumps([...pumps, { reference: '', power_kw: '', flow_rate_m3h: '' }]);
-        setFormData(prev => ({ ...prev, number_of_pumps: prev.number_of_pumps + 1 }));
-    };
+        if (name === 'number_of_pumps') {
+            const count = parseInt(value, 10);
+            if (!isNaN(count) && count >= 0 && count <= 20) {
+                setFormData(prev => {
+                    let newPumps = [...prev.pumps];
+                    if (count > newPumps.length) {
+                        for (let i = newPumps.length; i < count; i++) {
+                            newPumps.push({ reference: `P${i + 1}`, hmt_m: '', flow_rate_m3h: '', power_kw: '' });
+                        }
+                    } else if (count < newPumps.length) {
+                        newPumps = newPumps.slice(0, count);
+                    }
+                    return { ...prev, [name]: value, pumps: newPumps };
+                });
+                return;
+            }
+        }
 
-    const removePump = (index) => {
-        if (pumps.length <= 1) return;
-        const newPumps = pumps.filter((_, i) => i !== index);
-        setPumps(newPumps);
-        setFormData(prev => ({ ...prev, number_of_pumps: prev.number_of_pumps - 1 }));
-    };
+        setFormData(prev => ({ ...prev, [name]: value }));
+    }, []);
+
+    const handlePumpChange = useCallback((index, field, value) => {
+        setFormData(prev => {
+            const newPumps = [...prev.pumps];
+            newPumps[index] = { ...newPumps[index], [field]: value };
+            return { ...prev, pumps: newPumps };
+        });
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setMsg(null);
+        setError(null);
 
         try {
-            // Defaults for simplification
             const generatedCode = `SR_${Date.now().toString().slice(-6)}`;
 
-            const payload = {
-                name: formData.name,
-                code: generatedCode,
-                commune: 'Non spécifiée', // Default
-                location: '',
-                capacity_nominal_m3h: 0,
-                hmt_m: 0,
-                power_installed_kw: 0,
-                number_of_pumps: 1,
-                pumps: [
-                    { reference: 'Pompe 1', power_kw: 0, flow_rate_m3h: 0 }
-                ]
-            };
+            const payload = { ...formData, code: generatedCode };
+            // Filter out empty pumps
+            payload.pumps = payload.pumps.filter(p => p.hmt_m || p.flow_rate_m3h || p.power_kw);
+            // Default pump to pass backend validation if layout empty
+            if (payload.pumps.length === 0) {
+                payload.pumps = [{ reference: 'P1', power_kw: 0, flow_rate_m3h: 0, hmt_m: 0 }];
+            }
+
+            // Defaults
+            payload.commune = payload.commune || 'Non spécifiée';
+            payload.capacity_nominal_m3h = payload.capacity_nominal_m3h || 0;
+            payload.hmt_m = payload.hmt_m || 0;
+            payload.power_installed_kw = payload.power_installed_kw || 0;
+            payload.number_of_pumps = payload.number_of_pumps || payload.pumps.length;
+            payload.nb_pompes_marche = payload.nb_pompes_marche || 0;
+            payload.nb_pompes_arret = payload.nb_pompes_arret || 0;
 
             await axios.post('/srs', payload);
-            setMsg({ type: 'success', text: 'Station créée avec succès !' });
             setTimeout(() => {
                 onSuccess();
                 onClose();
-            }, 1000);
-        } catch (error) {
-            setMsg({ type: 'error', text: error.response?.data?.message || 'Erreur lors de la création' });
+            }, 500);
+        } catch (err) {
+            console.error(err);
+            setError(err.response?.data?.message || 'Erreur lors de la création de la station.');
         } finally {
             setLoading(false);
         }
     };
 
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-[2rem] w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 flex flex-col">
+    if (!isOpen) return null;
 
-                {/* Header */}
-                <div className="p-8 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
-                    <div>
-                        <h2 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Nouvelle Station (SR)</h2>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Configuration de l'infrastructure</p>
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+            <div className="bg-white rounded-3xl w-full max-w-5xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-white">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center">
+                            <Droplets className="w-5 h-5 text-[#004d40]" />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-black text-slate-800 tracking-tight">Nouvelle Station (SR)</h2>
+                            <p className="text-slate-400 font-bold text-xs">Fiche et configuration technique</p>
+                        </div>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
-                        <X className="w-6 h-6 text-slate-400" />
-                    </button>
+                    <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><X className="w-5 h-5 text-slate-400" /></button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-8 space-y-8">
-                    {msg && (
-                        <div className={`p-4 rounded-xl text-sm font-bold ${msg.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
-                            {msg.text}
+                <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50">
+                    {error && (
+                        <div className="bg-red-50 text-red-600 p-3 rounded-lg flex items-center gap-2 font-bold text-sm mb-6 border border-red-100">
+                            <AlertTriangle className="w-4 h-4" /> {error}
                         </div>
                     )}
 
-                    <div className="space-y-6">
-                        <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-widest text-slate-500">Nom de la station</label>
-                            <input
-                                required
-                                autoFocus
-                                type="text"
-                                placeholder="Entrez le nom de la station (Ex: Station A)"
-                                className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4 font-bold text-lg outline-none focus:border-[#004d40] focus:ring-4 focus:ring-[#004d40]/10 transition-all text-slate-800 placeholder:text-slate-300"
-                                value={formData.name}
-                                onChange={e => setFormData({ ...formData, name: e.target.value })}
-                            />
-                            <p className="text-[10px] text-slate-400 font-medium pl-2">
-                                * Un code unique et une pompe par défaut seront générés automatiquement.
-                            </p>
+                    <form id="create-sr-form" onSubmit={handleSubmit} className="space-y-6">
+                        {/* Section 1: Globals */}
+                        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                            <h3 className="text-xs font-black uppercase text-slate-800 mb-4 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Identité & Localisation
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <Input label="Nom de la SR *" name="name" value={formData.name} onChange={handleChange} required />
+                                <Input label="Commune" name="commune" value={formData.commune} onChange={handleChange} />
+                                <div className="md:col-span-2">
+                                    <Input label="Localisation" name="location" value={formData.location} onChange={handleChange} placeholder="Ex: GPS ou Adresse" />
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="flex justify-end pt-4 border-t border-slate-100">
-                        <button
-                            type="submit"
-                            disabled={loading || !formData.name.trim()}
-                            className="bg-[#004d40] hover:bg-[#00251a] text-white px-8 py-4 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg shadow-teal-900/20 flex items-center gap-3 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            {loading ? (
-                                <span className="animate-pulse">Création...</span>
-                            ) : (
-                                <>
-                                    <Save className="w-5 h-5" />
-                                    <span>Créer la Station</span>
-                                </>
-                            )}
-                        </button>
-                    </div>
-                </form>
+                        {/* Section 2: Tech & Pumps */}
+                        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-5">
+                            <h3 className="text-xs font-black uppercase text-slate-800 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Caractéristiques Techniques & Pompes
+                            </h3>
+
+                            <div className="grid grid-cols-2 md:grid-cols-6 gap-4 p-4 bg-teal-50/30 rounded-xl border border-teal-50">
+                                <Input label="Capacité (m³/h)" name="capacity_nominal_m3h" type="number" value={formData.capacity_nominal_m3h} onChange={handleChange} />
+                                <Input label="HMT Globale (m)" name="hmt_m" type="number" value={formData.hmt_m} onChange={handleChange} />
+                                <Input label="Puissance Totale (kW)" name="power_installed_kw" type="number" value={formData.power_installed_kw} onChange={handleChange} />
+                                <Input label="Nombre Total (N+1)" name="number_of_pumps" type="number" value={formData.number_of_pumps} onChange={handleChange} />
+                                <Input label="En Marche" name="nb_pompes_marche" type="number" value={formData.nb_pompes_marche} onChange={handleChange} />
+                                <Input label="À l'Arrêt" name="nb_pompes_arret" type="number" value={formData.nb_pompes_arret} onChange={handleChange} />
+                            </div>
+
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr className="border-b-2 border-slate-100">
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400 w-24 pl-2">Réf</th>
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400">HMT (m)</th>
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400">Débit Nominal (l/s ou m³/h)</th>
+                                            <th className="pb-2 text-[10px] font-black uppercase text-slate-400">Puissance (kW)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-50">
+                                        {formData.pumps.map((pump, index) => (
+                                            <PumpRow key={index} pump={pump} index={index} onChange={handlePumpChange} />
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        {/* Section 3: Context */}
+                        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                            <h3 className="text-xs font-black uppercase text-slate-800 mb-4 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Contexte & État
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <Input label="Destination des Eaux" name="destination_eaux" value={formData.destination_eaux} onChange={handleChange} />
+                                <Input label="Impact" name="impact" value={formData.impact} onChange={handleChange} />
+                                <div>
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Type de Pompage</label>
+                                    <select name="type_pompage" value={formData.type_pompage} onChange={handleChange}
+                                        className="w-full bg-slate-50 border-2 border-transparent focus:bg-white focus:border-[#004d40] rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 outline-none transition-all">
+                                        <option value="">Sélectionner...</option>
+                                        <option value="Eaux Usées">Eaux Usées</option>
+                                        <option value="Eaux Pluviales">Eaux Pluviales</option>
+                                        <option value="Mixte">Mixte</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">État de la SR</label>
+                                    <select name="etat" value={formData.etat} onChange={handleChange}
+                                        className="w-full bg-slate-50 border-2 border-transparent focus:bg-white focus:border-[#004d40] rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 outline-none transition-all">
+                                        <option value="En service">En service</option>
+                                        <option value="À l'arrêt">À l'arrêt</option>
+                                        <option value="En maintenance">En maintenance</option>
+                                        <option value="Abandonnée">Abandonnée</option>
+                                    </select>
+                                </div>
+                                <Input label="Mise en Service (Année)" name="annee_mise_service" type="number" value={formData.annee_mise_service} onChange={handleChange} />
+                                <Input label="Transfert ONA (Année)" name="annee_transfert_ona" type="number" value={formData.annee_transfert_ona} onChange={handleChange} />
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div className="p-5 border-t border-slate-100 bg-white flex justify-end gap-3 shrink-0">
+                    <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition-colors text-sm">
+                        Annuler
+                    </button>
+                    <button type="button" onClick={handleSubmit} disabled={loading || !formData.name.trim()}
+                        className="bg-[#004d40] hover:bg-[#003d33] text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-teal-900/20 flex items-center gap-2 transition-transform transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        {loading ? <span className="animate-pulse">Création...</span> : <><Save className="w-4 h-4" /> Créer la Station</>}
+                    </button>
+                </div>
             </div>
         </div>
     );

@@ -12,7 +12,7 @@ import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
 import FormField from '../../components/forms/FormField';
-import WeeklyFilters from '../../components/Dashboard/WeeklyFilters';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 /**
  * Advanced Weekly Consolidation Interface (Preventive/Curative)
@@ -21,7 +21,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
     const model = type === 'preventive' ? 'U2WeeklyPreventive' : 'U2WeeklyCurative';
     const accentColor = type === 'preventive' ? 'indigo' : 'rose';
 
-    const { filters, setFilters, isRecordLocked, canModifyRecord } = useUnite();
+    const { filters, updateFilters, isRecordLocked, canModifyRecord } = useUnite();
     const { data, loading, error, fetchData } = useU2Api(model);
 
     // States
@@ -30,18 +30,23 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
     const [showMap, setShowMap] = useState(false);
     const [isExporting, setIsExporting] = useState(null);
 
-    // Dedicated filters for Weekly
-    const [weeklyFilters, setWeeklyFilters] = useState({
-        month: new Date().getMonth() + 1,
-        year: new Date().getFullYear(),
-        status: 'all',
-        centre_id: 'all',
-        search: ''
-    });
-
     useEffect(() => {
-        fetchData(weeklyFilters);
-    }, [weeklyFilters, fetchData, model]);
+        fetchData(filters);
+    }, [filters, fetchData, model]);
+
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const filteredData = useMemo(() => {
+        if (!data) return [];
+        if (!searchTerm) return data;
+        const lowSearch = searchTerm.toLowerCase();
+        return data.filter(r =>
+            (r.centre_name?.toLowerCase().includes(lowSearch)) ||
+            (r.commune_name?.toLowerCase().includes(lowSearch)) ||
+            (r.wilaya_name?.toLowerCase().includes(lowSearch)) ||
+            (r.wilaya_code?.toString().includes(lowSearch))
+        );
+    }, [data, searchTerm]);
 
     // KPI Calculations
     const kpis = useMemo(() => {
@@ -57,7 +62,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
             totalDechets,
             signedProgress: (signedCount / data.length * 100).toFixed(0)
         };
-    }, [data]);
+    }, [filteredData]);
 
     const handleBulkSign = async () => {
         if (window.confirm(`Voulez-vous signer ${selectedRows.length} rapports hebdomadaires ?`)) {
@@ -218,9 +223,12 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
             </header>
 
             <div className="p-8 max-w-[1600px] mx-auto space-y-6">
-                <WeeklyFilters
-                    filters={weeklyFilters}
-                    onFilterChange={(newFilters) => setWeeklyFilters(prev => ({ ...prev, ...newFilters }))}
+                <ModuleFilters
+                    filters={filters}
+                    onFilterChange={updateFilters}
+                    onSearch={setSearchTerm}
+                    totalCount={filteredData.length}
+                    type="weekly"
                 />
 
                 <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between backdrop-blur-md bg-white/90 mb-6 font-bold">
@@ -244,7 +252,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
 
                 {!loading ? (
                     <DataTable
-                        data={data}
+                        data={filteredData}
                         columns={columns}
                         groups={groups}
                         selectable={true}
@@ -277,7 +285,10 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                     <RecordDetailPanel
                         record={selectedRecord}
                         onClose={() => setSelectedRecord(null)}
-                        onStatusChange={() => fetchData(weeklyFilters)}
+                        onStatusChange={(newStatus) => {
+                            fetchData(filters);
+                            setSelectedRecord(prev => prev ? { ...prev, status: newStatus } : null);
+                        }}
                         model={model}
                         isLocked={isRecordLocked(selectedRecord.status)}
                     >
@@ -301,12 +312,6 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                                 </div>
                             </div>
 
-                            <FormField label="Commentaire de Validation" type="textarea" placeholder="Notez ici les raisons du retard..." isLocked={isRecordLocked(selectedRecord.status)} />
-
-                            <div className="flex gap-4">
-                                <button className="flex-1 py-4 bg-slate-100 text-slate-700 rounded-3xl font-black">Certificat PDF</button>
-                                <button className={`flex-[1.5] py-4 bg-${accentColor}-500 text-white rounded-3xl font-black shadow-xl`}>Signer Rapport</button>
-                            </div>
                         </div>
                     </RecordDetailPanel>
                 </div>

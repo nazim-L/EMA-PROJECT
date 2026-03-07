@@ -148,21 +148,12 @@ const SrHighlightsForm = ({ formData, setFormData, isLocked }) => {
             {/* ── Période ── */}
             <div className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 shadow-inner">
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest mb-6">Période de Rapport</h3>
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-6">
                     <FormField
-                        label="Mois"
-                        type="number"
-                        value={formData.month || ''}
-                        onChange={(val) => handleChange('month', val)}
-                        disabled={isLocked || !!formData.id}
-                        min={1}
-                        max={12}
-                    />
-                    <FormField
-                        label="Année"
-                        type="number"
-                        value={formData.year || ''}
-                        onChange={(val) => handleChange('year', val)}
+                        label="Date"
+                        type="date"
+                        value={formData.date || ''}
+                        onChange={(e) => handleChange('date', e.target.value)}
                         disabled={isLocked || !!formData.id}
                     />
                 </div>

@@ -39,9 +39,22 @@ class CentreStaticsController extends Controller
             'population_raccordee' => 'integer|min:0',
             'population_totale' => 'integer|min:0',
             'nombre_abonnes' => 'integer|min:0',
+            'nombre_regards' => 'integer|min:0',
+            'nombre_avaloirs' => 'integer|min:0',
+            'nombre_fosses' => 'integer|min:0',
+            'nombre_fosses_septiques' => 'integer|min:0',
+            'nombre_dvo' => 'integer|min:0',
+            'longueur_canalisations_visitable' => 'numeric|min:0',
+            'longueur_canalisations_non_visitable' => 'numeric|min:0',
             'lineaire_gere_km' => 'numeric|min:0',
-            // Add other fields as per schema
         ]);
+
+        // Server-side calculation of Taux de Raccordement
+        if ($params['population_totale'] > 0) {
+            $params['taux_raccordement'] = round(($params['population_raccordee'] / $params['population_totale']) * 100, 2);
+        } else {
+            $params['taux_raccordement'] = 0;
+        }
 
         $statics = CentreCommuneStatics::updateOrCreate(
             ['centre_id' => Auth::user()->centre_id, 'commune_id' => $communeId],

@@ -36,7 +36,7 @@ const DailyDataHeader = ({
                         >
                             <option value="">Sélectionner une commune</option>
                             {communes.map(c => (
-                                <option key={c.id} value={c.id}>{c.name.toUpperCase()}</option>
+                                <option key={c?.id} value={c?.id}>{(c?.name || 'SANS NOM')?.toString()?.toUpperCase()}</option>
                             ))}
                         </select>
                     </div>
@@ -47,7 +47,7 @@ const DailyDataHeader = ({
                         </label>
                         <input
                             type="date"
-                            value={selectedDate}
+                            value={selectedDate || ''}
                             onChange={(e) => onDateChange(e.target.value)}
                             className="bg-slate-50 border-2 border-slate-100 rounded-[1.2rem] px-6 py-4 focus:ring-4 focus:ring-ona-green/10 focus:border-ona-green transition-all outline-none font-bold text-ona-black text-lg cursor-pointer"
                         />
@@ -65,23 +65,23 @@ const DailyDataHeader = ({
                                         SIGNÉ NUMÉRIQUEMENT
                                     </div>
                                 ) : (
-                                    <div className={`text-lg font-black flex items-center gap-3 ona-title ${dailyHeader.status === 'draft' ? 'text-blue-600' :
-                                        dailyHeader.status === 'submitted' ? 'text-ona-success' : 'text-ona-red'
+                                    <div className={`text-lg font-black flex items-center gap-3 ona-title ${dailyHeader?.status === 'draft' ? 'text-blue-600' :
+                                        dailyHeader?.status === 'submitted' ? 'text-ona-success' : 'text-ona-red'
                                         }`}>
                                         <div className="relative flex h-3 w-3">
-                                            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${dailyHeader.status === 'draft' ? 'bg-blue-600' :
-                                                dailyHeader.status === 'submitted' ? 'bg-ona-success' : 'bg-ona-red'
+                                            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${dailyHeader?.status === 'draft' ? 'bg-blue-600' :
+                                                dailyHeader?.status === 'submitted' ? 'bg-ona-success' : 'bg-ona-red'
                                                 }`}></span>
-                                            <span className={`relative inline-flex rounded-full h-3 w-3 ${dailyHeader.status === 'draft' ? 'bg-blue-600' :
-                                                dailyHeader.status === 'submitted' ? 'bg-ona-success' : 'bg-ona-red'
+                                            <span className={`relative inline-flex rounded-full h-3 w-3 ${dailyHeader?.status === 'draft' ? 'bg-blue-600' :
+                                                dailyHeader?.status === 'submitted' ? 'bg-ona-success' : 'bg-ona-red'
                                                 }`}></span>
                                         </div>
-                                        {dailyHeader.status.toUpperCase()}
+                                        {(dailyHeader?.status?.toString() || 'INCONNU').toUpperCase()}
                                     </div>
                                 )}
                             </div>
 
-                            {!isSigned && dailyHeader.status === 'draft' && (
+                            {!isSigned && dailyHeader?.status === 'draft' && (
                                 <button
                                     onClick={() => onSubmit(dailyHeader.id)}
                                     disabled={loading}
@@ -98,8 +98,8 @@ const DailyDataHeader = ({
                                         <Lock className="w-4 h-4 text-ona-green" />
                                     </div>
                                     <div>
-                                        <div>Signé le {new Date(dailyHeader.submitted_at).toLocaleDateString()}</div>
-                                        <div className="text-[10px] opacity-70">Hash: {dailyHeader.signature_hash.substring(0, 10)}...</div>
+                                        <div>Signé le {dailyHeader?.submitted_at ? new Date(dailyHeader.submitted_at).toLocaleDateString() : 'Date inconnue'}</div>
+                                        <div className="text-[10px] opacity-70">Hash: {dailyHeader?.signature_hash?.substring?.(0, 10) || 'N/A'}...</div>
                                     </div>
                                 </div>
                             )}

@@ -205,9 +205,10 @@ const uniteApi = {
 
     /**
      * Get filtering metadata (centres, communes)
+     * @param {string} type - 'centre' or 'centre_sr'
      */
-    getFiltersMetadata: async () => {
-        const response = await uniteAxios.get(`${API_BASE}/filters/metadata`);
+    getFiltersMetadata: async (type = 'centre') => {
+        const response = await uniteAxios.get(`${API_BASE}/filters/metadata`, { params: { type } });
         return response.data;
     },
 

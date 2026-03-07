@@ -8,6 +8,7 @@ use App\Http\Traits\ApiResponse;
 use App\Services\WeeklyAggregationService;
 use App\Services\DigitalSignatureService;
 use App\Services\AuditLogService;
+use App\Events\RecordSubmitted;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -77,6 +78,8 @@ class WeeklyDataController extends Controller
 
     public function updateCurative(Request $request, $weeklyId)
     {
+        \Illuminate\Support\Facades\Log::info('Curative request:', $request->all());
+
         $weekly = \App\Models\CentreWeekly::where('id', $weeklyId)
             ->where('centre_id', Auth::user()->centre_id)
             ->firstOrFail();
@@ -117,6 +120,14 @@ class WeeklyDataController extends Controller
 
             // Log the submission
             $this->auditService->logSubmit($weekly, $user);
+
+            // 🚀 Trigger consolidation to Unité (Level 2)
+            if ($weekly->preventive) {
+                event(new RecordSubmitted($weekly->preventive, 'centre'));
+            }
+            if ($weekly->curative) {
+                event(new RecordSubmitted($weekly->curative, 'centre'));
+            }
 
             return $this->success([
                 'weekly' => $weekly->fresh(['preventive', 'curative']),

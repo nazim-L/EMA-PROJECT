@@ -11,7 +11,11 @@ export const useDailyData = () => {
         setError(null);
         try {
             const response = await dailyService.getDailyHeader(communeId, date);
-            setDailyHeader(response.data);
+            if (response.success) {
+                setDailyHeader(response.data);
+            } else {
+                setError(response.message || 'Erreur lors de la récupération');
+            }
         } catch (err) {
             if (err.response && err.response.status === 404) {
                 setDailyHeader(null); // No header found for this date
@@ -28,8 +32,11 @@ export const useDailyData = () => {
         setError(null);
         try {
             const response = await dailyService.createDailyHeader(communeId, date);
-            setDailyHeader(response.data);
-            return response.data;
+            if (response.success) {
+                setDailyHeader(response.data);
+                return response.data;
+            }
+            setError(response.message || 'Erreur lors de la création');
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la création de l\'en-tête quotidien');
             throw err;
@@ -43,8 +50,13 @@ export const useDailyData = () => {
         setError(null);
         try {
             const response = await dailyService.submitDailyRecord(dailyId);
-            setDailyHeader(response.data);
-            return response.data;
+            if (response.success) {
+                // The submit endpoint might return a different structure (e.g., {daily: ..., signature: ...})
+                // But the controller I saw returns success({daily: ..., signature: ...})
+                setDailyHeader(response.data.daily);
+                return response.data;
+            }
+            setError(response.message || 'Erreur lors de la soumission');
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la soumission');
             throw err;
@@ -58,9 +70,11 @@ export const useDailyData = () => {
         setError(null);
         try {
             const response = await dailyService.updateInterventions(dailyId, data);
-            // Update local state if needed or refetch
-            setDailyHeader(prev => ({ ...prev, interventions: response.data }));
-            return response.data;
+            if (response.success) {
+                setDailyHeader(prev => ({ ...prev, interventions: response.data }));
+                return response.data;
+            }
+            setError(response.message || 'Erreur lors de la mise à jour');
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la mise à jour des interventions');
             throw err;
@@ -74,8 +88,11 @@ export const useDailyData = () => {
         setError(null);
         try {
             const response = await dailyService.updateTravaux(dailyId, data);
-            setDailyHeader(prev => ({ ...prev, travaux: response.data }));
-            return response.data;
+            if (response.success) {
+                setDailyHeader(prev => ({ ...prev, travaux: response.data }));
+                return response.data;
+            }
+            setError(response.message || 'Erreur lors de la mise à jour');
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la mise à jour des travaux');
             throw err;
@@ -89,8 +106,11 @@ export const useDailyData = () => {
         setError(null);
         try {
             const response = await dailyService.updateFrais(dailyId, data);
-            setDailyHeader(prev => ({ ...prev, frais: response.data }));
-            return response.data;
+            if (response.success) {
+                setDailyHeader(prev => ({ ...prev, frais: response.data }));
+                return response.data;
+            }
+            setError(response.message || 'Erreur lors de la mise à jour');
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la mise à jour des frais');
             throw err;

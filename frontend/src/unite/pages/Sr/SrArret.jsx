@@ -8,6 +8,7 @@ import { useUnite } from '../../context/UniteContext';
 import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 import SrArretForm from '../../components/forms/SrArretForm';
 import uniteApi from '../../services/unite.api';
 
@@ -22,7 +23,8 @@ const SrArret = () => {
     const [filters, setFilters] = useState({
         status: 'all',
         centre_id: 'all',
-        year: new Date().getFullYear(),
+        date: new Date().toISOString().split('T')[0],
+        search: ''
     });
 
     useEffect(() => {
@@ -52,7 +54,7 @@ const SrArret = () => {
             u2_sr_statique_id: '',
             nom_sr: '',
             localisation: '',
-            date_arret: '',
+            date_arret: filters.date,
             motifs: '',
             impact: '',
             actions_entreprises: '',
@@ -170,23 +172,20 @@ const SrArret = () => {
                     </div>
 
                     <div className="flex items-center gap-4">
-                        {/* Year filter */}
-                        <div className="flex items-center gap-2 bg-slate-100 rounded-2xl px-4 py-2">
-                            <Calendar size={16} className="text-slate-500" />
-                            <select
-                                value={filters.year}
-                                onChange={(e) => setFilters(prev => ({ ...prev, year: parseInt(e.target.value) }))}
-                                className="bg-transparent text-sm font-bold text-slate-700 outline-none"
-                            >
-                                {[2023, 2024, 2025, 2026].map(y => (
-                                    <option key={y} value={y}>{y}</option>
-                                ))}
-                            </select>
-                        </div>
+                        <ModuleFilters
+                            filters={filters}
+                            onFilterChange={(f) => setFilters(p => ({ ...p, ...f }))}
+                            onSearch={(s) => setFilters(p => ({ ...p, search: s }))}
+                            type="daily"
+                            showCentre={true}
+                            metadataType="centre_sr"
+                            showStats={false}
+                            totalCount={data?.length || 0}
+                        />
 
                         <button
                             onClick={handleAddRecord}
-                            className="flex items-center gap-3 px-8 py-4 bg-red-600 text-white rounded-[2rem] font-black hover:bg-red-700 transition-all shadow-xl shadow-red-100 hover:-translate-y-1 active:scale-95 duration-300"
+                            className="flex items-center gap-3 px-8 py-4 bg-red-600 text-white rounded-[2rem] font-black hover:bg-red-700 transition-all shadow-xl shadow-red-100 hover:-translate-y-1 active:scale-95 duration-300 whitespace-nowrap"
                         >
                             <Plus size={20} />
                             Déclarer un arrêt

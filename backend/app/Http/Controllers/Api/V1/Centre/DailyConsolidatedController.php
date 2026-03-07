@@ -48,7 +48,7 @@ class DailyConsolidatedController extends Controller
                 'daily_data' => $daily,
                 'is_signed' => $daily ? !is_null($daily->signature_hash) : false
             ];
-        });
+        })->values();
 
         return $this->success($consolidatedData);
     }

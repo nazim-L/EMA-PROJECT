@@ -45,12 +45,18 @@ class U2SignatureController extends Controller
 
         } catch (ModelNotFoundException $e) {
             return response()->json(['success' => false, 'message' => 'Record not found.'], 404);
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized: ' . $e->getMessage()], 403);
         } catch (AccessDeniedHttpException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 403);
         } catch (\LogicException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         } catch (Throwable $e) {
-            return response()->json(['success' => false, 'message' => 'An unexpected error occurred during signing.'], 500);
+            \Illuminate\Support\Facades\Log::error("U2 Signature Error on model [{$model}] ID [{$id}]: " . $e->getMessage(), [
+                'exception' => $e,
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['success' => false, 'message' => 'An unexpected error occurred during signing: ' . $e->getMessage()], 500);
         }
     }
 

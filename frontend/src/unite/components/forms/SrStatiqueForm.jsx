@@ -18,12 +18,12 @@ const SrStatiqueForm = ({ formData, setFormData, isLocked }) => {
                     Identification & Historique
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <FormField label="Nom de la SR" value={formData.nom_sr} onChange={v => handleChange('nom_sr', v)} isLocked={isLocked} required />
-                    <FormField label="Localisation" value={formData.localisation} onChange={v => handleChange('localisation', v)} isLocked={isLocked} />
-                    <FormField label="État de la SR" value={formData.etat} onChange={v => handleChange('etat', v)} isLocked={isLocked} />
-                    <FormField label="Année de Mise en service" type="number" value={formData.annee_service} onChange={v => handleChange('annee_service', v)} isLocked={isLocked} />
-                    <FormField label="Année de transfert à l'ONA" type="number" value={formData.annee_transfert_ona} onChange={v => handleChange('annee_transfert_ona', v)} isLocked={isLocked} />
-                    <FormField label="Nombre de Pompes (N+1)" type="number" value={formData.nb_pompes_n_plus_1} onChange={v => handleChange('nb_pompes_n_plus_1', v)} isLocked={isLocked} />
+                    <FormField label="Nom de la SR" value={formData.nom_sr} onChange={e => handleChange('nom_sr', e.target.value)} isLocked={isLocked} required />
+                    <FormField label="Localisation" value={formData.localisation} onChange={e => handleChange('localisation', e.target.value)} isLocked={isLocked} />
+                    <FormField label="État de la SR" value={formData.etat} onChange={e => handleChange('etat', e.target.value)} isLocked={isLocked} />
+                    <FormField label="Année de Mise en service" type="number" value={formData.annee_service} onChange={e => handleChange('annee_service', e.target.value)} isLocked={isLocked} />
+                    <FormField label="Année de transfert à l'ONA" type="number" value={formData.annee_transfert_ona} onChange={e => handleChange('annee_transfert_ona', e.target.value)} isLocked={isLocked} />
+                    <FormField label="Nombre de Pompes (N+1)" type="number" value={formData.nb_pompes_n_plus_1} onChange={e => handleChange('nb_pompes_n_plus_1', e.target.value)} isLocked={isLocked} />
                 </div>
             </section>
 
@@ -81,11 +81,11 @@ const SrStatiqueForm = ({ formData, setFormData, isLocked }) => {
                     Exploitation & Détails Techniques
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <FormField label="Pompes à l'arrêt" type="number" value={formData.nb_pompes_arret} onChange={v => handleChange('nb_pompes_arret', v)} isLocked={isLocked} />
-                    <FormField label="Pompes en marche" type="number" value={formData.nb_pompes_marche} onChange={v => handleChange('nb_pompes_marche', v)} isLocked={isLocked} />
-                    <FormField label="Type de pompage" value={formData.type_pompage} onChange={v => handleChange('type_pompage', v)} isLocked={isLocked} />
-                    <FormField label="Destination des eaux" value={formData.destination_eaux} onChange={v => handleChange('destination_eaux', v)} isLocked={isLocked} />
-                    <FormField label="Impact" value={formData.impact} onChange={v => handleChange('impact', v)} isLocked={isLocked} />
+                    <FormField label="Pompes à l'arrêt" type="number" value={formData.nb_pompes_arret} onChange={e => handleChange('nb_pompes_arret', e.target.value)} isLocked={isLocked} />
+                    <FormField label="Pompes en marche" type="number" value={formData.nb_pompes_marche} onChange={e => handleChange('nb_pompes_marche', e.target.value)} isLocked={isLocked} />
+                    <FormField label="Type de pompage" value={formData.type_pompage} onChange={e => handleChange('type_pompage', e.target.value)} isLocked={isLocked} />
+                    <FormField label="Destination des eaux" value={formData.destination_eaux} onChange={e => handleChange('destination_eaux', e.target.value)} isLocked={isLocked} />
+                    <FormField label="Impact" value={formData.impact} onChange={e => handleChange('impact', e.target.value)} isLocked={isLocked} />
                 </div>
             </section>
         </div>

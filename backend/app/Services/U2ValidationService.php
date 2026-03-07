@@ -152,8 +152,8 @@ class U2ValidationService
     {
         // Assuming the User model has a hasRole method or similar logic
         if (method_exists($user, 'hasRole')) {
-            if (!$user->hasRole('unite_validator')) {
-                throw new AuthorizationException("User must have the 'unite_validator' role to perform this action.");
+            if (!$user->hasRole('unite_admin')) {
+                throw new AuthorizationException("User must have the 'unite_admin' role to perform this action.");
             }
         }
     }

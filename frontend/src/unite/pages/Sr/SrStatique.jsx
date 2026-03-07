@@ -9,7 +9,7 @@ import { useUnite } from '../../context/UniteContext';
 import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
-import PointsNoirsFilters from '../../components/Dashboard/PointsNoirsFilters';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 import SrStatiqueForm from '../../components/forms/SrStatiqueForm';
 import uniteApi from '../../services/unite.api';
 
@@ -89,7 +89,7 @@ const SrStatique = () => {
         { label: 'Puissance (kW)', colspan: 4 },
         { label: 'Exploitation', colspan: 2 },
         { label: 'Détails Techniques', colspan: 3 },
-        { label: 'Contrôle', colspan: 1 }
+        { label: 'Contرول', colspan: 1 }
     ];
 
     const columns = [
@@ -182,9 +182,14 @@ const SrStatique = () => {
             </header>
 
             <div className="p-8 max-w-[1600px] mx-auto space-y-6">
-                <PointsNoirsFilters
+                <ModuleFilters
                     filters={filters}
                     onFilterChange={(f) => setFilters(prev => ({ ...prev, ...f }))}
+                    onSearch={(s) => setFilters(prev => ({ ...prev, search: s }))}
+                    type="static"
+                    showCentre={true}
+                    metadataType="centre_sr"
+                    totalCount={data?.length || 0}
                 />
 
                 {!loading ? (

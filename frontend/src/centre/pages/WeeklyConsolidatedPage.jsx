@@ -29,12 +29,14 @@ const WeeklyConsolidatedPage = () => {
         const diff = (day + 1) % 7;
         const sat = new Date(d);
         sat.setDate(d.getDate() - diff);
-        return sat.toISOString().split('T')[0];
+        const year = sat.getFullYear();
+        const month = String(sat.getMonth() + 1).padStart(2, '0');
+        const dayStr = String(sat.getDate()).padStart(2, '0');
+        return `${year}-${month}-${dayStr}`;
     };
 
     const [weekStart, setWeekStart] = useState(getInitialSaturday());
     const [viewData, setViewData] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('');
     const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
@@ -75,17 +77,17 @@ const WeeklyConsolidatedPage = () => {
     };
 
     const handleDateChange = (val) => {
+        if (!val) return;
         const d = new Date(val);
         const day = d.getDay();
         const diff = (day + 1) % 7;
         const sat = new Date(d);
         sat.setDate(d.getDate() - diff);
-        setWeekStart(sat.toISOString().split('T')[0]);
+        const year = sat.getFullYear();
+        const month = String(sat.getMonth() + 1).padStart(2, '0');
+        const dayStr = String(sat.getDate()).padStart(2, '0');
+        setWeekStart(`${year}-${month}-${dayStr}`);
     };
-
-    const filteredCommunes = (viewData?.communes || []).filter(c =>
-        c.commune_name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
 
     const formatMaterials = (materials) => {
         if (!materials) return "-";
@@ -342,21 +344,11 @@ const WeeklyConsolidatedPage = () => {
                                 className="pl-12 pr-6 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl font-black text-ona-black outline-none focus:border-ona-green transition-all shadow-sm text-sm"
                             />
                         </div>
-                        <div className="relative">
-                            <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ona-green" />
-                            <input
-                                type="text"
-                                placeholder="Filtrer par commune..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-12 pr-6 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl font-black text-ona-black outline-none focus:border-ona-green transition-all shadow-sm text-sm"
-                            />
-                        </div>
                         <div className="flex gap-3">
                             <button
                                 onClick={handleWeeklySubmit}
-                                disabled={submitting || viewData?.centre_weekly?.signature_hash}
-                                className={`flex items-center gap-2 ${submitting || viewData?.centre_weekly?.signature_hash ? 'bg-slate-400' : 'bg-ona-green hover:bg-green-700'} text-white px-6 py-3.5 rounded-2xl font-black shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-xs uppercase tracking-widest ona-title`}
+                                disabled={submitting || !!viewData?.centre_weekly?.signature_hash}
+                                className={`flex items-center gap-2 ${submitting || !!viewData?.centre_weekly?.signature_hash ? 'bg-slate-400' : 'bg-ona-green hover:bg-green-700'} text-white px-6 py-3.5 rounded-2xl font-black shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-xs uppercase tracking-widest ona-title`}
                             >
                                 <Send className="w-5 h-5" />
                                 {viewData?.centre_weekly?.signature_hash ? 'Rapport Envoyé' : (submitting ? 'Envoi...' : 'Envoyer à l\'Unité')}
@@ -397,85 +389,57 @@ const WeeklyConsolidatedPage = () => {
                             <table className="w-full text-xs text-left border-collapse">
                                 <thead className="bg-slate-50 text-ona-gray uppercase font-black tracking-normal border-b-2 border-slate-200 text-[10px]">
                                     <tr>
-                                        <th className="p-5 border-r border-slate-200 min-w-[100px] text-ona-black">Code Wilaya</th>
-                                        <th className="p-5 border-r border-slate-200 min-w-[120px]">Wilaya</th>
-                                        <th className="p-5 border-r border-slate-200 min-w-[150px] text-ona-green bg-green-50/30 text-center">Nb Communes</th>
-                                        <th colSpan="4" className="p-3 border-r border-slate-200 text-center bg-blue-50/50">Curage</th>
-                                        <th className="p-5 border-r border-slate-200 text-center">Déchets évacués (m3)</th>
-                                        <th colSpan="3" className="p-3 text-center bg-amber-50/50">Moyens Humains et Matériels</th>
+                                        <th rowSpan="2" className="p-5 border-r border-slate-200 min-w-[100px] text-ona-black text-center">Code wilaya</th>
+                                        <th rowSpan="2" className="p-5 border-r border-slate-200 min-w-[120px] text-center">Wilaya</th>
+                                        <th rowSpan="2" className="p-5 border-r border-slate-200 min-w-[120px] text-center">Nombre de communes</th>
+                                        <th colSpan="5" className="p-3 border-r border-slate-200 text-center bg-blue-50/50">Curage</th>
+                                        <th rowSpan="2" className="p-5 border-r border-slate-200 min-w-[120px] text-center bg-amber-50/30">Epuisement des eaux (m3)</th>
+                                        <th colSpan="2" className="p-3 text-center bg-blue-50/50">Moyens humains et matériels</th>
                                     </tr>
                                     <tr className="bg-slate-50/80">
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Linéaire curé ml</th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Regards curés</th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Avaloirs curés</th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Caniveaux</th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Total (m3)</th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Cadres</th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Agents</th>
-                                        <th className="p-3 text-center">Matériels</th>
+                                        <th className="p-3 border-r border-slate-200 text-center text-[9px]">Linéaire curé ml</th>
+                                        <th className="p-3 border-r border-slate-200 text-center text-[9px]">Regards curés</th>
+                                        <th className="p-3 border-r border-slate-200 text-center text-[9px]">Avaloirs curés</th>
+                                        <th className="p-3 border-r border-slate-200 text-center text-[9px]">Caniveaux</th>
+                                        <th className="p-3 border-r border-slate-200 text-center text-[9px]">Déchets évacués (m3)</th>
+                                        <th className="p-3 border-r border-slate-200 text-center text-[9px]">Moyens humains</th>
+                                        <th className="p-3 text-center text-[9px]">Moyens matériels</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {filteredCommunes.map((c, idx) => (
-                                        <tr key={c.commune_id || idx} className="bg-white hover:bg-slate-50/80 transition-all font-black text-slate-700 text-sm">
-                                            <td className="p-6 border-r border-slate-100 text-center">{viewData?.wilaya_code}</td>
-                                            <td className="p-6 border-r border-slate-100 uppercase">{c.commune_name}</td>
-                                            <td className="p-6 border-r border-slate-100 text-ona-green font-black text-center bg-green-50/20">1</td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-blue-700">
-                                                {c.weekly_data?.lineaire_reseau_cure_ml || 0}
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center">
-                                                {c.weekly_data?.nb_regards_cures || 0}
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center">
-                                                {c.weekly_data?.nb_avaloirs_cures || 0}
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center">
-                                                {c.weekly_data?.caniveaux_cures_ml || 0}
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-amber-600">
-                                                {c.weekly_data?.dechets_evacues_m3 || 0}
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-ona-green">
-                                                -
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-ona-green">
-                                                -
-                                            </td>
-                                            <td className="p-6 text-center text-ona-green text-xs max-w-[200px]">
-                                                -
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {/* Total Row */}
-                                    <tr className="bg-slate-50 border-t-2 border-slate-200 font-black text-slate-900">
-                                        <td colSpan="3" className="p-6 border-r border-slate-100 text-center bg-slate-100/50">TOTAUX ({filteredCommunes.length})</td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-blue-800">
-                                            {filteredCommunes.reduce((acc, c) => acc + (c.weekly_data?.lineaire_reseau_cure_ml || 0), 0)}
+                                    <tr className="bg-white hover:bg-slate-50/80 transition-all font-black text-slate-700 text-sm">
+                                        <td className="p-6 border-r border-slate-100 text-center">{viewData?.wilaya_code}</td>
+                                        <td className="p-6 border-r border-slate-100 uppercase text-center font-black">{viewData?.wilaya_name}</td>
+                                        <td className="p-6 border-r border-slate-100 text-center bg-green-50/20">{viewData?.nb_communes || 0}</td>
+
+                                        <td className="p-6 border-r border-slate-100 text-center text-blue-700">
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.lineaire_reseau_cure_ml || 0), 0) || 0}
                                         </td>
                                         <td className="p-6 border-r border-slate-100 text-center">
-                                            {filteredCommunes.reduce((acc, c) => acc + (c.weekly_data?.nb_regards_cures || 0), 0)}
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.nb_regards_cures || 0), 0) || 0}
                                         </td>
                                         <td className="p-6 border-r border-slate-100 text-center">
-                                            {filteredCommunes.reduce((acc, c) => acc + (c.weekly_data?.nb_avaloirs_cures || 0), 0)}
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.nb_avaloirs_cures || 0), 0) || 0}
                                         </td>
                                         <td className="p-6 border-r border-slate-100 text-center">
-                                            {filteredCommunes.reduce((acc, c) => acc + (c.weekly_data?.caniveaux_cures_ml || 0), 0)}
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.caniveaux_cures_ml || 0), 0) || 0}
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-amber-700">
-                                            {filteredCommunes.reduce((acc, c) => acc + (c.weekly_data?.dechets_evacues_m3 || 0), 0)}
+                                        <td className="p-6 border-r border-slate-100 text-center text-amber-600">
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.dechets_evacues_m3 || 0), 0) || 0}
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-ona-green">
-                                            {viewData?.centre_weekly?.preventive?.nb_cadres || 0}
+
+                                        <td className="p-6 border-r border-slate-100 text-center bg-amber-50/20 text-blue-600 font-black">
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.volume_collecte_m3 || 0), 0) || "/"}
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-ona-green">
-                                            {viewData?.centre_weekly?.preventive?.nb_agents || 0}
+
+                                        <td className="p-6 border-r border-slate-100 text-center text-ona-green text-xs">
+                                            <div className="flex flex-col gap-1 items-center justify-center">
+                                                <span>{viewData?.centre_weekly?.preventive?.nb_cadres || 0} Cadres</span>
+                                                <span>{viewData?.centre_weekly?.preventive?.nb_agents || 0} Agents d'exploitation</span>
+                                            </div>
                                         </td>
-                                        <td className="p-6 text-center text-ona-green text-[10px]">
-                                            TOTAL CENTRE
+                                        <td className="p-6 text-center text-ona-green text-xs max-w-[200px]">
+                                            {formatMaterials(viewData?.centre_weekly?.preventive?.moyens_materiels)}
                                         </td>
                                     </tr>
                                 </tbody>
@@ -496,82 +460,49 @@ const WeeklyConsolidatedPage = () => {
                     <div className="bg-white rounded-[2.5rem] shadow-2xl shadow-red-900/5 border border-slate-100 overflow-hidden">
                         <div className="overflow-x-auto">
                             <table className="w-full text-xs text-left border-collapse">
-                                <thead className="bg-slate-50 text-ona-gray uppercase font-black tracking-normal border-b-2 border-slate-200 text-[10px]">
+                                <thead className="bg-slate-50 border-b-2 border-slate-200 text-[10px] uppercase font-black tracking-normal">
                                     <tr>
-                                        <th className="p-5 border-r border-slate-200 min-w-[100px] text-ona-black">Code Wilaya</th>
-                                        <th className="p-5 border-r border-slate-200 min-w-[120px]">Wilaya</th>
-                                        <th className="p-5 border-r border-slate-200 min-w-[150px] text-ona-red bg-red-50/30 text-center">Nb Communes</th>
-                                        <th className="p-5 border-r border-slate-200 min-w-[200px] text-center">Nature de l'incident</th>
-                                        <th className="p-5 border-r border-slate-200 min-w-[200px] text-center">Mesures prises</th>
-                                        <th className="p-5 border-r border-slate-200 text-center">Déchets (m3)</th>
-                                        <th className="p-5 border-r border-slate-200 text-center">Épuisement (m3)</th>
-                                        <th colSpan="3" className="p-3 text-center bg-blue-50/50">Moyens Humains et Matériels</th>
+                                        <th rowSpan="2" className="p-3 border-r border-slate-200 min-w-[80px] text-ona-black text-center">Code wilaya</th>
+                                        <th rowSpan="2" className="p-3 border-r border-slate-200 min-w-[100px] text-center">Wilaya</th>
+                                        <th rowSpan="2" className="p-3 border-r border-slate-200 min-w-[100px] text-center">Nombre de communes</th>
+                                        <th rowSpan="2" className="p-3 border-r border-slate-200 min-w-[150px] text-center">Nature de l'incident</th>
+                                        <th rowSpan="2" className="p-3 border-r border-slate-200 min-w-[150px] text-center">Mesures prises</th>
+                                        <th rowSpan="2" className="p-3 border-r border-slate-200 min-w-[100px] text-center text-amber-600 bg-amber-50/20">Déchets évacués (m³)</th>
+                                        <th rowSpan="2" className="p-3 border-r border-slate-200 min-w-[100px] text-center text-blue-600 bg-blue-50/20 whitespace-break-spaces">Epuisement des eaux usées (m³)</th>
+                                        <th colSpan="2" className="p-2 border-b border-slate-200 text-center bg-slate-100">Moyens humains et matériels</th>
                                     </tr>
-                                    <tr className="bg-slate-50/80">
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-100"></th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Cadres</th>
-                                        <th className="p-3 border-r border-slate-200 text-center">Agents</th>
-                                        <th className="p-3 text-center">Matériels</th>
+                                    <tr className="bg-slate-50">
+                                        <th className="p-2 border-r border-slate-200 text-center text-[9px]">Moyens humains</th>
+                                        <th className="p-2 text-center text-[9px]">Moyens matériels</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {filteredCommunes.map((c, idx) => (
-                                        <tr key={c.commune_id || idx} className="bg-white hover:bg-slate-50/80 transition-all font-black text-slate-700 text-sm">
-                                            <td className="p-6 border-r border-slate-100 text-center">{viewData?.wilaya_code}</td>
-                                            <td className="p-6 border-r border-slate-100 uppercase">{c.commune_name}</td>
-                                            <td className="p-6 border-r border-slate-100 text-ona-red font-black text-center bg-red-50/20">1</td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-red-700 italic font-medium">
-                                                -
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-red-700 italic font-medium">
-                                                -
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-amber-600">
-                                                {c.weekly_data?.dechets_evacues_m3 || 0}
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-blue-600">
-                                                {c.weekly_data?.volume_collecte_m3 || 0}
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-ona-red">
-                                                -
-                                            </td>
-                                            <td className="p-6 border-r border-slate-100 text-center text-ona-red">
-                                                -
-                                            </td>
-                                            <td className="p-6 text-center text-ona-red text-xs max-w-[200px]">
-                                                -
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {/* Total Row */}
-                                    <tr className="bg-slate-50 border-t-2 border-slate-200 font-black text-slate-900">
-                                        <td colSpan="3" className="p-6 border-r border-slate-100 text-center bg-slate-100/50">TOTAUX ({filteredCommunes.length})</td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-red-800">
-                                            {viewData?.centre_weekly?.curative?.nature_incident || '-'}
+                                    <tr className="bg-white hover:bg-slate-50/80 transition-all font-black text-slate-700 text-sm">
+                                        <td className="p-4 border-r border-slate-100 text-center">{viewData?.wilaya_code}</td>
+                                        <td className="p-4 border-r border-slate-100 uppercase text-center font-black">{viewData?.wilaya_name}</td>
+                                        <td className="p-4 border-r border-slate-100 text-center">{viewData?.nb_communes || 0}</td>
+
+                                        <td className="p-4 border-r border-slate-100 text-left font-medium text-xs whitespace-pre-wrap leading-relaxed text-slate-600">
+                                            {viewData?.centre_weekly?.curative?.nature_incident || "-"}
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-red-800">
-                                            {viewData?.centre_weekly?.curative?.mesures_prises || '-'}
+                                        <td className="p-4 border-r border-slate-100 text-left font-medium text-xs whitespace-pre-wrap leading-relaxed text-slate-600">
+                                            {viewData?.centre_weekly?.curative?.mesures_prises || "-"}
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-amber-700">
-                                            {filteredCommunes.reduce((acc, c) => acc + (c.weekly_data?.dechets_evacues_m3 || 0), 0)}
+
+                                        <td className="p-4 border-r border-slate-100 text-center font-extrabold text-amber-600 bg-amber-50/10">
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.dechets_evacues_m3 || 0), 0) || "/"}
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-blue-700">
-                                            {filteredCommunes.reduce((acc, c) => acc + (c.weekly_data?.volume_collecte_m3 || 0), 0)}
+
+                                        <td className="p-4 border-r border-slate-100 text-center font-extrabold text-blue-600 bg-blue-50/10">
+                                            {viewData?.communes?.reduce((acc, c) => acc + Number(c.weekly_data?.volume_collecte_m3 || 0), 0) || "/"}
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-ona-red">
-                                            {viewData?.centre_weekly?.curative?.nb_cadres || 0}
+
+                                        <td className="p-4 border-r border-slate-100 text-left text-xs whitespace-pre-wrap leading-relaxed text-slate-600">
+                                            {String(viewData?.centre_weekly?.curative?.nb_cadres || 0).padStart(2, '0')} Cadres{"\n"}
+                                            {String(viewData?.centre_weekly?.curative?.nb_agents || 0).padStart(2, '0')} Agents d'exploitation
                                         </td>
-                                        <td className="p-6 border-r border-slate-100 text-center text-ona-red">
-                                            {viewData?.centre_weekly?.curative?.nb_agents || 0}
-                                        </td>
-                                        <td className="p-6 text-center text-ona-red text-[10px]">
-                                            TOTAL CENTRE
+                                        <td className="p-4 text-left text-xs whitespace-pre-wrap leading-relaxed text-slate-600 min-w-[200px]">
+                                            {formatMaterials(viewData?.centre_weekly?.curative?.moyens_materiels)}
                                         </td>
                                     </tr>
                                 </tbody>

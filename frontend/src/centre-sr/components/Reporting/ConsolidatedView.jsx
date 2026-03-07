@@ -1,19 +1,59 @@
 import React, { useState, useEffect } from 'react';
 import apiSr from '../../../api/axios-sr';
-import { Loader2, FileText, Printer, Droplets, AlertTriangle, Briefcase, Info, ChevronLeft, DollarSign, Database, Activity, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
+import { Loader2, FileText, Printer, Droplets, AlertTriangle, Briefcase, Info, ChevronLeft, ChevronRight, DollarSign, Database, Activity, FileSpreadsheet, CheckCircle2, Search, Filter, X, Eye, EyeOff } from 'lucide-react';
 import { format } from 'date-fns';
 import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterDate = '', onBack }) => {
+const ConsolidatedView = ({ month: initialMonth, year: initialYear, onBack }) => {
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [srList, setSrList] = useState([]);
+
+    // Internal period navigation
+    const [currentMonth, setCurrentMonth] = useState(initialMonth);
+    const [currentYear, setCurrentYear] = useState(initialYear);
+    const [currentDay, setCurrentDay] = useState(0); // 0 = all days (show full month)
+
+    const goToPrev = () => {
+        if (currentMonth === 1) { setCurrentMonth(12); setCurrentYear(y => y - 1); }
+        else setCurrentMonth(m => m - 1);
+    };
+    const goToNext = () => {
+        const now = new Date();
+        const isCurrentOrFuture = currentYear > now.getFullYear() ||
+            (currentYear === now.getFullYear() && currentMonth >= now.getMonth() + 1);
+        if (isCurrentOrFuture) return;
+        if (currentMonth === 12) { setCurrentMonth(1); setCurrentYear(y => y + 1); }
+        else setCurrentMonth(m => m + 1);
+    };
+
+    // Filters: search by SR name/code + select specific SR
+    const [localSearch, setLocalSearch] = useState('');
+    const [localSr, setLocalSr] = useState('');
+    const hasActiveFilters = localSearch || localSr || currentDay > 0;
+    const clearFilters = () => { setLocalSearch(''); setLocalSr(''); setCurrentDay(0); };
+
+    // Section visibility toggles
+    const [showStatic, setShowStatic] = useState(true);
+    const [showExploitation, setShowExploitation] = useState(true);
+    const [showShutdowns, setShowShutdowns] = useState(true);
+    const [showHighlights, setShowHighlights] = useState(true);
+    const [showCosts, setShowCosts] = useState(true);
 
     useEffect(() => {
         fetchReport();
-    }, [month, year]);
+        fetchSrList();
+    }, [currentMonth, currentYear]);
+
+    const fetchSrList = async () => {
+        try {
+            const res = await apiSr.get('/srs');
+            setSrList(res.data.data || res.data || []);
+        } catch (e) { /* silent */ }
+    };
 
     const safeFormatDate = (dateStr) => {
         try {
@@ -29,60 +69,72 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
     const fetchReport = async () => {
         setLoading(true);
         try {
-            const response = await apiSr.get(`/monthly-report?month=${month}&year=${year}`);
+            const response = await apiSr.get(`/monthly-report?month=${currentMonth}&year=${currentYear}`);
             setReport(response.data.data);
         } catch (error) {
             console.error("Error fetching report", error);
+            setReport({}); // keep tables visible even on error
         } finally {
             setLoading(false);
         }
     };
 
-    if (loading) {
-        return (
-            <div className="flex justify-center items-center h-64">
-                <Loader2 className="w-8 h-8 animate-spin text-[#004d40]" />
-            </div>
-        );
-    }
+    // Improved robust day filter: extracts parts directly from string to avoid timezone shifts
+    const matchesDay = (dateStr) => {
+        if (currentDay === 0) return true;
+        if (!dateStr) return false;
 
-    if (!report) return null;
+        // Try YYYY-MM-DD or YYYY/MM/DD
+        const match = dateStr.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (match) {
+            const [, y, m, d] = match;
+            return parseInt(y) === currentYear &&
+                parseInt(m) === currentMonth &&
+                parseInt(d) === currentDay;
+        }
 
-    // Filter Exploitation Data
-    const filteredExploitations = (report.exploitations || []).filter(item => {
-        const matchesSearch = item.sr?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (item.sr?.code && item.sr?.code?.toLowerCase().includes(searchTerm.toLowerCase()));
-        const matchesSr = !filterSr || item.sr?.name === filterSr;
-        const matchesDate = !filterDate || (item.submission_date && item.submission_date.startsWith(filterDate));
-        return matchesSearch && matchesSr && matchesDate;
-    });
+        // Fallback for DD-MM-YYYY or DD/MM/YYYY
+        const matchReverse = dateStr.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (matchReverse) {
+            const [, d, m, y] = matchReverse;
+            return parseInt(y) === currentYear &&
+                parseInt(m) === currentMonth &&
+                parseInt(d) === currentDay;
+        }
 
-    // Filter Shutdowns Data
-    const filteredShutdowns = (report.shutdowns || []).filter(item => {
-        const matchesSearch = item.sr?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (item.sr?.code && item.sr?.code?.toLowerCase().includes(searchTerm.toLowerCase()));
-        const matchesSr = !filterSr || item.sr?.name === filterSr;
-        const matchesDate = !filterDate || (item.start_date && item.start_date.startsWith(filterDate));
-        return matchesSearch && matchesSr && matchesDate;
-    });
+        // Final fallback using JS Date (less safe for local dates but good to have)
+        const dObj = new Date(dateStr);
+        if (!isNaN(dObj.getTime())) {
+            return dObj.getFullYear() === currentYear &&
+                (dObj.getMonth() + 1) === currentMonth &&
+                dObj.getDate() === currentDay;
+        }
 
-    // Filter Costs Data
-    const filteredCosts = (report.costs || []).filter(item => {
-        const matchesSearch = item.sr?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (item.sr?.code && item.sr?.code?.toLowerCase().includes(searchTerm.toLowerCase()));
-        const matchesSr = !filterSr || item.sr?.name === filterSr;
-        // Costs are monthly, but if we have a submission date, use it
-        const matchesDate = !filterDate || (item.submission_date && item.submission_date.startsWith(filterDate));
-        return matchesSearch && matchesSr && matchesDate;
-    });
+        return false;
+    };
 
-    const monthName = new Date(year, month - 1).toLocaleString('fr-FR', { month: 'long', year: 'numeric' });
+    const filterBySr = (item, dateField = 'submission_date') => {
+        const matchesSearch = !localSearch ||
+            item.sr?.name?.toLowerCase().includes(localSearch.toLowerCase()) ||
+            item.sr?.code?.toLowerCase().includes(localSearch.toLowerCase());
+        const matchesSr = !localSr || item.sr?.name === localSr;
+        return matchesSearch && matchesSr && matchesDay(item[dateField]);
+    };
+
+    const filteredExploitations = (report?.exploitations || []).filter(i => filterBySr(i, 'submission_date'));
+    const filteredShutdowns = (report?.shutdowns || []).filter(i => filterBySr(i, 'start_date'));
+    const filteredCosts = (report?.costs || []).filter(i => filterBySr(i, 'submission_date'));
+
+    // Use report.srs if available, otherwise fallback to the full SR list fetched separately
+    const displaySrs = (report?.srs && report.srs.length > 0) ? report.srs : srList;
+
+    const monthName = new Date(currentYear, currentMonth - 1).toLocaleString('fr-FR', { month: 'long', year: 'numeric' });
 
     const handleSend = async () => {
         if (!window.confirm("Êtes-vous sûr de vouloir envoyer ce bilan à l'unité ? Une fois envoyé, il ne poderá plus être modifié.")) return;
 
         try {
-            await apiSr.post('/submit-report', { month, year });
+            await apiSr.post('/submit-report', { month: currentMonth, year: currentYear });
             alert("Bilan envoyé مع نجاح !");
             fetchReport(); // Refresh data to show submitted status
         } catch (error) {
@@ -91,7 +143,7 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
         }
     };
 
-    const isSubmitted = report.highlights?.submitted_at;
+    const isSubmitted = report?.highlights?.submitted_at;
 
     const exportToExcel = async () => {
         const workbook = new ExcelJS.Workbook();
@@ -132,7 +184,7 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
         headerRow.eachCell(c => { c.style = headerStyle; });
         h2.eachCell(c => { if (c.value) c.style = subHeaderStyle; });
 
-        report.srs?.forEach(sr => {
+        report?.srs?.forEach(sr => {
             const pumps = sr.pumps || [];
             const active = pumps.filter(p => p.is_active).length;
             const inactive = pumps.length - active;
@@ -210,7 +262,7 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
             // Section 0: Static Data
             doc.setFontSize(14);
             doc.text("0. DONNEES STATIQUES", 14, 35);
-            const staticData = (report.srs || []).map(sr => {
+            const staticData = (report?.srs || []).map(sr => {
                 const pumps = sr.pumps || [];
                 const getP = (i, f) => pumps[i] ? (f === 'flow' ? (parseFloat(pumps[i].flow_rate_m3h) / 3.6).toFixed(2) : pumps[i][f]) : '-';
                 return [
@@ -275,74 +327,200 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
     };
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500">
+        <div className="space-y-6 animate-in fade-in duration-500">
             {/* Header with Title and Date Indicator */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-4">
                 <div>
                     <h2 className="text-3xl font-black text-[#004d40] tracking-tighter uppercase whitespace-nowrap">
                         Bilan Consolidé
                     </h2>
-                    <p className="text-slate-500 font-bold uppercase tracking-widest text-xs flex items-center gap-2">
-                        <span>{monthName}</span>
-                        {filterDate && (
-                            <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-md text-[10px]">
-                                Filtre: {safeFormatDate(filterDate)}
-                            </span>
-                        )}
-                    </p>
+                    <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">{monthName}</p>
+                </div>
+                <div className="flex gap-2 print:hidden flex-wrap justify-end">
+                    {!isSubmitted ? (
+                        <button onClick={handleSend} className="flex items-center gap-2 px-5 py-2 bg-[#004d40] text-white font-black rounded-xl hover:bg-[#003d33] hover:shadow-lg transition-all text-sm">
+                            <Activity className="w-4 h-4 text-emerald-400" /> Envoyer à l'unité
+                        </button>
+                    ) : (
+                        <div className="flex items-center gap-2 px-5 py-2 bg-slate-100 text-slate-500 font-black rounded-xl border border-slate-200 text-sm">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Bilan Envoyé ({safeFormatDate(isSubmitted)})
+                        </div>
+                    )}
+                    <button onClick={exportToExcel} className="flex items-center gap-2 px-5 py-2 bg-emerald-600 text-white font-black rounded-xl hover:bg-emerald-700 hover:shadow-lg transition-all text-sm">
+                        <FileSpreadsheet className="w-4 h-4" /> Excel
+                    </button>
+                    <button onClick={exportToPDF} className="flex items-center gap-2 px-5 py-2 bg-rose-600 text-white font-black rounded-xl hover:bg-rose-700 hover:shadow-lg transition-all text-sm">
+                        <FileText className="w-4 h-4" /> PDF
+                    </button>
+                    <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2 bg-slate-700 text-white font-black rounded-xl hover:shadow-lg transition-all text-sm">
+                        <Printer className="w-4 h-4" /> Imprimer
+                    </button>
+                    <button onClick={onBack} className="flex items-center gap-2 px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition-all text-sm">
+                        <ChevronLeft className="w-4 h-4" /> Retour
+                    </button>
                 </div>
             </div>
 
-            {/* Simple Navigation */}
-            <div className="px-4 flex justify-between items-center print:hidden">
-                <button
-                    onClick={onBack}
-                    className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition-all"
-                >
-                    <ChevronLeft className="w-5 h-5" />
-                    Retour
-                </button>
-                <div className="flex gap-2">
-                    {!isSubmitted ? (
-                        <button
-                            onClick={handleSend}
-                            className="flex items-center gap-2 px-6 py-2 bg-[#004d40] text-white font-black rounded-xl hover:bg-[#003d33] hover:shadow-lg transition-all"
-                        >
-                            <Activity className="w-5 h-5 text-emerald-400" />
-                            Envoyer à l'unité
-                        </button>
-                    ) : (
-                        <div className="flex items-center gap-2 px-6 py-2 bg-slate-100 text-slate-500 font-black rounded-xl border border-slate-200">
-                            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                            Bilan Envoyé ({safeFormatDate(isSubmitted)})
+            {/* ─── FILTER BAR ─── */}
+            <div className="bg-white border border-slate-100 rounded-3xl shadow-sm p-4 space-y-4 print:hidden">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
+                        <div className="flex items-center gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
+                            <button
+                                onClick={() => handleMonthChange(currentMonth === 1 ? 12 : currentMonth - 1)}
+                                className="p-2 hover:bg-white hover:shadow-sm rounded-xl transition-all text-slate-400 hover:text-[#004d40]"
+                            >
+                                <ChevronLeft className="w-5 h-5" />
+                            </button>
+
+                            <select
+                                className="bg-transparent font-black text-slate-700 outline-none px-2 uppercase tracking-tighter"
+                                value={currentMonth}
+                                onChange={(e) => handleMonthChange(parseInt(e.target.value))}
+                            >
+                                {['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'].map((monthName, i) => (
+                                    <option key={i + 1} value={i + 1}>
+                                        {monthName}
+                                    </option>
+                                ))}
+                            </select>
+
+                            <select
+                                className="bg-transparent font-black text-slate-700 outline-none px-2 border-l border-slate-200"
+                                value={currentYear}
+                                onChange={(e) => {
+                                    setCurrentYear(parseInt(e.target.value));
+                                    setCurrentDay(0);
+                                }}
+                            >
+                                {[2024, 2025, 2026].map(y => (
+                                    <option key={y} value={y}>{y}</option>
+                                ))}
+                            </select>
+
+                            <button
+                                onClick={() => handleMonthChange(currentMonth === 12 ? 1 : currentMonth + 1)}
+                                className="p-2 hover:bg-white hover:shadow-sm rounded-xl transition-all text-slate-400 hover:text-[#004d40]"
+                            >
+                                <ChevronRight className="w-5 h-5" />
+                            </button>
                         </div>
+
+                        <div className="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-200">
+                            <span className="text-[10px] font-black uppercase text-slate-400">Jour :</span>
+                            <select
+                                className="bg-transparent font-bold text-slate-700 outline-none min-w-[80px]"
+                                value={currentDay}
+                                onChange={(e) => setCurrentDay(parseInt(e.target.value))}
+                            >
+                                <option value={0}>Tous (Mois)</option>
+                                {Array.from({ length: 31 }, (_, i) => (
+                                    <option key={i + 1} value={i + 1}>{i + 1}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <button
+                            onClick={() => fetchReport()}
+                            className="flex items-center gap-2 px-6 py-3 bg-[#004d40] text-white font-black rounded-2xl hover:bg-[#00332c] transition-all hover:shadow-lg active:scale-95"
+                        >
+                            <Search className="w-4 h-4" />
+                            <span>RECHERCHER</span>
+                        </button>
+
+                        {(currentDay !== 0 || localSearch || localSr) && (
+                            <button
+                                onClick={clearFilters}
+                                className="flex items-center gap-2 px-4 py-3 text-slate-400 hover:text-rose-500 font-bold transition-colors"
+                            >
+                                <X className="w-4 h-4" />
+                                <span>Reset</span>
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        {currentDay > 0 && (
+                            <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 rounded-xl border border-amber-100 animate-in zoom-in duration-300">
+                                <Activity className="w-4 h-4" />
+                                <span className="text-xs font-black uppercase tracking-tighter">
+                                    Vue du : {currentDay}/{currentMonth}/{currentYear}
+                                </span>
+                            </div>
+                        )}
+                        {loading && (
+                            <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 text-blue-600 rounded-xl border border-blue-100">
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <span className="text-[10px] font-black">CHARGEMENT...</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+                {/* Row 1: Search + SR selector + Date range + Clear */}
+                <div className="flex flex-wrap items-center gap-3">
+                    {/* Search */}
+                    <div className="relative flex-1 min-w-[180px]">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Rechercher une station..."
+                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:border-[#004d40] transition-all"
+                            value={localSearch}
+                            onChange={e => setLocalSearch(e.target.value)}
+                        />
+                    </div>
+
+                    {/* SR Selector */}
+                    <div className="flex items-center gap-2 min-w-[180px]">
+                        <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+                        <select
+                            className="flex-1 bg-slate-50 border-2 border-slate-100 rounded-2xl px-3 py-2.5 text-sm font-bold text-slate-700 outline-none focus:border-[#004d40] transition-all"
+                            value={localSr}
+                            onChange={e => setLocalSr(e.target.value)}
+                        >
+                            <option value="">Toutes les SR</option>
+                            {srList.map(sr => (
+                                <option key={sr.id} value={sr.name}>{sr.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Clear Filters */}
+                    {hasActiveFilters && (
+                        <button
+                            onClick={clearFilters}
+                            className="flex items-center gap-1.5 px-4 py-2.5 bg-red-50 text-red-500 font-black rounded-2xl hover:bg-red-100 transition-all text-sm border border-red-100"
+                        >
+                            <X className="w-4 h-4" /> Effacer
+                        </button>
                     )}
-                    <button
-                        onClick={exportToExcel}
-                        className="flex items-center gap-2 px-6 py-2 bg-emerald-600 text-white font-black rounded-xl hover:bg-emerald-700 hover:shadow-lg transition-all"
-                    >
-                        <FileSpreadsheet className="w-5 h-5" />
-                        Excel
-                    </button>
-                    <button
-                        onClick={exportToPDF}
-                        className="flex items-center gap-2 px-6 py-2 bg-rose-600 text-white font-black rounded-xl hover:bg-rose-700 hover:shadow-lg transition-all"
-                    >
-                        <FileText className="w-5 h-5" />
-                        PDF
-                    </button>
-                    <button
-                        onClick={() => window.print()}
-                        className="flex items-center gap-2 px-6 py-2 bg-[#004d40] text-white font-black rounded-xl hover:shadow-lg transition-all"
-                    >
-                        <Printer className="w-5 h-5" />
-                        Imprimer
-                    </button>
+                </div>
+
+                {/* Row 2: Section Visibility Toggles */}
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-50 pt-3">
+                    <span className="text-[10px] font-black uppercase text-slate-400 mr-1">Sections visibles :</span>
+                    {[
+                        { key: 'static', label: 'Statique', state: showStatic, set: setShowStatic, color: 'text-yellow-600 bg-yellow-50 border-yellow-200' },
+                        { key: 'exploitat', label: 'Exploitation', state: showExploitation, set: setShowExploitation, color: 'text-blue-600 bg-blue-50 border-blue-200' },
+                        { key: 'shutdowns', label: 'Arrêts', state: showShutdowns, set: setShowShutdowns, color: 'text-red-600 bg-red-50 border-red-200' },
+                        { key: 'highlights', label: 'Faits Marquants', state: showHighlights, set: setShowHighlights, color: 'text-amber-600 bg-amber-50 border-amber-200' },
+                        { key: 'costs', label: 'Coûts', state: showCosts, set: setShowCosts, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+                    ].map(({ key, label, state, set, color }) => (
+                        <button
+                            key={key}
+                            onClick={() => set(v => !v)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-bold text-xs transition-all ${state ? color : 'text-slate-400 bg-slate-50 border-slate-200'
+                                }`}
+                        >
+                            {state ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                            {label}
+                        </button>
+                    ))}
                 </div>
             </div>
 
             {/* 0. Données Statiques Section */}
-            <section className="space-y-4">
+            {showStatic && <section className="space-y-4">
                 <div className="flex items-center gap-3 px-4">
                     <Database className="w-6 h-6 text-[#004d40]" />
                     <h3 className="text-lg font-black text-slate-700 uppercase tracking-tighter">O. Données Statiques (Infrastructure)</h3>
@@ -382,7 +560,7 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
-                                {report.srs && report.srs.length > 0 ? report.srs.map((sr) => {
+                                {displaySrs && displaySrs.length > 0 ? displaySrs.map((sr) => {
                                     const pumps = sr.pumps || [];
                                     const activeCount = pumps.filter(p => p.is_active).length;
                                     const inactiveCount = pumps.length - activeCount;
@@ -446,17 +624,17 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                                     );
                                 }) : (
                                     <tr>
-                                        <td colSpan="22" className="p-8 text-center text-slate-300 italic font-bold">Aucune donnée fixe disponible.</td>
+                                        <td colSpan="22" className="p-8 text-center text-slate-300 italic font-bold text-lg">Aucune station de relevage trouvée pour ce centre ({srList.length} en mémoire).</td>
                                     </tr>
                                 )}
                             </tbody>
                         </table>
                     </div>
                 </div>
-            </section>
+            </section>}
 
             {/* 1. Exploitation Section */}
-            <section className="space-y-4">
+            {showExploitation && <section className="space-y-4">
                 <div className="flex items-center gap-3 px-4">
                     <Droplets className="w-6 h-6 text-blue-500" />
                     <h3 className="text-lg font-black text-slate-700 uppercase tracking-tighter">I. Données d'Exploitation</h3>
@@ -507,10 +685,10 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                         </tbody>
                     </table>
                 </div>
-            </section>
+            </section>}
 
             {/* 2. Shutdowns Section */}
-            <section className="space-y-4">
+            {showShutdowns && <section className="space-y-4">
                 <div className="flex items-center gap-3 px-4">
                     <AlertTriangle className="w-6 h-6 text-red-500" />
                     <h3 className="text-lg font-black text-slate-700 uppercase tracking-tighter">II. Arrêts de Fonctionnement</h3>
@@ -555,10 +733,10 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                         </tbody>
                     </table>
                 </div>
-            </section>
+            </section>}
 
             {/* 3. Highlights Section */}
-            <section className="space-y-4">
+            {showHighlights && <section className="space-y-4">
                 <div className="flex items-center gap-3 px-4">
                     <Briefcase className="w-6 h-6 text-amber-500" />
                     <h3 className="text-lg font-black text-slate-700 uppercase tracking-tighter">III. Faits Marquants & Mouvements</h3>
@@ -573,15 +751,15 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                         <div className="space-y-4">
                             <div>
                                 <span className="text-[10px] font-black uppercase text-slate-400">SR Transférées :</span>
-                                <div className="text-sm font-bold mt-1">{(report.highlights?.transferred_srs || []).join(', ') || 'Néant'}</div>
+                                <div className="text-sm font-bold mt-1">{(report?.highlights?.transferred_srs || []).join(', ') || 'Néant'}</div>
                             </div>
                             <div>
                                 <span className="text-[10px] font-black uppercase text-slate-400">SR Déclassées :</span>
-                                <div className="text-sm font-bold mt-1">{(report.highlights?.declassed_srs || []).join(', ') || 'Néant'}</div>
+                                <div className="text-sm font-bold mt-1">{(report?.highlights?.declassed_srs || []).join(', ') || 'Néant'}</div>
                             </div>
                             <div>
                                 <span className="text-[10px] font-black uppercase text-slate-400">SR Délocalisées :</span>
-                                <div className="text-sm font-bold mt-1">{(report.highlights?.relocated_srs || []).join(', ') || 'Néant'}</div>
+                                <div className="text-sm font-bold mt-1">{(report?.highlights?.relocated_srs || []).join(', ') || 'Néant'}</div>
                             </div>
                         </div>
                     </div>
@@ -592,8 +770,8 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                             Réhabilitations
                         </h4>
                         <div className="space-y-3">
-                            {(report.highlights?.rehabilitation_data || []).length > 0 ? (
-                                (report.highlights.rehabilitation_data).map((r, i) => (
+                            {(report?.highlights?.rehabilitation_data || []).length > 0 ? (
+                                (report?.highlights?.rehabilitation_data || []).map((r, i) => (
                                     <div key={i} className="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
                                         <span className="font-black text-slate-700">{r.sr_name}</span>
                                         <span className="text-xs font-bold text-slate-400 bg-white px-3 py-1 rounded-full border border-slate-100">{r.organism}</span>
@@ -605,10 +783,10 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                         </div>
                     </div>
                 </div>
-            </section>
+            </section>}
 
             {/* 4. Costs Section */}
-            <section className="space-y-4">
+            {showCosts && <section className="space-y-4">
                 <div className="flex items-center gap-3 px-4">
                     <DollarSign className="w-6 h-6 text-amber-600" />
                     <h3 className="text-lg font-black text-slate-700 uppercase tracking-tighter">IV. Coûts SR (DA)</h3>
@@ -713,7 +891,7 @@ const ConsolidatedView = ({ month, year, searchTerm = '', filterSr = '', filterD
                         </table>
                     </div>
                 </div>
-            </section>
+            </section>}
         </div>
     );
 };

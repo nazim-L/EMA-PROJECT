@@ -15,11 +15,11 @@ class StoreShutdownRequest extends FormRequest
     {
         return [
             'sr_id' => 'required|exists:srs,id',
-            'start_date' => 'required|date|before_or_equal:now',
+            'start_date' => 'required|date',
             'reason' => 'required|string|max:1000',
             'impact' => 'nullable|string',
             'actions_taken' => 'nullable|string',
-            'estimated_restart_date' => 'nullable|date|after:start_date',
+            'estimated_restart_date' => 'nullable|date|after_or_equal:start_date',
         ];
     }
 }

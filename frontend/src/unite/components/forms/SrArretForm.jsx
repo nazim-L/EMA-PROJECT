@@ -90,7 +90,7 @@ const SrArretForm = ({ formData, setFormData, isLocked, stations = [] }) => {
                         label="Date de l'arrêt"
                         type="datetime-local"
                         value={formData.date_arret ? formData.date_arret.replace(' ', 'T').slice(0, 16) : ''}
-                        onChange={(val) => handleChange('date_arret', val)}
+                        onChange={(e) => handleChange('date_arret', e.target.value)}
                         disabled={isLocked}
                     />
 
@@ -98,7 +98,7 @@ const SrArretForm = ({ formData, setFormData, isLocked, stations = [] }) => {
                         label="Motifs de l'arrêt"
                         type="text"
                         value={formData.motifs || ''}
-                        onChange={(val) => handleChange('motifs', val)}
+                        onChange={(e) => handleChange('motifs', e.target.value)}
                         disabled={isLocked}
                         placeholder="Panne électrique, maintenance..."
                     />
@@ -156,7 +156,7 @@ const SrArretForm = ({ formData, setFormData, isLocked, stations = [] }) => {
                         label="Date prévisionnelle de remise en service"
                         type="date"
                         value={formData.date_previsionnelle_remise || ''}
-                        onChange={(val) => handleChange('date_previsionnelle_remise', val)}
+                        onChange={(e) => handleChange('date_previsionnelle_remise', e.target.value)}
                         disabled={isLocked}
                     />
                 </div>
