@@ -60,7 +60,7 @@ const EnergieSrForm = ({ onSubmit, onCancel, initialData = null }) => {
                         <input
                             type="text"
                             name="station_relevage_name"
-                            value={formData.station_relevage_name}
+                            value={formData.station_relevage_name ?? ''}
                             onChange={handleChange}
                             required
                             className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none bg-white font-medium"

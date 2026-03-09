@@ -1,13 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { Save, AlertCircle, CheckCircle, RefreshCw, Calendar, PlusCircle } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Save, AlertCircle, CheckCircle, RefreshCw, Calendar, PlusCircle, Activity, Flashlight, Users, FlaskConical, Banknote } from 'lucide-react';
 import uniteApi from '../../services/unite.api';
 import FraisStepForm from '../../components/forms/FraisStepForm';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 const SaisieFraisStep = () => {
-    // Current period defaults to current year/month
-    const [period, setPeriod] = useState({
+    const [filters, setFilters] = useState({
         month: new Date().getMonth() + 1,
-        year: new Date().getFullYear()
+        year: new Date().getFullYear(),
+        search: '',
+        status: 'all'
     });
 
     const [loading, setLoading] = useState(true);
@@ -32,7 +34,7 @@ const SaisieFraisStep = () => {
 
     useEffect(() => {
         fetchData();
-    }, [period.month, period.year]);
+    }, [filters.month, filters.year]);
 
     const fetchData = async () => {
         try {
@@ -40,8 +42,8 @@ const SaisieFraisStep = () => {
             setMessage({ text: '', type: '' });
 
             const response = await uniteApi.fetchFraisStep({
-                month: period.month,
-                year: period.year
+                month: filters.month,
+                year: filters.year
             });
 
             if (response.success && response.data) {
@@ -116,8 +118,8 @@ const SaisieFraisStep = () => {
 
             // Prepare payload
             const payload = {
-                month: parseInt(period.month),
-                year: parseInt(period.year),
+                month: parseInt(filters.month),
+                year: parseInt(filters.year),
                 frais: data.map(row => ({
                     ...row,
                     // Ensure empty strings are sent as 0
@@ -167,56 +169,112 @@ const SaisieFraisStep = () => {
         </div>
     );
 
+    // Dashboard Calculations
+    const dashboardStats = useMemo(() => {
+        let totalGeneral = 0;
+        let totalEnergie = 0;
+        let totalPersonnel = 0;
+        let totalChimique = 0;
+
+        data.forEach(row => {
+            totalGeneral += row.total_da || 0;
+            totalEnergie += parseFloat(row.energie_facture_da) || 0;
+            totalPersonnel += (parseFloat(row.cadre_da) || 0) + (parseFloat(row.maitrise_da) || 0) + (parseFloat(row.execution_da) || 0);
+            totalChimique += (parseFloat(row.produits_chimiques_da) || 0) + (parseFloat(row.reactifs_labo_da) || 0);
+        });
+
+        return { totalGeneral, totalEnergie, totalPersonnel, totalChimique };
+    }, [data]);
+
     return (
         <div className="p-6 lg:p-10 max-w-[1920px] mx-auto min-h-screen font-sans bg-slate-50/30">
             {/* Header Area */}
-            <div className="mb-8 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+            <div className="mb-2 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
                 <div>
                     <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
                         <div className="w-2 h-8 bg-emerald-500 rounded-full"></div>
                         Frais d'Exploitation <span className="text-emerald-600">des STEP</span>
                     </h1>
                     <p className="text-slate-500 mt-2 font-medium max-w-2xl">
-                        Remplissez la déclaration mensuelle détaillée des frais d'exploitation de chaque station d'épuration de l'unité.
+                        Consultez et remplissez la déclaration mensuelle détaillée des frais d'exploitation de chaque station d'épuration.
                     </p>
                 </div>
-
-                {/* Filters */}
-                <div className="flex gap-4 items-center bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
-                    <div className="flex items-center gap-3 px-3 border-r border-slate-200">
-                        <Calendar size={18} className="text-slate-400" />
-                        <span className="text-sm font-bold text-slate-500 uppercase tracking-wider">Période</span>
-                    </div>
-
-                    <select
-                        value={period.month}
-                        onChange={(e) => setPeriod({ ...period, month: parseInt(e.target.value) })}
-                        className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                    >
-                        {months.map(m => (
-                            <option key={m.value} value={m.value}>{m.label}</option>
-                        ))}
-                    </select>
-
-                    <select
-                        value={period.year}
-                        onChange={(e) => setPeriod({ ...period, year: parseInt(e.target.value) })}
-                        className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 mr-2"
-                    >
-                        {years.map(y => (
-                            <option key={y} value={y}>{y}</option>
-                        ))}
-                    </select>
-
-                    <button
-                        onClick={fetchData}
-                        disabled={loading}
-                        className="p-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-slate-600 transition-colors"
-                        title="Rafraîchir"
-                    >
-                        <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-                    </button>
+                <div className="flex justify-end pt-4 xl:pt-0">
+                    {!isFormOpen && (
+                        <button
+                            onClick={() => setIsFormOpen(true)}
+                            className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-xl shadow-emerald-500/25 transition-all flex items-center gap-2"
+                        >
+                            <PlusCircle size={18} /> Ajouter une STEP
+                        </button>
+                    )}
                 </div>
+            </div>
+
+            {/* Dashboard KPI's */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 mt-6">
+                <div className="bg-emerald-600 rounded-[2rem] p-6 shadow-xl shadow-emerald-600/30 flex items-center justify-between text-white">
+                    <div>
+                        <p className="text-sm font-bold text-emerald-100 mb-1">Total Frais d'Exploitation</p>
+                        <h3 className="text-3xl font-black">
+                            {dashboardStats.totalGeneral.toLocaleString('fr-DZ')}
+                        </h3>
+                        <p className="text-[10px] font-bold text-emerald-200 mt-2 uppercase tracking-wide">DA / Mois en cours</p>
+                    </div>
+                    <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-white backdrop-blur-md">
+                        <Banknote className="w-7 h-7" />
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-[2rem] p-6 shadow-xl shadow-slate-200/40 border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm font-bold text-slate-400 mb-1">Frais d'Énergie</p>
+                        <h3 className="text-3xl font-black text-slate-800">
+                            {dashboardStats.totalEnergie.toLocaleString('fr-DZ')}
+                        </h3>
+                        <p className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-wide">Électricité & Gaz (DA)</p>
+                    </div>
+                    <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600">
+                        <Flashlight className="w-7 h-7" />
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-[2rem] p-6 shadow-xl shadow-slate-200/40 border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm font-bold text-slate-400 mb-1">Frais du Personnel</p>
+                        <h3 className="text-3xl font-black text-slate-800">
+                            {dashboardStats.totalPersonnel.toLocaleString('fr-DZ')}
+                        </h3>
+                        <p className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-wide">Salaires et Charges (DA)</p>
+                    </div>
+                    <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
+                        <Users className="w-7 h-7" />
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-[2rem] p-6 shadow-xl shadow-slate-200/40 border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p className="text-sm font-bold text-slate-400 mb-1">Produits Chimiques</p>
+                        <h3 className="text-3xl font-black text-slate-800">
+                            {dashboardStats.totalChimique.toLocaleString('fr-DZ')}
+                        </h3>
+                        <p className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-wide">Traitement & Labo (DA)</p>
+                    </div>
+                    <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+                        <FlaskConical className="w-7 h-7" />
+                    </div>
+                </div>
+            </div>
+
+            <div className="mb-8">
+                <ModuleFilters
+                    filters={filters}
+                    onFilterChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+                    onSearch={(val) => setFilters(prev => ({ ...prev, search: val }))}
+                    totalCount={data.length}
+                    type="monthly"
+                    showStats={false}
+                />
             </div>
 
             {/* Notification Badge */}
@@ -229,17 +287,7 @@ const SaisieFraisStep = () => {
                 </div>
             )}
 
-            {/* Header Action / Form Area */}
-            <div className="mb-6 flex justify-end">
-                {!isFormOpen && (
-                    <button
-                        onClick={() => setIsFormOpen(true)}
-                        className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition-all flex items-center gap-2"
-                    >
-                        <PlusCircle size={18} /> Ajouter une STEP
-                    </button>
-                )}
-            </div>
+            {/* Header Action / Form Area (Handled in main header now) */}
 
             {/* The new Entry Form */}
             {isFormOpen && (

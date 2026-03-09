@@ -82,7 +82,7 @@ class SrReportingService
             $data['submission_date'] = now()->toDateString();
         }
 
-        return SrCost::updateOrCreate(
+        $cost = SrCost::updateOrCreate(
             [
                 'sr_id' => $data['sr_id'],
                 'submission_date' => $data['submission_date'],
@@ -103,5 +103,14 @@ class SrReportingService
                 'cost_hardware_tools_da'  => $data['cost_hardware_tools_da'] ?? 0,
             ]
         );
+
+        // 🔗 Consolidate to Unité level (L2)
+        try {
+            $this->u2Service->consolidate($cost, 'centre_sr');
+        } catch (\Throwable $e) {
+            Log::warning("U2 consolidation failed for SrCost #{$cost->id}: " . $e->getMessage());
+        }
+
+        return $cost;
     }
 }

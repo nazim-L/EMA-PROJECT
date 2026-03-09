@@ -4,14 +4,15 @@ import { useU2Api } from '../../hooks/useU2Api';
 import uniteApi from '../../services/unite.api';
 import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 const CoutsCentres = () => {
     const [filters, setFilters] = useState({
         centre_id: 'all',
-        year: new Date().getFullYear().toString(),
-        month: 'all'
+        date: new Date().toISOString().split('T')[0],
+        search: '',
+        status: 'all'
     });
-    const [availableFilters, setAvailableFilters] = useState({ centres: [] });
     const { data, loading, error, fetchData, clearError } = useU2Api('U2CoutsFraisCentre');
     const [stats, setStats] = useState({
         personnel: 0,
@@ -21,25 +22,13 @@ const CoutsCentres = () => {
     });
 
     useEffect(() => {
-        const loadFilters = async () => {
-            try {
-                const md = await uniteApi.getFiltersMetadata();
-                if (md) setAvailableFilters({ centres: md.centres });
-            } catch (e) {
-                console.error("Failed to load filters", e);
-            }
-        };
-        loadFilters();
-    }, []);
-
-    useEffect(() => {
         fetchData(filters);
-    }, [filters, fetchData]);
+    }, [filters.date, filters.centre_id, filters.status, filters.search, fetchData]);
 
     // Calculate Dashboard Stats from current data
     useEffect(() => {
-        if (data?.data) {
-            const totals = data.data.reduce((acc, row) => {
+        if (Array.isArray(data)) {
+            const totals = data.reduce((acc, row) => {
                 const p = (row.frais_personnel_cadre || 0) + (row.frais_personnel_maitrise || 0) + (row.frais_personnel_execution || 0);
                 const m = (row.achats_materiels_materiaux || 0) + (row.achats_pdr || 0) + (row.achats_outillages || 0) + (row.prestations_exterieures || 0);
                 const a = (row.carburants_lubrifiants || 0) + (row.epi || 0) + (row.location_sous_traitance || 0) + (row.quincaillerie || 0);
@@ -48,7 +37,7 @@ const CoutsCentres = () => {
                     personnel: acc.personnel + p,
                     maintenance: acc.maintenance + m,
                     autres: acc.autres + a,
-                    total: acc.total + (row.total_general_da || 0)
+                    total: acc.total + (parseFloat(row.total_general_da) || 0)
                 };
             }, { personnel: 0, maintenance: 0, autres: 0, total: 0 });
             setStats(totals);
@@ -74,8 +63,8 @@ const CoutsCentres = () => {
 
     // Table Columns
     const columns = [
+        { key: 'date_reference', label: 'Date', render: (v) => v ? new Date(v).toLocaleDateString('fr-FR') : 'N/A', className: 'font-medium text-slate-700' },
         { key: 'centre_name', label: 'Centre', className: 'font-bold text-slate-900 border-r border-slate-200' },
-        { key: 'month', label: 'Pér.', render: (v, r) => `${v}/${r.year}`, className: 'text-center border-r border-slate-300 bg-slate-50' },
 
         // Personnel
         { key: 'frais_personnel_cadre', label: 'Cadre', className: 'text-right' },
@@ -103,16 +92,6 @@ const CoutsCentres = () => {
         },
     ];
 
-    const currentYear = new Date().getFullYear();
-    const years = Array.from({ length: 5 }, (_, i) => currentYear - i);
-    const months = [
-        { value: '1', label: 'Janvier' }, { value: '2', label: 'Février' },
-        { value: '3', label: 'Mars' }, { value: '4', label: 'Avril' },
-        { value: '5', label: 'Mai' }, { value: '6', label: 'Juin' },
-        { value: '7', label: 'Juillet' }, { value: '8', label: 'Août' },
-        { value: '9', label: 'Septembre' }, { value: '10', label: 'Octobre' },
-        { value: '11', label: 'Novembre' }, { value: '12', label: 'Décembre' }
-    ];
 
     return (
         <div className="min-h-screen bg-slate-50/50 pb-20 font-sans">
@@ -133,7 +112,7 @@ const CoutsCentres = () => {
                                 Coûts <span className="text-emerald-600">Centres</span>
                             </h1>
                             <p className="text-slate-500 text-base lg:text-lg max-w-3xl leading-relaxed font-medium">
-                                Consolidation mensuelle automatisée des frais d'exploitation par Centre. Vue d'ensemble stratégique et détaillée.
+                                Consolidation quotidienne automatisée des frais d'exploitation par Centre. Vue d'ensemble stratégique et détaillée.
                             </p>
                         </div>
 
@@ -149,70 +128,16 @@ const CoutsCentres = () => {
             </div>
 
             <div className="max-w-[1600px] mx-auto px-6 lg:px-10">
-                {/* Filter Bar */}
-                <div className="bg-white rounded-2xl p-4 lg:p-5 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.04)] border border-slate-200/60 mb-8 flex flex-col md:flex-row flex-wrap gap-4 md:items-end">
-                    <div className="flex-1 min-w-[200px]">
-                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                            <MapPin size={12} className="text-emerald-500" /> Filtrer par Centre
-                        </label>
-                        <div className="relative group">
-                            <select
-                                value={filters.centre_id || 'all'}
-                                onChange={(e) => setFilters(p => ({ ...p, centre_id: e.target.value }))}
-                                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all appearance-none cursor-pointer"
-                            >
-                                <option value="all">Tous les centres confondus</option>
-                                {availableFilters.centres?.map(c => (
-                                    <option key={c.id} value={c.id}>{c.name}</option>
-                                ))}
-                            </select>
-                            <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400 group-hover:text-emerald-500 transition-colors">
-                                <Filter size={16} />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="w-full md:w-48">
-                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                            <Calendar size={12} className="text-emerald-500" /> Année
-                        </label>
-                        <select
-                            value={filters.year || years[0]}
-                            onChange={(e) => setFilters(p => ({ ...p, year: e.target.value }))}
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all appearance-none cursor-pointer"
-                        >
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                        </select>
-                    </div>
-
-                    <div className="w-full md:w-48">
-                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                            <Calendar size={12} className="text-emerald-500" /> Mois
-                        </label>
-                        <select
-                            value={filters.month || 'all'}
-                            onChange={(e) => setFilters(p => ({ ...p, month: e.target.value }))}
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all appearance-none cursor-pointer"
-                        >
-                            {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                        </select>
-                    </div>
-
-                    <div className="flex gap-3 md:ml-auto w-full md:w-auto mt-2 md:mt-0">
-                        <button
-                            onClick={() => fetchData(filters)}
-                            className="p-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl transition-all shadow-sm group flex-1 md:flex-none flex justify-center items-center"
-                            title="Rafraîchir"
-                        >
-                            <RefreshCw size={18} className={`${loading ? 'animate-spin text-emerald-500' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
-                        </button>
-                        <button
-                            onClick={handleExport}
-                            className="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-500/20 text-white rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 hover:-translate-y-0.5 flex-1 md:flex-none"
-                        >
-                            <Download size={16} strokeWidth={2.5} /> Exporter
-                        </button>
-                    </div>
+                <div className="mb-8">
+                    <ModuleFilters
+                        filters={filters}
+                        onFilterChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+                        onSearch={(val) => setFilters(prev => ({ ...prev, search: val }))}
+                        totalCount={data?.length || 0}
+                        showCentre={true}
+                        type="daily"
+                        metadataType="centre"
+                    />
                 </div>
 
                 {/* Error Display */}
@@ -232,16 +157,9 @@ const CoutsCentres = () => {
                 <div className="bg-white rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-200 overflow-hidden">
                     <DataTable
                         columns={columns}
-                        data={data?.data || []}
+                        data={data || []}
                         loading={loading}
                         groups={groups}
-                        pagination={{
-                            currentPage: data?.current_page || 1,
-                            totalPages: data?.last_page || 1,
-                            totalItems: data?.total || 0,
-                            perPage: data?.per_page || 20,
-                            onPageChange: (p) => fetchData({ ...filters, page: p })
-                        }}
                         emptyMessage="Aucune donnée consolidée trouvée pour cette période."
                     />
                 </div>

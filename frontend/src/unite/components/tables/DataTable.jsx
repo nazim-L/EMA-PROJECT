@@ -25,10 +25,23 @@ const DataTable = ({
     onSelectionChange,
     rowClassName,
     loading = false,
-    emptyMessage = null  // custom empty state JSX
+    emptyMessage = null,
+    showSearch = true, // Added support to disable search bar
+    accentColor = 'emerald' // default theme
 }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
+
+    const accentClasses = {
+        emerald: { bg: 'bg-emerald-50', border: 'border-emerald-500' },
+        purple: { bg: 'bg-purple-50', border: 'border-purple-500' },
+        blue: { bg: 'bg-blue-50', border: 'border-blue-500' },
+        amber: { bg: 'bg-amber-50', border: 'border-amber-500' },
+        red: { bg: 'bg-red-50', border: 'border-red-500' },
+        slate: { bg: 'bg-slate-50', border: 'border-slate-500' },
+    };
+
+    const theme = accentClasses[accentColor] || accentClasses.emerald;
 
     // Client-side search
     const filteredData = Array.isArray(data) ? data.filter(row => {
@@ -75,7 +88,7 @@ const DataTable = ({
         let baseClass = 'hover:bg-slate-50 transition-colors cursor-pointer';
 
         if (isSelected) {
-            baseClass += ' bg-emerald-50 border-l-4 border-emerald-500';
+            baseClass += ` ${theme.bg} border-l-4 ${theme.border}`;
         }
 
         if (isChecked) {
@@ -97,21 +110,23 @@ const DataTable = ({
     return (
         <div className="bg-white rounded-3xl shadow-lg overflow-hidden border border-slate-200">
             {/* Search Bar */}
-            <div className="p-6 border-b border-slate-200 bg-slate-50">
-                <div className="relative">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input
-                        type="text"
-                        value={searchTerm}
-                        onChange={(e) => {
-                            setSearchTerm(e.target.value);
-                            setCurrentPage(1); // Reset to first page on search
-                        }}
-                        placeholder="Rechercher..."
-                        className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all font-medium"
-                    />
+            {showSearch && (
+                <div className="p-6 border-b border-slate-200 bg-slate-50">
+                    <div className="relative">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                        <input
+                            type="text"
+                            value={searchTerm}
+                            onChange={(e) => {
+                                setSearchTerm(e.target.value);
+                                setCurrentPage(1); // Reset to first page on search
+                            }}
+                            placeholder="Rechercher..."
+                            className={`w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-xl focus:border-${accentColor === 'emerald' ? 'emerald' : accentColor}-500 focus:ring-2 focus:ring-${accentColor === 'emerald' ? 'emerald' : accentColor}-200 outline-none transition-all font-medium`}
+                        />
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* Table */}
             <div className="overflow-x-auto">

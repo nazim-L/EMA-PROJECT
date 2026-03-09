@@ -80,9 +80,9 @@ class EffectifController extends Controller
      */
     public function store(Request $request)
     {
-        $unite = $request->user()->unite;
-        if (!$unite) {
-            return $this->error('Unité non trouvée.', 404);
+        $uniteId = $request->user()->unite_id;
+        if (!$uniteId) {
+            return $this->error('ID d\'unité introuvable pour cet utilisateur.', [], 404);
         }
 
         $validated = $request->validate([
@@ -90,6 +90,21 @@ class EffectifController extends Controller
             'year' => 'required|integer',
             'effectifs' => 'required|array',
             'effectifs.*.type' => 'required|string|in:permanent,daip,cta',
+            'effectifs.*.siege_cadre' => 'nullable|integer|min:0',
+            'effectifs.*.siege_maitrise' => 'nullable|integer|min:0',
+            'effectifs.*.siege_execution' => 'nullable|integer|min:0',
+            
+            'effectifs.*.step_cadre' => 'nullable|integer|min:0',
+            'effectifs.*.step_maitrise' => 'nullable|integer|min:0',
+            'effectifs.*.step_execution' => 'nullable|integer|min:0',
+            
+            'effectifs.*.centres_cadre' => 'nullable|integer|min:0',
+            'effectifs.*.centres_maitrise' => 'nullable|integer|min:0',
+            'effectifs.*.centres_execution' => 'nullable|integer|min:0',
+            
+            'effectifs.*.sr_cadre' => 'nullable|integer|min:0',
+            'effectifs.*.sr_maitrise' => 'nullable|integer|min:0',
+            'effectifs.*.sr_execution' => 'nullable|integer|min:0',
         ]);
 
         $month = $validated['month'];
@@ -101,7 +116,7 @@ class EffectifController extends Controller
             foreach ($validated['effectifs'] as $data) {
                 U2CoutsEffectifs::updateOrCreate(
                     [
-                        'unite_id' => $unite->id,
+                        'unite_id' => $uniteId,
                         'month' => $month,
                         'year' => $year,
                         'type' => $data['type']
@@ -133,7 +148,8 @@ class EffectifController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->error('Erreur lors de l’enregistrement: ' . $e->getMessage(), 500);
+            \Illuminate\Support\Facades\Log::error("EFFECTIFS STORE ERROR: " . $e->getMessage(), ['exception' => $e]);
+            return $this->error('Erreur lors de l’enregistrement: ' . $e->getMessage(), [], 500);
         }
     }
 

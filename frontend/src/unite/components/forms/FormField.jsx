@@ -40,7 +40,7 @@ const FormField = ({
             return (
                 <textarea
                     name={name}
-                    value={value || ''}
+                    value={value ?? ''}
                     onChange={(e) => !isDisabled && onChange && onChange(e)}
                     placeholder={placeholder}
                     disabled={isDisabled}
@@ -56,7 +56,7 @@ const FormField = ({
             return (
                 <select
                     name={name}
-                    value={value || ''}
+                    value={value ?? ''}
                     onChange={(e) => !isDisabled && onChange && onChange(e)}
                     disabled={isDisabled}
                     className={inputClassName}
@@ -75,7 +75,7 @@ const FormField = ({
             <input
                 type={type}
                 name={name}
-                value={value || ''}
+                value={value ?? ''}
                 onChange={(e) => !isDisabled && onChange && onChange(e)}
                 placeholder={placeholder}
                 disabled={isDisabled}

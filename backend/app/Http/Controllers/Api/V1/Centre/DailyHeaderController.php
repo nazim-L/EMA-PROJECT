@@ -105,6 +105,9 @@ class DailyHeaderController extends Controller
             if ($daily->travaux) {
                 event(new RecordSubmitted($daily->travaux, 'centre'));
             }
+            if ($daily->frais) {
+                event(new RecordSubmitted($daily->frais, 'centre'));
+            }
 
             return $this->success([
                 'daily' => $daily->fresh(['interventions', 'travaux', 'frais']),

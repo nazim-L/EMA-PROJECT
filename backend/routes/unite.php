@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\Unite\U2ConsolidationController;
 use App\Http\Controllers\Api\V1\Unite\U2EntryController;
 
-Route::prefix('unite')->middleware(['auth:sanctum', 'role:unite_admin,unite_validator,unite_signer'])->group(function () {
+Route::prefix('unite')->middleware(['auth:sanctum', 'role:admin_centre,unite_admin,unite_validator,unite_signer'])->group(function () {
     
     // Dynamic Consolidation Endpoints
     // GET  /api/v1/unite/consolidated/U2SrDiagnostic
@@ -26,11 +26,11 @@ Route::prefix('unite')->middleware(['auth:sanctum', 'role:unite_admin,unite_vali
     Route::post('entry/sr-exploitation', [U2EntryController::class, 'storeSrExploitation']);
     Route::post('entry/sr-arret',        [U2EntryController::class, 'storeSrArret']);
     Route::post('entry/sr-highlights',   [U2EntryController::class, 'storeSrHighlights']);
-    Route::post('entry/diagnostic',      [U2EntryController::class, 'storeDiagnostic']);
     Route::post('entry/maintenance',            [U2EntryController::class, 'storeMaintenance']);
     Route::post('entry/maintenance-reparation', [U2EntryController::class, 'storeReparation']);
     Route::post('entry/maintenance-pieces',     [U2EntryController::class, 'storePieces']);
-    Route::post('entry/energie-step',          [U2EntryController::class, 'storeEnergieStep']);
+    Route::post('entry/energie-step',           [U2EntryController::class, 'storeEnergieStep']);
+    Route::post('entry/energie-sr',             [U2EntryController::class, 'storeEnergieSr']);
 
     // Module Saisie Frais d'Exploitation STEP (Unité Level)
     Route::get('frais-step', [\App\Http\Controllers\Api\V1\Unite\FraisStepController::class, 'index']);

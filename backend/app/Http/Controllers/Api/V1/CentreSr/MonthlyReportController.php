@@ -127,14 +127,24 @@ class MonthlyReportController extends Controller
             ]);
         }
 
-        if ($highlight->submitted_at) {
-            return $this->error('Ce rapport a déjà été envoyé à l\'unité');
-        }
+        /* 
+    if ($highlight->submitted_at) {
+        return $this->error('Ce rapport a déjà été envoyé à l\'unité');
+    }
+    */
 
         $highlight->update([
             'submitted_at' => now(),
             'signature' => 'SIG-' . strtoupper(bin2hex(random_bytes(4))) . '-' . $user->id
         ]);
+
+        // 🔗 Re-trigger consolidation to update the L2 record with new signature/submitted_at
+        try {
+            $u2Service = app(\App\Services\U2SubmissionService::class);
+            $u2Service->consolidate($highlight, 'centre_sr');
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning("U2 consolidation failed for Highlight #{$highlight->id}: " . $e->getMessage());
+        }
 
         return $this->success($highlight, 'Rapport envoyé avec succès à l\'unité');
     }

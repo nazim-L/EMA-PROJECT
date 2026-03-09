@@ -9,6 +9,7 @@ import DataTable from '../../components/tables/DataTable';
 import StatusBadge from '../../components/tables/StatusBadge';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
 import MaintenanceBilanForm from '../../components/forms/MaintenanceBilanForm';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 import uniteApi from '../../services/unite.api';
 
 /* ─── Nature Badge ───────────────────────────────────────────────── */
@@ -69,8 +70,9 @@ const MaintenanceBilan = () => {
     const [filters, setFilters] = useState({
         search: '',
         nature: 'all',
-        month: 'all',
-        year: 'all',
+        month: new Date().getMonth() + 1,
+        year: new Date().getFullYear(),
+        status: 'all',
     });
 
     useEffect(() => { fetchData(); }, [fetchData]);
@@ -100,13 +102,15 @@ const MaintenanceBilan = () => {
             if (filters.nature !== 'all' && row.nature_intervention !== filters.nature) return false;
             if (filters.month !== 'all' && row.month !== parseInt(filters.month)) return false;
             if (filters.year !== 'all' && row.year !== parseInt(filters.year)) return false;
+            if (filters.status !== 'all' && row.status !== filters.status) return false;
 
             return true;
         });
     }, [data, filters]);
 
     /* ── Handlers ── */
-    const setFilter = (key, val) => setFilters(prev => ({ ...prev, [key]: val }));
+    const onFilterChange = (newFilters) => setFilters(prev => ({ ...prev, ...newFilters }));
+    const onSearch = (val) => setFilters(prev => ({ ...prev, search: val }));
 
     const handleAdd = () => {
         setIsNewRecord(true);
@@ -201,51 +205,14 @@ const MaintenanceBilan = () => {
             </header>
 
             <main className="max-w-[1600px] mx-auto px-8 py-8 space-y-6">
-                {/* ── Filter Bar ── */}
-                <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="relative md:col-span-1">
-                            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                            <input
-                                type="text"
-                                placeholder="Rechercher..."
-                                value={filters.search}
-                                onChange={e => setFilter('search', e.target.value)}
-                                className="w-full pl-10 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-emerald-400 outline-none transition-all"
-                            />
-                        </div>
-
-                        <select
-                            value={filters.nature}
-                            onChange={e => setFilter('nature', e.target.value)}
-                            className="bg-white border-2 border-slate-100 rounded-2xl py-3 px-4 text-sm font-bold outline-none"
-                        >
-                            <option value="all">Toutes les natures</option>
-                            <option value="preventive">Préventive</option>
-                            <option value="curative">Curative</option>
-                        </select>
-
-                        <select
-                            value={filters.month}
-                            onChange={e => setFilter('month', e.target.value)}
-                            className="bg-white border-2 border-slate-100 rounded-2xl py-3 px-4 text-sm font-bold outline-none"
-                        >
-                            <option value="all">Tous les mois</option>
-                            {[...Array(12)].map((_, i) => (
-                                <option key={i + 1} value={i + 1}>{new Date(0, i).toLocaleString('fr-FR', { month: 'long' })}</option>
-                            ))}
-                        </select>
-
-                        <select
-                            value={filters.year}
-                            onChange={e => setFilter('year', e.target.value)}
-                            className="bg-white border-2 border-slate-100 rounded-2xl py-3 px-4 text-sm font-bold outline-none"
-                        >
-                            <option value="all">Toutes les années</option>
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                        </select>
-                    </div>
-                </div>
+                <ModuleFilters
+                    filters={filters}
+                    onFilterChange={onFilterChange}
+                    onSearch={onSearch}
+                    totalCount={filtered.length}
+                    showNature="maintenance"
+                    type="monthly"
+                />
 
                 {/* ── Table ── */}
                 <div className="bg-white rounded-[32px] shadow-sm border border-slate-200 overflow-hidden">

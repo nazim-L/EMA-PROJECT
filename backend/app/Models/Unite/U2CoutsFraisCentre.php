@@ -11,7 +11,10 @@ class U2CoutsFraisCentre extends U2BaseModel
         'centre_id',
         'month',
         'year',
+        'date_reference',
         'source_id',
+        'source_level',
+        'source_table',
         'frais_personnel_cadre',
         'frais_personnel_maitrise',
         'frais_personnel_execution',
@@ -31,6 +34,7 @@ class U2CoutsFraisCentre extends U2BaseModel
     protected $casts = [
         'month' => 'integer',
         'year' => 'integer',
+        'date_reference' => 'date',
         'frais_personnel_cadre' => 'float',
         'frais_personnel_maitrise' => 'float',
         'frais_personnel_execution' => 'float',
@@ -48,5 +52,18 @@ class U2CoutsFraisCentre extends U2BaseModel
     public function centre()
     {
         return $this->belongsTo(\App\Models\Centre::class, 'centre_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saving(function ($model) {
+            $personnel = ($model->frais_personnel_cadre ?? 0) + ($model->frais_personnel_maitrise ?? 0) + ($model->frais_personnel_execution ?? 0);
+            $maintenance = ($model->achats_materiels_materiaux ?? 0) + ($model->achats_pdr ?? 0) + ($model->achats_outillages ?? 0) + ($model->prestations_exterieures ?? 0);
+            $autres = ($model->carburants_lubrifiants ?? 0) + ($model->epi ?? 0) + ($model->location_sous_traitance ?? 0) + ($model->quincaillerie ?? 0);
+
+            $model->total_general_da = $personnel + $maintenance + $autres;
+        });
     }
 }

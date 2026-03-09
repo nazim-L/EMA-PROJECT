@@ -2,6 +2,22 @@ import React, { useState } from 'react';
 import { Save, X, Users, Building2, MapPin, Activity } from 'lucide-react';
 import FormField from './FormField';
 
+const SiteSection = ({ title, icon: Icon, colorClass, prefix, formData, handleChange }) => (
+    <div className={`p-6 rounded-2xl border ${colorClass} shadow-sm transition-all hover:shadow-md`}>
+        <div className="flex items-center gap-3 mb-6">
+            <div className={`p-2 rounded-lg ${colorClass.split(' ')[0].replace('border-', 'bg-').replace('/30', '')}`}>
+                <Icon className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-800">{title}</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <FormField label="Cadre" name={`${prefix}_cadre`} type="number" value={formData[`${prefix}_cadre`]} onChange={handleChange} min="0" />
+            <FormField label="Maîtrise" name={`${prefix}_maitrise`} type="number" value={formData[`${prefix}_maitrise`]} onChange={handleChange} min="0" />
+            <FormField label="Exécution" name={`${prefix}_execution`} type="number" value={formData[`${prefix}_execution`]} onChange={handleChange} min="0" />
+        </div>
+    </div>
+);
+
 const EffectifForm = ({ onSubmit, onCancel, initialData = null }) => {
     // Initial state based on the type being edited or new
     const [formData, setFormData] = useState(initialData || {
@@ -43,21 +59,7 @@ const EffectifForm = ({ onSubmit, onCancel, initialData = null }) => {
         { value: 'cta', label: 'CTA' },
     ];
 
-    const SiteSection = ({ title, icon: Icon, colorClass, prefix }) => (
-        <div className={`p-6 rounded-2xl border ${colorClass} shadow-sm transition-all hover:shadow-md`}>
-            <div className="flex items-center gap-3 mb-6">
-                <div className={`p-2 rounded-lg ${colorClass.split(' ')[0].replace('border-', 'bg-').replace('/30', '')}`}>
-                    <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-800">{title}</h3>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <FormField label="Cadre" name={`${prefix}_cadre`} type="number" value={formData[`${prefix}_cadre`]} onChange={handleChange} min="0" />
-                <FormField label="Maîtrise" name={`${prefix}_maitrise`} type="number" value={formData[`${prefix}_maitrise`]} onChange={handleChange} min="0" />
-                <FormField label="Exécution" name={`${prefix}_execution`} type="number" value={formData[`${prefix}_execution`]} onChange={handleChange} min="0" />
-            </div>
-        </div>
-    );
+
 
     return (
         <form onSubmit={handleFormSubmit} className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -89,10 +91,10 @@ const EffectifForm = ({ onSubmit, onCancel, initialData = null }) => {
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                <SiteSection title="Siège de l'unité" icon={Building2} colorClass="bg-blue-50/30 border-blue-100 text-blue-600" prefix="siege" />
-                <SiteSection title="Stations d'épuration (STEP)" icon={Activity} colorClass="bg-amber-50/30 border-amber-100 text-amber-600" prefix="step" />
-                <SiteSection title="Centres" icon={MapPin} colorClass="bg-orange-50/30 border-orange-100 text-orange-600" prefix="centres" />
-                <SiteSection title="Stations de relevage (SR)" icon={Activity} colorClass="bg-indigo-50/30 border-indigo-100 text-indigo-600" prefix="sr" />
+                <SiteSection title="Siège de l'unité" icon={Building2} colorClass="bg-blue-50/30 border-blue-100 text-blue-600" prefix="siege" formData={formData} handleChange={handleChange} />
+                <SiteSection title="Stations d'épuration (STEP)" icon={Activity} colorClass="bg-amber-50/30 border-amber-100 text-amber-600" prefix="step" formData={formData} handleChange={handleChange} />
+                <SiteSection title="Centres" icon={MapPin} colorClass="bg-orange-50/30 border-orange-100 text-orange-600" prefix="centres" formData={formData} handleChange={handleChange} />
+                <SiteSection title="Stations de relevage (SR)" icon={Activity} colorClass="bg-indigo-50/30 border-indigo-100 text-indigo-600" prefix="sr" formData={formData} handleChange={handleChange} />
             </div>
 
             <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">

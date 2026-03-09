@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import useU2Api from '../../hooks/useU2Api';
 import EnergieSrForm from '../../components/forms/EnergieSrForm';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 import uniteApi from '../../services/unite.api';
 
 const MaintenanceEnergieSr = () => {
@@ -99,7 +100,6 @@ const MaintenanceEnergieSr = () => {
     };
 
     const months = [
-        { value: 'all', label: 'Tous les mois' },
         { value: 1, label: 'Janvier' }, { value: 2, label: 'Février' }, { value: 3, label: 'Mars' },
         { value: 4, label: 'Avril' }, { value: 5, label: 'Mai' }, { value: 6, label: 'Juin' },
         { value: 7, label: 'Juillet' }, { value: 8, label: 'Août' }, { value: 9, label: 'Septembre' },
@@ -203,49 +203,14 @@ const MaintenanceEnergieSr = () => {
             </div>
 
             {/* Filters Section */}
-            <div className="bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100">
-                <div className="flex flex-col lg:flex-row gap-4 items-center">
-                    <div className="relative flex-1 group">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group- focus-within:text-blue-500 transition-colors w-5 h-5" />
-                        <input
-                            type="text"
-                            placeholder="Rechercher une station..."
-                            className="w-full pl-12 pr-4 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:bg-white focus:border-blue-500 transition-all outline-none font-medium"
-                            value={filters.search}
-                            onChange={handleSearch}
-                        />
-                    </div>
-                    <div className="flex gap-4 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0">
-                        <select
-                            name="month"
-                            className="px-6 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:bg-white focus:border-blue-500 transition-all outline-none font-bold text-slate-700 min-w-[160px]"
-                            value={filters.month}
-                            onChange={handleFilterChange}
-                        >
-                            {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                        </select>
-                        <select
-                            name="year"
-                            className="px-6 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:bg-white focus:border-blue-500 transition-all outline-none font-bold text-slate-700"
-                            value={filters.year}
-                            onChange={handleFilterChange}
-                        >
-                            {[2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
-                        </select>
-                        <select
-                            name="status"
-                            className="px-6 py-4 rounded-2xl bg-slate-50 border-2 border-transparent focus:bg-white focus:border-blue-500 transition-all outline-none font-bold text-slate-700"
-                            value={filters.status}
-                            onChange={handleFilterChange}
-                        >
-                            <option value="all">Tous les statuts</option>
-                            <option value="draft">Brouillon</option>
-                            <option value="submitted">Soumis</option>
-                            <option value="validated">Validé</option>
-                            <option value="signed">Signé</option>
-                        </select>
-                    </div>
-                </div>
+            <div className="mb-8">
+                <ModuleFilters
+                    filters={filters}
+                    onFilterChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+                    onSearch={(val) => setFilters(prev => ({ ...prev, search: val }))}
+                    totalCount={records?.length || 0}
+                    type="monthly"
+                />
             </div>
 
             {/* Main Content Table */}
@@ -426,6 +391,26 @@ const MaintenanceEnergieSr = () => {
                                         <span className="text-[10px] font-bold text-slate-300 tracking-tighter">KWh/m³</span>
                                     </div>
                                 </div>
+
+                                {selectedRecord.status === 'draft' && (
+                                    <div className="pt-4 mt-6 border-t border-slate-100">
+                                        <button
+                                            onClick={async () => {
+                                                try {
+                                                    await uniteApi.submitRecord('U2EnergieSr', selectedRecord.id);
+                                                    setSelectedRecord(null);
+                                                    fetchData(filters);
+                                                } catch (err) {
+                                                    console.error('Submit error:', err);
+                                                    alert("Erreur lors de la soumission");
+                                                }
+                                            }}
+                                            className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black shadow-xl hover:bg-slate-800 transition-all"
+                                        >
+                                            Soumettre pour Validation
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>

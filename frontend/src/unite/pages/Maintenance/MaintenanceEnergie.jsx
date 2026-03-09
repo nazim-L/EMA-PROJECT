@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import RecordDetailPanel from '../../components/forms/RecordDetailPanel';
 import EnergieStepForm from '../../components/forms/EnergieStepForm';
+import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 const emptyRecord = {
     station_epuration_name: '',
@@ -102,22 +103,6 @@ const MaintenanceEnergie = () => {
         setIsNewRecord(false);
     };
 
-    const months = [
-        { value: 'all', label: 'Tous les mois' },
-        { value: 1, label: 'Janvier' },
-        { value: 2, label: 'Février' },
-        { value: 3, label: 'Mars' },
-        { value: 4, label: 'Avril' },
-        { value: 5, label: 'Mai' },
-        { value: 6, label: 'Juin' },
-        { value: 7, label: 'Juillet' },
-        { value: 8, label: 'Août' },
-        { value: 9, label: 'Septembre' },
-        { value: 10, label: 'Octobre' },
-        { value: 11, label: 'Novembre' },
-        { value: 12, label: 'Décembre' },
-    ];
-
     const getStatusColor = (status) => {
         switch (status) {
             case 'draft': return 'bg-slate-100 text-slate-600 border-slate-200';
@@ -137,6 +122,13 @@ const MaintenanceEnergie = () => {
             default: return status;
         }
     };
+
+    const months = [
+        { value: 1, label: 'Janvier' }, { value: 2, label: 'Février' }, { value: 3, label: 'Mars' },
+        { value: 4, label: 'Avril' }, { value: 5, label: 'Mai' }, { value: 6, label: 'Juin' },
+        { value: 7, label: 'Juillet' }, { value: 8, label: 'Août' }, { value: 9, label: 'Septembre' },
+        { value: 10, label: 'Octobre' }, { value: 11, label: 'Novembre' }, { value: 12, label: 'Décembre' }
+    ];
 
     return (
         <div className="min-h-screen bg-slate-50/50 p-6 lg:p-10 relative">
@@ -222,48 +214,14 @@ const MaintenanceEnergie = () => {
             </div>
 
             {/* Filter Bar */}
-            <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm mb-8 flex flex-col lg:flex-row items-center gap-4">
-                <div className="flex items-center gap-4 w-full lg:w-auto">
-                    <div className="relative flex-1 lg:w-64">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                        <input
-                            type="text"
-                            placeholder="Rechercher une station..."
-                            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border-none text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none"
-                            value={filters.search}
-                            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                        />
-                    </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto lg:ml-auto">
-                    <select
-                        className="px-4 py-3 rounded-2xl bg-slate-50 border-none text-sm font-bold text-slate-700 outline-none"
-                        value={filters.month}
-                        onChange={(e) => setFilters({ ...filters, month: e.target.value })}
-                    >
-                        {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                    </select>
-
-                    <input
-                        type="number"
-                        className="w-24 px-4 py-3 rounded-2xl bg-slate-50 border-none text-sm font-bold text-slate-700 outline-none"
-                        value={filters.year}
-                        onChange={(e) => setFilters({ ...filters, year: e.target.value })}
-                    />
-
-                    <select
-                        className="px-4 py-3 rounded-2xl bg-slate-50 border-none text-sm font-bold text-slate-700 outline-none"
-                        value={filters.status}
-                        onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                    >
-                        <option value="all">Tous les statuts</option>
-                        <option value="draft">Brouillon</option>
-                        <option value="submitted">Envoyé</option>
-                        <option value="validated">Validé</option>
-                        <option value="signed">Signé</option>
-                    </select>
-                </div>
+            <div className="mb-8">
+                <ModuleFilters
+                    filters={filters}
+                    onFilterChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+                    onSearch={(val) => setFilters(prev => ({ ...prev, search: val }))}
+                    totalCount={records?.length || 0}
+                    type="monthly"
+                />
             </div>
 
             {/* Data Table */}
@@ -375,7 +333,16 @@ const MaintenanceEnergie = () => {
 
                                     {selectedRecord.status === 'draft' && (
                                         <button
-                                            onClick={() => updateStatus(selectedRecord.id, 'submitted').then(handleClosePanel)}
+                                            onClick={async () => {
+                                                try {
+                                                    await uniteApi.submitRecord('U2EnergieStep', selectedRecord.id);
+                                                    handleClosePanel();
+                                                    fetchData(filters);
+                                                } catch (err) {
+                                                    console.error('Submit error:', err);
+                                                    alert("Erreur lors de la soumission");
+                                                }
+                                            }}
                                             className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black shadow-xl"
                                         >
                                             Soumettre pour Validation

@@ -208,7 +208,12 @@ class U2EntryController extends Controller
      */
     public function storeEnergieStep(Request $request)
     {
-        $validated = $request->validate([
+        $data = $request->all();
+        // Convert empty strings to null for nullable decimals
+        if (isset($data['rapport_q_p']) && $data['rapport_q_p'] === '') $data['rapport_q_p'] = null;
+        if (isset($data['taux_consommation_kwh_m3']) && $data['taux_consommation_kwh_m3'] === '') $data['taux_consommation_kwh_m3'] = null;
+
+        $validator = \Illuminate\Support\Facades\Validator::make($data, [
             'station_epuration_name'   => 'required|string|max:255',
             'pmd_kw'                   => 'required|numeric|min:0',
             'energie_active_kwh'       => 'required|numeric|min:0',
@@ -220,6 +225,12 @@ class U2EntryController extends Controller
             'month'                    => 'required|integer|between:1,12',
             'year'                     => 'required|integer',
         ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $validated = $validator->validated();
 
         $validated['unite_id'] = auth()->user()->unite_id;
         $validated['status']   = 'draft';
@@ -235,7 +246,12 @@ class U2EntryController extends Controller
      */
     public function storeEnergieSr(Request $request)
     {
-        $validated = $request->validate([
+        $data = $request->all();
+        // Convert empty strings to null for nullable decimals
+        if (isset($data['rapport_q_p']) && $data['rapport_q_p'] === '') $data['rapport_q_p'] = null;
+        if (isset($data['taux_consommation_kwh_m3']) && $data['taux_consommation_kwh_m3'] === '') $data['taux_consommation_kwh_m3'] = null;
+
+        $validator = \Illuminate\Support\Facades\Validator::make($data, [
             'station_relevage_name'    => 'required|string|max:255',
             'pmd_kw'                   => 'required|numeric|min:0',
             'energie_active_kwh'       => 'required|numeric|min:0',
@@ -248,6 +264,12 @@ class U2EntryController extends Controller
             'year'                     => 'required|integer',
         ]);
 
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $validated = $validator->validated();
+
         $validated['unite_id'] = auth()->user()->unite_id;
         $validated['status']   = 'draft';
 
@@ -255,4 +277,6 @@ class U2EntryController extends Controller
 
         return $this->success($record, 'Consommation d\'énergie SR enregistrée', 201);
     }
+
+
 }

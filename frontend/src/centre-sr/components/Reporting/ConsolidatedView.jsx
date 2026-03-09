@@ -131,7 +131,10 @@ const ConsolidatedView = ({ month: initialMonth, year: initialYear, onBack }) =>
     const monthName = new Date(currentYear, currentMonth - 1).toLocaleString('fr-FR', { month: 'long', year: 'numeric' });
 
     const handleSend = async () => {
-        if (!window.confirm("Êtes-vous sûr de vouloir envoyer ce bilan à l'unité ? Une fois envoyé, il ne poderá plus être modifié.")) return;
+        const msg = isSubmitted
+            ? "Voulez-vous mettre à jour l'envoi de ce bilan avec les données actuelles ?"
+            : "Êtes-vous sûr de vouloir envoyer ce bilan à l'unité ?";
+        if (!window.confirm(msg)) return;
 
         try {
             await apiSr.post('/submit-report', { month: currentMonth, year: currentYear });
@@ -337,15 +340,24 @@ const ConsolidatedView = ({ month: initialMonth, year: initialYear, onBack }) =>
                     <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">{monthName}</p>
                 </div>
                 <div className="flex gap-2 print:hidden flex-wrap justify-end">
-                    {!isSubmitted ? (
-                        <button onClick={handleSend} className="flex items-center gap-2 px-5 py-2 bg-[#004d40] text-white font-black rounded-xl hover:bg-[#003d33] hover:shadow-lg transition-all text-sm">
-                            <Activity className="w-4 h-4 text-emerald-400" /> Envoyer à l'unité
+                    <div className="flex items-center gap-2">
+                        {isSubmitted && (
+                            <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 font-bold rounded-xl border border-emerald-100 text-xs shadow-sm">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span className="hidden lg:inline">Dernier envoi :</span> {safeFormatDate(isSubmitted)}
+                            </div>
+                        )}
+                        <button
+                            onClick={handleSend}
+                            className={`flex items-center gap-2 px-5 py-2 font-black rounded-xl transition-all text-sm shadow-md hover:shadow-lg active:scale-95 ${isSubmitted
+                                ? 'bg-white text-[#004d40] border-2 border-[#004d40] hover:bg-emerald-50'
+                                : 'bg-[#004d40] text-white hover:bg-[#003d33]'
+                                }`}
+                        >
+                            <Activity className={`w-4 h-4 ${isSubmitted ? 'text-[#004d40]' : 'text-emerald-400'}`} />
+                            {isSubmitted ? "Mettre à jour l'envoi" : "Envoyer à l'unité"}
                         </button>
-                    ) : (
-                        <div className="flex items-center gap-2 px-5 py-2 bg-slate-100 text-slate-500 font-black rounded-xl border border-slate-200 text-sm">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Bilan Envoyé ({safeFormatDate(isSubmitted)})
-                        </div>
-                    )}
+                    </div>
                     <button onClick={exportToExcel} className="flex items-center gap-2 px-5 py-2 bg-emerald-600 text-white font-black rounded-xl hover:bg-emerald-700 hover:shadow-lg transition-all text-sm">
                         <FileSpreadsheet className="w-4 h-4" /> Excel
                     </button>

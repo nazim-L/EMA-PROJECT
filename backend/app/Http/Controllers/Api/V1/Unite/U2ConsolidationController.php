@@ -99,7 +99,11 @@ class U2ConsolidationController extends Controller
 
         $uniteId = auth()->user()->unite_id;
         $tableName = (new $fullModelClass)->getTable();
-        $query = $fullModelClass::where($tableName . '.unite_id', $uniteId);
+        $query = $fullModelClass::query();
+        
+        if ($uniteId) {
+            $query->where($tableName . '.unite_id', $uniteId);
+        }
 
         // Unified joins for location metadata using new direct columns
         $locationModels = [
@@ -244,7 +248,13 @@ class U2ConsolidationController extends Controller
     public function getFiltersMetadata(Request $request)
     {
         $uniteId = auth()->user()->unite_id;
-        $unite = \App\Models\Unite::with(['centres.communes', 'centreSrs'])->findOrFail($uniteId);
+        
+        if ($uniteId) {
+            $unite = \App\Models\Unite::with(['centres.communes', 'centreSrs'])->findOrFail($uniteId);
+        } else {
+            // For system admins, maybe return first unit or all units
+            $unite = \App\Models\Unite::with(['centres.communes', 'centreSrs'])->first();
+        }
 
         $type = $request->get('type', 'centre');
 

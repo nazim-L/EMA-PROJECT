@@ -100,7 +100,7 @@ const ModuleFilters = ({
             className="space-y-4"
         >
             {/* Main Action Bar */}
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+            <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-4">
                 {/* Search Bar - Optimized */}
                 <div className="relative flex-grow group">
                     <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -116,53 +116,62 @@ const ModuleFilters = ({
                 </div>
 
                 {/* Optional Filters: Centre, Commune, Nature */}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 lg:gap-3 flex-1 min-w-0">
                     {showCommune && (
-                        <div className="relative min-w-[180px]">
+                        <div className="relative min-w-[140px] flex-1">
                             <select
                                 value={filters.commune || 'all'}
                                 onChange={(e) => onFilterChange({ commune: e.target.value })}
-                                className="appearance-none w-full pl-10 pr-8 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-sm"
+                                className="appearance-none w-full pl-9 pr-8 py-2.5 lg:py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-xs lg:text-sm"
                             >
-                                <option value="all">Toutes les communes</option>
+                                <option value="all">Communes</option>
                                 {metadata.communes?.map(c => (
                                     <option key={c.id} value={c.name}>{c.name}</option>
                                 ))}
                             </select>
-                            <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400 pointer-events-none" />
                         </div>
                     )}
 
                     {showCentre && (
-                        <div className="relative min-w-[180px]">
+                        <div className="relative min-w-[140px] flex-1">
                             <select
                                 value={filters.centre_id || 'all'}
                                 onChange={(e) => onFilterChange({ centre_id: e.target.value })}
-                                className="appearance-none w-full pl-10 pr-8 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-sm"
+                                className="appearance-none w-full pl-9 pr-8 py-2.5 lg:py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-xs lg:text-sm"
                             >
-                                <option value="all">Tous les centres</option>
+                                <option value="all">Centres</option>
                                 {metadata.centres?.map(c => (
                                     <option key={c.id} value={c.id}>{c.name}</option>
                                 ))}
                             </select>
-                            <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                            <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400 pointer-events-none" />
                         </div>
                     )}
 
                     {showNature && (
-                        <div className="relative min-w-[180px]">
+                        <div className="relative min-w-[140px] flex-1">
                             <select
                                 value={filters.nature || 'all'}
                                 onChange={(e) => onFilterChange({ nature: e.target.value })}
                                 className="appearance-none w-full pl-10 pr-8 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-sm"
                             >
                                 <option value="all">Toutes natures</option>
-                                <option value="Inondation">Inondation</option>
-                                <option value="Obstruction">Obstruction</option>
-                                <option value="Effondrement">Effondrement</option>
-                                <option value="Débordement">Débordement</option>
+                                {showNature === 'maintenance' ? (
+                                    <>
+                                        <option value="preventive">Préventive</option>
+                                        <option value="curative">Curative</option>
+                                    </>
+                                ) : (
+                                    <>
+                                        <option value="Inondation">Inondation</option>
+                                        <option value="Obstruction">Obstruction</option>
+                                        <option value="Effondrement">Effondrement</option>
+                                        <option value="Débordement">Débordement</option>
+                                    </>
+                                )}
                             </select>
                             <AlertCircle className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400 pointer-events-none" />
@@ -173,21 +182,22 @@ const ModuleFilters = ({
                 {/* Period Selectors */}
                 <div className="flex items-center gap-2">
                     {type === 'daily' ? (
-                        <div className="flex items-center gap-2 flex-grow lg:flex-grow-0">
-                            <div className="relative min-w-[180px]">
+                        <div className="flex items-center gap-2 flex-grow lg:flex-grow-0 min-w-0">
+                            <div className="relative min-w-[140px] flex-1">
                                 <input
                                     type="date"
                                     value={filters.date || ''}
                                     onChange={(e) => onFilterChange({ date: e.target.value })}
-                                    className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all font-bold text-slate-700 shadow-sm text-sm"
+                                    className="w-full pl-9 pr-4 py-2.5 lg:py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 outline-none transition-all font-bold text-slate-700 shadow-sm text-xs lg:text-sm"
                                 />
-                                <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                             </div>
                             <button
                                 onClick={() => onFilterChange({ date: getLocalDate() })}
-                                className="px-4 py-3 bg-blue-50 text-blue-600 rounded-2xl font-bold text-sm hover:bg-blue-100 transition-all shadow-sm border border-blue-100 whitespace-nowrap active:scale-95"
+                                className="px-3 lg:px-4 py-2.5 lg:py-3 bg-blue-50 text-blue-600 rounded-2xl font-bold text-xs lg:text-sm hover:bg-blue-100 transition-all shadow-sm border border-blue-100 whitespace-nowrap active:scale-95 flex-shrink-0"
                             >
-                                Aujourd'hui
+                                <span className="hidden sm:inline">Aujourd'hui</span>
+                                <span className="sm:hidden">Auj.</span>
                             </button>
                         </div>
                     ) : type === 'weekly' ? (
@@ -259,7 +269,7 @@ const ModuleFilters = ({
             </div>
 
             {/* Bottom Bar: Tabs & Stats */}
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-6 p-2 bg-white/50 backdrop-blur-md border-2 border-slate-100 rounded-[28px] shadow-sm">
+            <div className="flex flex-col xl:flex-row items-center justify-between gap-6 p-2 bg-white/50 backdrop-blur-md border-2 border-slate-100 rounded-[28px] shadow-sm">
                 {/* Status Tabs */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-2 lg:pb-0 scrollbar-hide no-scrollbar w-full lg:w-auto text-nowrap">
                     {statusTabs.map((tab) => {

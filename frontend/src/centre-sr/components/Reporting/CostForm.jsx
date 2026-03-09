@@ -10,30 +10,35 @@ const CostForm = ({ month, year, searchTerm = '', filterSr = '' }) => {
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
 
+    const [rawExistingData, setRawExistingData] = useState([]);
+
     useEffect(() => {
         fetchData();
     }, [month, year]);
 
-    // Reset when SR filter changes
+    // Update form fields when the selected date or raw data changes
     useEffect(() => {
-        if (filterSr) {
-            resetInputs();
+        if (data.length > 0) {
+            const activeDate = submissionDate;
+            setData(prev => prev.map(item => {
+                const found = rawExistingData.find(d =>
+                    d.sr_id === item.sr_id &&
+                    d.submission_date === activeDate
+                );
+                return {
+                    ...item,
+                    cost_energy_da: found ? found.cost_energy_da : '',
+                    cost_spare_parts_da: found ? found.cost_spare_parts_da : '',
+                    cost_small_equipment_da: found ? found.cost_small_equipment_da : '',
+                    cost_tools_equipment_da: found ? found.cost_tools_equipment_da : '',
+                    cost_external_repairs_da: found ? found.cost_external_repairs_da : '',
+                    cost_fuel_lubricants_da: found ? found.cost_fuel_lubricants_da : '',
+                    cost_epi_da: found ? found.cost_epi_da : '',
+                    cost_hardware_tools_da: found ? found.cost_hardware_tools_da : '',
+                };
+            }));
         }
-    }, [filterSr]);
-
-    const resetInputs = () => {
-        setData(prev => prev.map(item => ({
-            ...item,
-            cost_energy_da: '',
-            cost_spare_parts_da: '',
-            cost_small_equipment_da: '',
-            cost_tools_equipment_da: '',
-            cost_external_repairs_da: '',
-            cost_fuel_lubricants_da: '',
-            cost_epi_da: '',
-            cost_hardware_tools_da: '',
-        })));
-    };
+    }, [submissionDate, rawExistingData]);
 
     const fetchData = async () => {
         setLoading(true);
@@ -45,33 +50,26 @@ const CostForm = ({ month, year, searchTerm = '', filterSr = '' }) => {
 
             // Fetch existing Cost data for this month
             const reportResponse = await apiSr.get(`/monthly-report?month=${month}&year=${year}`);
-            const existingCosts = reportResponse.data.data.costs || [];
+            const existingEntries = reportResponse.data.data.costs || [];
+            setRawExistingData(existingEntries);
 
-            // Set global submission date from first existing entry if available
-            if (existingCosts.length > 0 && existingCosts[0].submission_date) {
-                setSubmissionDate(existingCosts[0].submission_date);
-            }
+            // Initialize 
+            const initialData = srs.map(sr => ({
+                sr_id: sr.id,
+                sr_name: sr.name,
+                month: month,
+                year: year,
+                cost_energy_da: '',
+                cost_spare_parts_da: '',
+                cost_small_equipment_da: '',
+                cost_tools_equipment_da: '',
+                cost_external_repairs_da: '',
+                cost_fuel_lubricants_da: '',
+                cost_epi_da: '',
+                cost_hardware_tools_da: '',
+            }));
 
-            // Merge
-            const mergedData = srs.map(sr => {
-                const existing = existingCosts.find(c => c.sr_id === sr.id);
-                return {
-                    sr_id: sr.id,
-                    sr_name: sr.name,
-                    month: month,
-                    year: year,
-                    cost_energy_da: existing?.cost_energy_da || '',
-                    cost_spare_parts_da: existing?.cost_spare_parts_da || '',
-                    cost_small_equipment_da: existing?.cost_small_equipment_da || '',
-                    cost_tools_equipment_da: existing?.cost_tools_equipment_da || '',
-                    cost_external_repairs_da: existing?.cost_external_repairs_da || '',
-                    cost_fuel_lubricants_da: existing?.cost_fuel_lubricants_da || '',
-                    cost_epi_da: existing?.cost_epi_da || '',
-                    cost_hardware_tools_da: existing?.cost_hardware_tools_da || '',
-                };
-            });
-
-            setData(mergedData);
+            setData(initialData);
         } catch (err) {
             console.error("Error fetching data", err);
             setError("Impossible de charger les données.");
@@ -99,8 +97,26 @@ const CostForm = ({ month, year, searchTerm = '', filterSr = '' }) => {
         setSuccess(null);
 
         try {
+            // Filter out empty records
+            const recordsToSave = data.filter(item =>
+                item.cost_energy_da !== '' ||
+                item.cost_spare_parts_da !== '' ||
+                item.cost_small_equipment_da !== '' ||
+                item.cost_tools_equipment_da !== '' ||
+                item.cost_external_repairs_da !== '' ||
+                item.cost_fuel_lubricants_da !== '' ||
+                item.cost_epi_da !== '' ||
+                item.cost_hardware_tools_da !== ''
+            );
+
+            if (recordsToSave.length === 0) {
+                setError("Veuillez remplir au moins un coût.");
+                setSaving(false);
+                return;
+            }
+
             const payload = {
-                data: data.map(item => ({
+                data: recordsToSave.map(item => ({
                     sr_id: item.sr_id,
                     month: item.month,
                     year: item.year,
@@ -117,10 +133,11 @@ const CostForm = ({ month, year, searchTerm = '', filterSr = '' }) => {
             };
 
             await apiSr.post('/costs', payload);
-            setSuccess("Données enregistrées et formulaire réinitialisé !");
+            setSuccess("Données enregistrées !");
 
-            // Reset as requested
-            resetInputs();
+            // Refresh raw data
+            const reportResponse = await apiSr.get(`/monthly-report?month=${month}&year=${year}`);
+            setRawExistingData(reportResponse.data.data.costs || []);
 
             setTimeout(() => setSuccess(null), 3000);
         } catch (err) {

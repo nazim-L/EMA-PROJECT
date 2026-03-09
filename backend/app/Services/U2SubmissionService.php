@@ -26,6 +26,7 @@ class U2SubmissionService
         \App\Models\SrHighlight::class => \App\Models\Unite\U2SrHighlight::class,
         \App\Models\CentreCommuneDaily::class => \App\Models\Unite\U2CollecteDaily::class,
         \App\Models\CentreWeekly::class => \App\Models\Unite\U2WeeklyPreventive::class,
+        \App\Models\DailyFrais::class => \App\Models\Unite\U2CoutsFraisCentre::class,
     ];
 
     /**
@@ -67,19 +68,35 @@ class U2SubmissionService
             }
         }
 
+        // Add daily reference if available (for daily models)
+        if (isset($record->daily_id) && !isset($context['date_reference'])) {
+            $context['date_reference'] = $record->daily->date ?? null;
+        } elseif (isset($record->date)) {
+             $context['date_reference'] = $record->date;
+        }
+
+        // Derive month/year from date_reference if missing (for DB compatibility)
+        if (isset($context['date_reference']) && (!isset($context['month']) || !isset($context['year']))) {
+            $dateFull = \Carbon\Carbon::parse($context['date_reference']);
+            $context['month'] = $context['month'] ?? $dateFull->month;
+            $context['year'] = $context['year'] ?? $dateFull->year;
+        }
+
         // Duplication Protection: Check if already consolidated
         // For Static data, we want to update the existing record to reflect the latest state
         $staticClasses = [
             \App\Models\Unite\U2CollecteStatique::class,
-            \App\Models\Unite\U2SrStatique::class
+            \App\Models\Unite\U2SrStatique::class,
+            \App\Models\Unite\U2SrHighlight::class
         ];
 
         $isStatic = in_array($targetClass, $staticClasses);
         $existing = $targetClass::where($context)->first();
 
         if ($existing) {
-            if ($isStatic) {
-                // Prepare data fields only
+            // Check if record is updatable (not validated or signed)
+            if (in_array($existing->status, ['draft', 'submitted', 'rejected'])) {
+                // Prepare data fields for update
                 $updateData = $record->toArray();
                 unset($updateData['id'], $updateData['created_at'], $updateData['updated_at'],
                       $updateData['status'], $updateData['validated_by'], $updateData['validated_at'],
@@ -89,13 +106,9 @@ class U2SubmissionService
                 $updateData['centre_id'] = $centreId;
                 $updateData['commune_id'] = $communeId;
                 $updateData['unite_id'] = $uniteId;
+                $updateData['status'] = 'submitted'; // Reset to submitted upon update
 
-                // Only reset status if not yet validated or signed (preserve approval state)
-                if (!in_array($existing->status, ['validated', 'signed'])) {
-                    $updateData['status'] = 'submitted';
-                }
-
-                // Use direct DB update to bypass model guard on signed records
+                // Handle SR specific pump mappings for updates if needed
                 if ($sourceClass === \App\Models\Sr::class) {
                     $pumps = $record->pumps()->take(4)->get();
                     foreach ($pumps as $index => $pump) {
@@ -105,10 +118,14 @@ class U2SubmissionService
                         $updateData["p{$pNum}_puissance"] = $pump->power_kw;
                     }
                 }
+                
+                // For daily frais, handle date_reference specifically if not in context
+                if ($sourceClass === \App\Models\DailyFrais::class) {
+                    $updateData['date_reference'] = $record->daily->date ?? $record->date;
+                }
 
-                \Illuminate\Support\Facades\DB::table($existing->getTable())
-                    ->where('id', $existing->id)
-                    ->update($updateData);
+                // Use direct DB update or model update
+                $existing->update($updateData);
                 return;
             }
             return;
@@ -117,9 +134,11 @@ class U2SubmissionService
         // Prepare data for L2
         $data = $record->toArray();
 
-        // --- Special handling for Daily (Interventions/Travaux) ---
-        if ($sourceClass === \App\Models\DailyInterventions::class || $sourceClass === \App\Models\DailyTravaux::class) {
-            $data['date_reference'] = $record->daily->date;
+        // --- Special handling for Daily (Interventions/Travaux/Frais) ---
+        if ($sourceClass === \App\Models\DailyInterventions::class || 
+            $sourceClass === \App\Models\DailyTravaux::class ||
+            $sourceClass === \App\Models\DailyFrais::class) {
+            $data['date_reference'] = $record->daily->date ?? ($record->date ?? null);
             
             if ($sourceClass === \App\Models\DailyTravaux::class && isset($record->montant)) {
                 $data['montant_ht'] = $record->montant;
