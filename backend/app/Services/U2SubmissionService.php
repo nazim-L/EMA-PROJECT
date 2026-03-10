@@ -54,44 +54,88 @@ class U2SubmissionService
             return;
         }
 
-        // Prepare context for duplicate check
+        // Prepare context for duplicate check / Aggregation
         $context = [
+            'unite_id' => $uniteId,
+            'centre_id' => $centreId,
             'source_level' => $sourceLevel,
             'source_table' => $record->getTable(),
-            'source_id' => $record->id,
         ];
 
-        // Add period fields if available
+        // For DailyFrais, we aggregate by Centre and Date instead of tracking a single source_id
+        $isAggregationModel = ($sourceClass === \App\Models\DailyFrais::class);
+
+        if (!$isAggregationModel) {
+            $context['source_id'] = $record->id;
+        }
+
+        // Add period fields if they exist in both source and target
+        $targetTable = (new $targetClass)->getTable();
+        $targetColumns = \Illuminate\Support\Facades\Schema::getColumnListing($targetTable);
+
         foreach (['month', 'year', 'week_number'] as $field) {
-            if (isset($record->{$field})) {
+            if (isset($record->{$field}) && in_array($field, $targetColumns)) {
                 $context[$field] = $record->{$field};
             }
         }
 
-        // Add daily reference if available (for daily models)
-        if (isset($record->daily_id) && !isset($context['date_reference'])) {
-            $context['date_reference'] = $record->daily->date ?? null;
-        } elseif (isset($record->date)) {
-             $context['date_reference'] = $record->date;
+        // Add daily reference if available (for daily models) and target has it
+        if (in_array('date_reference', $targetColumns)) {
+            if (isset($record->daily_id)) {
+                $context['date_reference'] = $record->daily->date ?? null;
+            } elseif (isset($record->date)) {
+                 $context['date_reference'] = $record->date;
+            }
         }
 
-        // Derive month/year from date_reference if missing (for DB compatibility)
-        if (isset($context['date_reference']) && (!isset($context['month']) || !isset($context['year']))) {
-            $dateFull = \Carbon\Carbon::parse($context['date_reference']);
-            $context['month'] = $context['month'] ?? $dateFull->month;
-            $context['year'] = $context['year'] ?? $dateFull->year;
+        // Derive month/year from date_reference if missing but target needs them
+        if (isset($context['date_reference']) && in_array('month', $targetColumns) && in_array('year', $targetColumns)) {
+            if (!isset($context['month']) || !isset($context['year'])) {
+                $dateFull = \Carbon\Carbon::parse($context['date_reference']);
+                $context['month'] = $context['month'] ?? $dateFull->month;
+                $context['year'] = $context['year'] ?? $dateFull->year;
+            }
         }
 
-        // Duplication Protection: Check if already consolidated
-        // For Static data, we want to update the existing record to reflect the latest state
-        $staticClasses = [
-            \App\Models\Unite\U2CollecteStatique::class,
-            \App\Models\Unite\U2SrStatique::class,
-            \App\Models\Unite\U2SrHighlight::class
-        ];
-
-        $isStatic = in_array($targetClass, $staticClasses);
         $existing = $targetClass::where($context)->first();
+
+        // If it's an aggregation model, we calculate sums across all records for this centre/date
+        if ($isAggregationModel) {
+            $sumFields = [
+                'frais_personnel_cadre', 'frais_personnel_maitrise', 'frais_personnel_execution',
+                'achats_materiels_materiaux', 'achats_pdr', 'achats_outillages', 'prestations_exterieures',
+                'carburants_lubrifiants', 'epi', 'location_sous_traitance', 'quincaillerie'
+            ];
+
+            // Get all Level 1 records for this Center and Date
+            // We need to join with daily table or use daily_id if it's DailyFrais
+            $dateRef = $context['date_reference'];
+            $allL1Records = \App\Models\DailyFrais::whereHas('daily', function($q) use ($centreId, $dateRef) {
+                $q->where('centre_id', $centreId)->where('date', $dateRef);
+            })->get();
+
+            $sumData = [];
+            foreach ($sumFields as $field) {
+                $sumData[$field] = $allL1Records->sum($field);
+            }
+
+            if ($existing) {
+                // Update existing with aggregated sums
+                if (in_array($existing->status, ['draft', 'submitted', 'rejected'])) {
+                    $sumData['status'] = 'submitted';
+                    $existing->update($sumData);
+                }
+                return;
+            } else {
+                // Create new with aggregated sums
+                $finalData = array_merge($context, $sumData, [
+                    'status' => 'submitted',
+                    'commune_id' => $communeId, // Use the commune of the current trigger
+                ]);
+                $targetClass::create($finalData);
+                return;
+            }
+        }
 
         if ($existing) {
             // Check if record is updatable (not validated or signed)

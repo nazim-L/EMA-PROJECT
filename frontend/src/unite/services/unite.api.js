@@ -303,6 +303,14 @@ const uniteApi = {
         const response = await uniteAxios.get(`${API_BASE}/dashboard-stats`, { params });
         return response.data;
     },
+
+    /**
+     * Fetch 6-month historical trends for comparison charts
+     */
+    fetchDashboardTrends: async (params = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/dashboard-trends`, { params });
+        return response.data;
+    },
 };
 
 export default uniteApi;

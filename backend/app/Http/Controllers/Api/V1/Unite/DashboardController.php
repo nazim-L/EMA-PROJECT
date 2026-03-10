@@ -233,4 +233,46 @@ class DashboardController extends Controller
             'global_completion' => $totalRecords > 0 ? round(($signedRecords / $totalRecords) * 100) : 0
         ];
     }
+
+    /**
+     * Return last 6 months of trends for comparison charts
+     */
+    public function trends(Request $request)
+    {
+        $unite = $request->user()->unite;
+        if (!$unite) {
+            return $this->error('Unité non trouvée.', [], 404);
+        }
+
+        $currentMonth = (int)$request->query('month', date('n'));
+        $currentYear  = (int)$request->query('year',  date('Y'));
+
+        $monthNames = ['Jan','Fév','Mar','Avr','Mai','Jui','Jul','Aoû','Sep','Oct','Nov','Déc'];
+
+        $result = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $m = $currentMonth - $i;
+            $y = $currentYear;
+            if ($m <= 0) { $m += 12; $y--; }
+
+            $stepTotal = U2CoutsFraisStep::where('unite_id', $unite->id)->where('month',$m)->where('year',$y)->sum('total_da');
+            $srTotal   = U2CoutsFraisSr::where('unite_id', $unite->id)->where('month',$m)->where('year',$y)->sum('total_general_da');
+            $centresTotal = U2CoutsFraisCentre::where('unite_id', $unite->id)->where('month',$m)->where('year',$y)->sum('total_general_da');
+
+            $ratioRow  = U2RatioExploitation::where('unite_id', $unite->id)->where('month',$m)->where('year',$y)->first();
+
+            $result[] = [
+                'month'   => $monthNames[$m - 1],
+                'step'    => (float)$stepTotal,
+                'sr'      => (float)$srTotal,
+                'centres' => (float)$centresTotal,
+                'total'   => (float)($stepTotal + $srTotal + $centresTotal),
+                'volume_epure'   => $ratioRow ? (float)$ratioRow->volume_epure_m3   : 0,
+                'volume_releve'  => $ratioRow ? (float)$ratioRow->volume_releve_m3  : 0,
+                'volume_collecte'=> $ratioRow ? (float)$ratioRow->volume_collecte_m3: 0,
+            ];
+        }
+
+        return $this->success(['trends' => $result]);
+    }
 }

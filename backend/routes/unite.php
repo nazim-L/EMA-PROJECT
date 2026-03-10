@@ -14,6 +14,7 @@ Route::prefix('unite')->middleware(['auth:sanctum', 'role:admin_centre,unite_adm
     
     // Dashboard Stats
     Route::get('dashboard-stats', [\App\Http\Controllers\Api\V1\Unite\DashboardController::class, 'stats']);
+    Route::get('dashboard-trends', [\App\Http\Controllers\Api\V1\Unite\DashboardController::class, 'trends']);
     
     // Status Transitions (draft -> validated -> signed)
     Route::post('status/{modelClass}/{id}', [U2ConsolidationController::class, 'updateStatus']);
