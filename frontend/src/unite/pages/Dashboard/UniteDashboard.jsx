@@ -20,6 +20,7 @@ import ExportActions from '../../components/dashboard/ExportActions';
 import { KpiCardSkeleton, ChartSkeleton } from '../../components/ui/DashboardSkeletons';
 import { fadeIn, containerVariants, hoverScale, slideUp } from '../../utils/animations';
 import uniteApi from '../../services/unite.api';
+import BilanExplorer from './BilanExplorer';
 
 // ─── Comparison Topics ────────────────────────────────────────────────────────
 
@@ -182,6 +183,7 @@ const WorkflowBar = ({ mod, idx }) => (
 const UniteDashboard = () => {
     const { filters, updateFilters } = useUnite();
     const [activeTopic, setActiveTopic] = useState('costs_by_source');
+    const [showBilanExplorer, setShowBilanExplorer] = useState(false);
 
     const { data: stats, isLoading: loading, isError, error, refetch } = useUniteDashboardQuery(filters);
     const { data: prevStats, isLoading: loadingTrends } = useUniteTrendsQuery(filters);
@@ -310,10 +312,23 @@ const UniteDashboard = () => {
                         </div>
                         <div className="w-px h-6 bg-slate-200 mx-1" />
                         <RefreshButton onClick={() => refetch()} loading={loading} />
-                        <ExportActions stats={stats} disabled={loading} />
+                        <ExportActions
+                            stats={stats}
+                            disabled={loading}
+                            onGenerateBilan={() => setShowBilanExplorer(true)}
+                        />
                     </div>
                 </div>
             </header>
+
+            <AnimatePresence>
+                {showBilanExplorer && (
+                    <BilanExplorer
+                        onClose={() => setShowBilanExplorer(false)}
+                        initialFilters={{ month: filters.month, year: filters.year }}
+                    />
+                )}
+            </AnimatePresence>
 
             <main className="max-w-[1680px] mx-auto p-6 lg:p-10 space-y-8">
 

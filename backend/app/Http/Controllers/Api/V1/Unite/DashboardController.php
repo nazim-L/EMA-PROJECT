@@ -15,6 +15,17 @@ use App\Models\Unite\U2MoyenMateriel;
 use App\Models\Unite\U2CollecteStatique;
 use App\Models\Unite\U2PointNoir;
 use App\Models\Unite\U2SrStatique;
+use App\Models\Unite\U2EnergieStep;
+use App\Models\Unite\U2EnergieSr;
+use App\Models\Unite\U2SrExploitation;
+use App\Models\Unite\U2SrHighlight;
+use App\Models\Unite\U2SrDiagnostic;
+use App\Models\Unite\U2SrArret;
+use App\Models\Unite\U2MaintenanceBilan;
+use App\Models\Unite\U2CollecteDaily;
+use App\Models\Unite\U2CollecteTravaux;
+use App\Models\Unite\U2WeeklyCurative;
+use App\Models\Unite\U2WeeklyPreventive;
 
 class DashboardController extends Controller
 {
@@ -274,5 +285,88 @@ class DashboardController extends Controller
         }
 
         return $this->success(['trends' => $result]);
+    }
+
+    /**
+     * Comprehensive Bilan Data (Monthly/Yearly)
+     */
+    public function bilan(Request $request)
+    {
+        $unite = $request->user()->unite;
+        if (!$unite) {
+            return $this->error('Unité non trouvée.', [], 404);
+        }
+
+        $month = (int)$request->query('month', date('n'));
+        $year = (int)$request->query('year', date('Y'));
+
+        $data = [
+            'collecte' => [
+                'statique' => U2CollecteStatique::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->get(),
+                'quotidien' => $this->aggregateByGroupKey(U2CollecteDaily::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->whereMonth('date_reference', $month)->whereYear('date_reference', $year)->get(), 'commune_id'),
+                'travaux' => $this->aggregateByGroupKey(U2CollecteTravaux::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->whereMonth('date_reference', $month)->whereYear('date_reference', $year)->get(), 'commune_id'),
+                'preventive_hebdo' => U2WeeklyPreventive::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->where('year', $year)->get(),
+                'curative_hebdo' => U2WeeklyCurative::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->where('year', $year)->get(),
+            ],
+            'points_noirs' => [
+                'records' => $this->aggregateByGroupKey(U2PointNoir::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->whereMonth('date_debut', $month)->whereYear('date_debut', $year)->get(), 'commune_id'),
+            ],
+            'gestion_sr' => [
+                'statique' => U2SrStatique::with(['centre:id,name'])->where('unite_id', $unite->id)->get(),
+                'exploitation' => $this->aggregateByGroupKey(U2SrExploitation::with(['centre:id,name', 'statique:id,nom_sr'])->where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(), 'u2_sr_statique_id'),
+                'highlights' => U2SrHighlight::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+            ],
+            'diagnostic_sr' => [
+                'diagnostics' => U2SrDiagnostic::with(['centre:id,name', 'commune:id,name'])->where('unite_id', $unite->id)->get(),
+                'arrets' => $this->aggregateByGroupKey(U2SrArret::with(['centre:id,name', 'statique:id,nom_sr'])->where('unite_id', $unite->id)->whereMonth('date_arret', $month)->whereYear('date_arret', $year)->get(), 'u2_sr_statique_id'),
+            ],
+            'maintenance' => [
+                'bilan_interventions' => U2MaintenanceBilan::where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+                'moyens_materiels' => U2MoyenMateriel::where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+            ],
+            'couts' => [
+                'energie_step' => U2EnergieStep::where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+                'frais_step' => U2CoutsFraisStep::where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+                'centres' => U2CoutsFraisCentre::with(['centre:id,name'])->where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+                'sr' => U2CoutsFraisSr::where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+                'effectifs' => U2CoutsEffectifs::where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+                'ratios' => U2RatioExploitation::where('unite_id', $unite->id)->where('month', $month)->where('year', $year)->get(),
+            ],
+        ];
+
+        return $this->success($data);
+    }
+
+    /**
+     * Aggregates a collection of records by a group key, summing all numeric fields.
+     */
+    protected function aggregateByGroupKey($collection, $groupKey = 'commune_id')
+    {
+        if ($collection->isEmpty()) return [];
+
+        return $collection->groupBy($groupKey)->map(function ($items, $keyVal) use ($groupKey) {
+            $first = $items->first();
+            $result = $first->toArray();
+            
+            // Initialize numeric fields to 0 for summing
+            foreach ($result as $key => $value) {
+                if (is_numeric($value) && !in_array($key, ['id', 'unite_id', 'centre_id', 'commune_id', 'u2_sr_statique_id', 'source_id'])) {
+                    $result[$key] = $items->sum($key);
+                }
+            }
+
+            // Restore common relations manually to avoid being lost in Array conversion
+            $result['centre'] = $first->centre ? $first->centre->toArray() : null;
+            $result['commune'] = $first->commune ? $first->commune->toArray() : null;
+            if (isset($first->statique)) {
+                $result['statique'] = $first->statique->toArray();
+            }
+            
+            // Monthly Metadata
+            $result['is_monthly_total'] = true;
+            $result['summed_records'] = $items->count();
+
+            return $result;
+        })->values();
     }
 }

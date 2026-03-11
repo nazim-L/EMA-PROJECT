@@ -22,6 +22,16 @@ abstract class U2BaseModel extends Model
         return $this->belongsTo(User::class, 'validated_by');
     }
 
+    public function centre()
+    {
+        return $this->belongsTo(\App\Models\Centre::class);
+    }
+
+    public function commune()
+    {
+        return $this->belongsTo(\App\Models\Commune::class);
+    }
+
     /**
      * Scope for status filtering
      */

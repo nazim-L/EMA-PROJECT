@@ -11,10 +11,15 @@ import { PermissionGate } from '../../context/PermissionContext';
  * @param {Object} reportData - Normalized data from useReportData
  * @param {boolean} disabled - Whether exports should be disabled
  */
-const ExportActions = ({ stats, disabled = false }) => {
+const ExportActions = ({ stats, disabled = false, onGenerateBilan }) => {
     const [generating, setGenerating] = useState(false);
 
     const handleGenerateBilan = async () => {
+        if (onGenerateBilan) {
+            onGenerateBilan();
+            return;
+        }
+
         setGenerating(true);
         try {
             // Logic for generating the global "Bilan" (Monthly/Yearly report)

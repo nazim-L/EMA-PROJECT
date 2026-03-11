@@ -311,6 +311,14 @@ const uniteApi = {
         const response = await uniteAxios.get(`${API_BASE}/dashboard-trends`, { params });
         return response.data;
     },
+
+    /**
+     * Fetch comprehensive bilan data for the Bilan Explorer
+     */
+    getBilanData: async (params = {}) => {
+        const response = await uniteAxios.get(`${API_BASE}/dashboard-bilan`, { params });
+        return response.data;
+    },
 };
 
 export default uniteApi;
