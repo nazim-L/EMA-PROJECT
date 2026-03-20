@@ -18,7 +18,24 @@ import WeeklyDataPage from './centre/pages/WeeklyDataPage';
 import WeeklyConsolidatedPage from './centre/pages/WeeklyConsolidatedPage';
 import PointsNoirsPage from './centre/pages/PointsNoirsPage';
 import UniteRoutes from './unite/routes';
+import ZoneRoutes from './zone/routes';
 import { Login } from './pages';
+import { useAuth } from './auth/AuthProvider';
+
+const RootRedirect = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+
+  const role = user?.role?.slug || user?.role?.name;
+
+  if (role === 'zone_admin') return <Navigate to="/zone/dashboard" replace />;
+  if (role === 'unite_admin') return <Navigate to="/unite/dashboard" replace />;
+  if (role === 'centre_sr_admin' || role === 'centre_sr_user') return <Navigate to="/centre-sr/dashboard" replace />;
+
+  return <Navigate to="/dashboard" replace />;
+};
 
 function App() {
   return (
@@ -26,11 +43,11 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/" element={<RootRedirect />} />
 
           {/* Module Centre (Existing) */}
           <Route element={<ProtectedRoute />}>
             <Route element={<CentreLayout />}>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/communes" element={<CommunesPage />} />
               <Route path="/communes/:id/statics" element={<CommuneStaticsPage />} />
@@ -64,6 +81,11 @@ function App() {
           {/* Module Niveau Unité (L2) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/unite/*" element={<UniteRoutes />} />
+          </Route>
+
+          {/* Module Niveau Zone (L3) */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/zone/*" element={<ZoneRoutes />} />
           </Route>
 
         </Routes>

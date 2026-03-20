@@ -1,7 +1,7 @@
 import React from 'react';
 
 // High-End Premium Stat Card Component (Clean UI)
-const PremiumStatCard = ({ label, value, icon, color, featured = false, delay = 0 }) => {
+const PremiumStatCard = ({ label, value, icon, color, featured = false, delay = 0, suffix = 'Dinars (DA)' }) => {
     // Premium, hyper-clean styling
     const styles = {
         emerald: 'bg-white border-slate-200 hover:border-emerald-300 hover:shadow-[0_8px_30px_-12px_rgba(16,185,129,0.2)]',
@@ -50,7 +50,7 @@ const PremiumStatCard = ({ label, value, icon, color, featured = false, delay = 
                     </div>
                 </div>
                 <div className={`text-[11px] font-bold uppercase tracking-wider mt-1 ${isFeatured ? 'text-emerald-500' : 'text-slate-400'}`}>
-                    Dinars (DA)
+                    {suffix}
                 </div>
             </div>
         </div>

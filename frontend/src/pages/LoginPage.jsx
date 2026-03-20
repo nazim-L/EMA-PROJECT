@@ -39,6 +39,8 @@ const LoginPage = () => {
                     navigate('/centre-sr/dashboard');
                 } else if (role === 'unite_admin') {
                     navigate('/unite/dashboard');
+                } else if (role === 'zone_admin') {
+                    navigate('/zone/dashboard');
                 } else {
                     navigate('/communes');
                 }

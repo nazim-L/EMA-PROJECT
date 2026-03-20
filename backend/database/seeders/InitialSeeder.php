@@ -77,5 +77,15 @@ class InitialSeeder extends Seeder
             'unite_id' => $unite->id,
             'is_active' => true
         ]);
+
+        // User 4: Niveau Zone (zonetst@gmail.com)
+        $zoneAdminRole = Role::firstOrCreate(['slug' => 'zone_admin'], ['name' => 'Admin Zone']);
+        User::updateOrCreate(['email' => 'zonetst@gmail.com'], [
+            'name' => 'Directeur Zone Ouest',
+            'password' => Hash::make('password'),
+            'role_id' => $zoneAdminRole->id,
+            'zone_id' => $zone->id,
+            'is_active' => true
+        ]);
     }
 }
