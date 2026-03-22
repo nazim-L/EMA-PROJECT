@@ -11,7 +11,8 @@ import {
     ChevronDown,
     ChevronRight,
     Building2,
-    LogOut
+    LogOut,
+    Send
 } from 'lucide-react';
 import { useAuth } from '../../../auth/AuthProvider';
 
@@ -101,6 +102,12 @@ const UniteSidebar = () => {
                 { label: 'Frais d\'Exploitation Centres', path: '/unite/couts/centres' },
                 { label: 'Moyens d\'Intervention', path: '/unite/couts/moyens-materiels' },
             ],
+        },
+        {
+            id: 'rapports',
+            label: 'Rapports & Alertes',
+            icon: Send,
+            path: '/unite/rapports',
         },
     ];
 

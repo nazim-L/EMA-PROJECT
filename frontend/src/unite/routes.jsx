@@ -23,6 +23,7 @@ import SrDiagnostic from './pages/Sr/SrDiagnostic';
 import MaintenanceBilan from './pages/Maintenance/MaintenanceBilan';
 import MaintenanceEnergie from './pages/Maintenance/MaintenanceEnergie';
 import MaintenanceEnergieSr from './pages/Maintenance/MaintenanceEnergieSr';
+import UniteRapports from './pages/UniteRapports';
 
 // Placeholder component for unimplemented pages
 const PlaceholderPage = ({ title }) => (
@@ -73,6 +74,7 @@ const UniteRoutes = () => {
                 <Route path="couts/ratios" element={<RatiosExploitation />} />
                 <Route path="couts/moyens-materiels" element={<SaisieMoyensMateriels />} />
                 <Route path="couts/effectifs" element={<SaisieEffectifs />} />
+                <Route path="rapports" element={<UniteRapports />} />
             </Route>
         </Routes>
     );

@@ -30,6 +30,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     require base_path('routes/unite.php');
     require base_path('routes/zone.php');
+    require base_path('routes/dg.php');
 });
 
 Route::prefix('v1/centre')->middleware(['auth:sanctum'])->group(function () {

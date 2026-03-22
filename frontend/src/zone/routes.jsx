@@ -5,6 +5,7 @@ import ZoneDashboard from './pages/ZoneDashboard';
 import ZoneBilanExplorer from './pages/ZoneBilanExplorer';
 import ZoneFluxTracker from './pages/ZoneFluxTracker';
 import ZoneComparison from './pages/ZoneComparison';
+import ZoneRapports from './pages/ZoneRapports';
 
 const ZoneRoutes = () => {
     return (
@@ -15,6 +16,7 @@ const ZoneRoutes = () => {
                 <Route path="bilan" element={<ZoneBilanExplorer />} />
                 <Route path="flux" element={<ZoneFluxTracker />} />
                 <Route path="compare" element={<ZoneComparison />} />
+                <Route path="rapports" element={<ZoneRapports />} />
             </Route>
         </Routes>
     );

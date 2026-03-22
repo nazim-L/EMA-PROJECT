@@ -35,18 +35,31 @@ class BilanController extends Controller
             return response()->json(['message' => 'Aucune unité active trouvée pour cette zone.'], 400);
         }
 
-        // Require 'signed' status on u2_collecte_daily as proxy for validation completion
-        $unsignedRecordsCount = DB::table('u2_collecte_daily')
-            ->whereIn('unite_id', $uniteIds)
-            ->where('month', $month)
-            ->where('year', $year)
-            ->whereNotIn('status', ['signed'])
-            ->count();
-        
-        if ($unsignedRecordsCount > 0) {
-            return response()->json([
-                'message' => 'Validation refusée. Toutes les unités doivent signer leur bilan avant la soumission par la Zone.'
-            ], 422);
+        // Critical tables that must be signed before submission to DG
+        $criticalTables = [
+            'u2_collecte_daily',
+            'u2_couts_frais_centre',
+            'u2_couts_frais_sr',
+            'u2_couts_frais_step',
+            'u2_sr_exploitation',
+            'u2_points_noirs'
+        ];
+
+        foreach ($criticalTables as $table) {
+            $unsigned = DB::table($table)
+                ->whereIn('unite_id', $uniteIds)
+                ->where('month', $month)
+                ->where('year', $year)
+                ->whereNotIn('status', ['signed', 'validated']) // In some cases, validated by Unit is sufficient before Zone sign-off
+                ->count();
+            
+            if ($unsigned > 0) {
+                $tableName = str_replace(['u2_', '_'], ['', ' '], $table);
+                return response()->json([
+                    'message' => "Validation refusée. Toutes les données de '{$tableName}' doivent être validées/signées par les unités avant la soumission par la Zone.",
+                    'table' => $table
+                ], 422);
+            }
         }
 
         // Verify if all units have AT LEAST some data

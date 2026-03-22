@@ -19,6 +19,7 @@ import WeeklyConsolidatedPage from './centre/pages/WeeklyConsolidatedPage';
 import PointsNoirsPage from './centre/pages/PointsNoirsPage';
 import UniteRoutes from './unite/routes';
 import ZoneRoutes from './zone/routes';
+import DgRoutes from './dg/routes';
 import { Login } from './pages';
 import { useAuth } from './auth/AuthProvider';
 
@@ -30,6 +31,7 @@ const RootRedirect = () => {
 
   const role = user?.role?.slug || user?.role?.name;
 
+  if (role === 'dg_admin') return <Navigate to="/dg/dashboard" replace />;
   if (role === 'zone_admin') return <Navigate to="/zone/dashboard" replace />;
   if (role === 'unite_admin') return <Navigate to="/unite/dashboard" replace />;
   if (role === 'centre_sr_admin' || role === 'centre_sr_user') return <Navigate to="/centre-sr/dashboard" replace />;
@@ -86,6 +88,11 @@ function App() {
           {/* Module Niveau Zone (L3) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/zone/*" element={<ZoneRoutes />} />
+          </Route>
+
+          {/* Module Niveau DG (L4) */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dg/*" element={<DgRoutes />} />
           </Route>
 
         </Routes>
