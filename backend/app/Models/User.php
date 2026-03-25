@@ -56,6 +56,11 @@ class User extends Authenticatable
         return $this->belongsTo(CentreSr::class);
     }
 
+    public function scopes()
+    {
+        return $this->hasMany(UserScope::class);
+    }
+
     /**
      * Check if user has a specific role.
      */

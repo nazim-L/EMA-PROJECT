@@ -31,10 +31,10 @@ class ZonesController extends Controller
             
             $collecte = DB::table('u2_collecte_daily')
                 ->whereIn('unite_id', $uniteIds)
-                ->where('month', $month)
-                ->where('year', $year)
+                ->whereMonth('date_reference', $month)
+                ->whereYear('date_reference', $year)
                 ->whereIn('status', ['validated', 'signed'])
-                ->sum('vol_collecte');
+                ->sum('volume_collecte_m3');
 
             return [
                 'id' => $zone->id,

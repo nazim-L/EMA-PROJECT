@@ -35,7 +35,9 @@ const LoginPage = () => {
 
                 // Redirect based on Role
                 const role = response.user?.role?.slug || response.user?.role?.name;
-                if (role === 'dg_admin') {
+                if (role === 'admin') {
+                    navigate('/admin/dashboard');
+                } else if (role === 'dg_admin') {
                     navigate('/dg/dashboard');
                 } else if (role === 'centre_sr_admin' || role === 'centre_sr_user') {
                     navigate('/centre-sr/dashboard');

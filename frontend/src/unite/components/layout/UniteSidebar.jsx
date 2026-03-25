@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
     Database,
@@ -19,6 +19,12 @@ import { useAuth } from '../../../auth/AuthProvider';
 const UniteSidebar = () => {
     const { logout, user } = useAuth();
     const location = useLocation();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
     const [expandedSections, setExpandedSections] = useState({
         collecte: true,
         gestionSR: true,
@@ -197,7 +203,7 @@ const UniteSidebar = () => {
                     </div>
                 </div>
                 <button
-                    onClick={logout}
+                    onClick={handleLogout}
                     className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-rose-500 hover:text-white transition-all group"
                 >
                     <LogOut className="w-5 h-5 group-hover:rotate-12 transition-transform" strokeWidth={2} />

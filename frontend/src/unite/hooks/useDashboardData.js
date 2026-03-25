@@ -32,7 +32,7 @@ const useDashboardData = (filters) => {
             const [collecteRes, coutsRes, pointsNoirsRes, srRes] = await Promise.allSettled([
                 axios.get('/api/v1/unite/consolidated/U2CollecteStatique', { params }),
                 axios.get('/api/v1/unite/consolidated/U2CoutsCentres', { params }),
-                axios.get('/api/v1/unite/consolidated/U2PointsNoirs', { params }),
+                axios.get('/api/v1/unite/consolidated/U2PointNoir', { params }),
                 axios.get('/api/v1/unite/consolidated/U2SrStatique', { params })
             ]);
 

@@ -139,7 +139,7 @@ class FraisSrController extends Controller
             return $this->success(null, 'Frais SR enregistrés avec succès.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->error('Erreur lors de l\'enregistrement : ' . $e->getMessage(), 500);
+            return $this->error('Erreur lors de l\'enregistrement : ' . $e->getMessage(), [], 500);
         }
     }
 }

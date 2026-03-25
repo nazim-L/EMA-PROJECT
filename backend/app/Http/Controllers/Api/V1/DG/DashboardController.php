@@ -74,7 +74,7 @@ class DashboardController extends Controller
             ->whereIn('status', ['validated', 'signed'])->sum('volume_collecte_m3');
 
         // Dynamic aggregation for Costs
-        $costs = U2CoutsFraisCentre::whereMonth('date_reference', $month)->whereYear('date_reference', $year)
+        $costs = U2CoutsFraisCentre::where('month', $month)->where('year', $year)
             ->whereIn('status', ['validated', 'signed'])->sum('total_general_da')
             + U2CoutsFraisSr::where('month', $month)->where('year', $year)->sum('total_general_da')
             + U2CoutsFraisStep::where('month', $month)->where('year', $year)->sum('total_da');

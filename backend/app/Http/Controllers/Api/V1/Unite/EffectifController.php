@@ -19,7 +19,7 @@ class EffectifController extends Controller
     {
         $unite = $request->user()->unite;
         if (!$unite) {
-            return $this->error('Unité non trouvée pour cet utilisateur.', 404);
+            return $this->error('Unité non trouvée pour cet utilisateur.', [], 404);
         }
 
         $month = $request->query('month', date('n'));

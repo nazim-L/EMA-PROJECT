@@ -39,7 +39,7 @@ class U2MoyenMaterielController extends Controller
     {
         $unite = $request->user()->unite;
         if (!$unite) {
-            return $this->error('Unité non trouvée.', 404);
+            return $this->error('Unité non trouvée.', [], 404);
         }
 
         $month = $request->query('month', date('n'));
@@ -78,7 +78,7 @@ class U2MoyenMaterielController extends Controller
     {
         $unite = $request->user()->unite;
         if (!$unite) {
-            return $this->error('Unité non trouvée.', 404);
+            return $this->error('Unité non trouvée.', [], 404);
         }
 
         $validated = $request->validate([
@@ -122,7 +122,7 @@ class U2MoyenMaterielController extends Controller
             return $this->success(null, 'Moyens matériels enregistrés avec succès.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return $this->error('Erreur lors de l\'enregistrement : ' . $e->getMessage(), 500);
+            return $this->error('Erreur lors de l\'enregistrement : ' . $e->getMessage(), [], 500);
         }
     }
 }

@@ -23,6 +23,12 @@ import DgRoutes from './dg/routes';
 import { Login } from './pages';
 import { useAuth } from './auth/AuthProvider';
 
+// Admin Level 0 Components
+import AdminLayout from './admin/layouts/AdminLayout';
+import AdminDashboard from './admin/pages/AdminDashboard';
+import EMAStructure from './admin/pages/EMAStructure';
+import UsersManagementSimple from './admin/pages/UsersManagementSimple';
+
 const RootRedirect = () => {
   const { user, loading } = useAuth();
 
@@ -32,6 +38,7 @@ const RootRedirect = () => {
   const role = user?.role?.slug || user?.role?.name;
 
   if (role === 'dg_admin') return <Navigate to="/dg/dashboard" replace />;
+  if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
   if (role === 'zone_admin') return <Navigate to="/zone/dashboard" replace />;
   if (role === 'unite_admin') return <Navigate to="/unite/dashboard" replace />;
   if (role === 'centre_sr_admin' || role === 'centre_sr_user') return <Navigate to="/centre-sr/dashboard" replace />;
@@ -93,6 +100,24 @@ function App() {
           {/* Module Niveau DG (L4) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dg/*" element={<DgRoutes />} />
+          </Route>
+
+          {/* Module Admin (Level 0) */}
+          <Route element={<ProtectedRoute />}>
+             <Route element={<AdminLayout />}>
+                <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+                <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                <Route path="/admin/structure" element={<EMAStructure />} />
+                <Route path="/admin/users-management" element={<UsersManagementSimple />} />
+                
+                {/* Fallbacks / Redirects for old paths if any */}
+                <Route path="/admin/users" element={<Navigate to="/admin/users-management" replace />} />
+                <Route path="/admin/zones" element={<Navigate to="/admin/structure" replace />} />
+                <Route path="/admin/unites" element={<Navigate to="/admin/structure" replace />} />
+                <Route path="/admin/centres" element={<Navigate to="/admin/structure" replace />} />
+                <Route path="/admin/centres-sr" element={<Navigate to="/admin/structure" replace />} />
+                <Route path="/admin/assignments" element={<Navigate to="/admin/users-management" replace />} />
+             </Route>
           </Route>
 
         </Routes>

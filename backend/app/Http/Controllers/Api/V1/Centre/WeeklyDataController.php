@@ -103,6 +103,9 @@ class WeeklyDataController extends Controller
     public function submit(Request $request, $weeklyId)
     {
         $user = Auth::user();
+        if (!$user instanceof \App\Models\User) {
+            return $this->error('Utilisateur non authentifié ou type invalide.', [], 401);
+        }
         
         // Verify ownership
         $weekly = \App\Models\CentreWeekly::where('id', $weeklyId)

@@ -8,6 +8,7 @@ use App\Models\DgBilanStatus;
 use App\Models\Zone;
 use App\Models\ZoneBilanStatus;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class BilanController extends Controller
 {

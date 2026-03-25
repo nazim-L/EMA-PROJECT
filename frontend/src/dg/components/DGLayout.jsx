@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
 import { 
     LayoutDashboard, 
@@ -46,7 +46,13 @@ const LiveClock = () => {
 const DGLayout = () => {
     const { user, logout } = useAuth();
     const location = useLocation();
+    const navigate = useNavigate();
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
 
     const NAVIGATION = [
         { name: 'Dashboard', path: '/dg/dashboard', icon: LayoutDashboard },
@@ -100,7 +106,7 @@ const DGLayout = () => {
 
                 <div className="p-4 border-t border-white/10 relative z-10">
                     <button 
-                        onClick={logout}
+                        onClick={handleLogout}
                         className="flex items-center gap-4 w-full p-4 rounded-2xl text-white/90 hover:bg-rose-500/20 hover:text-white transition-all duration-300 group border border-transparent hover:border-rose-500/30"
                     >
                         <LogOut className="w-6 h-6 group-hover:translate-x-1 transition-transform" />

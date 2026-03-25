@@ -1,0 +1,11 @@
+Table: daily_interventions
+id, daily_id, nb_reclamations_total, nature_reclamations, nb_reclamations_traitees, nb_reclamations_non_traitees, nb_obstructions, nb_debordements, nb_obstructions_traitees, nb_debordements_traitees, nb_interventions_preventives, nb_interventions_curatives, lineaire_gere_km, lineaire_reseau_cure_ml, taux_curage, nb_regards_cures, nb_avaloirs_cures, caniveaux_cures_ml, volume_collecte_m3, dechets_evacues_m3, dechets_preventives_m3, dechets_curatives_m3, created_at, updated_at
+
+Table: u2_collecte_daily
+id, unite_id, centre_id, commune_id, source_level, source_table, source_id, date_reference, nb_reclamations_total, nb_reclamations_traitees, nb_reclamations_non_traitees, nature_reclamations, nb_obstructions, nb_debordements, nb_obstructions_traitees, nb_debordements_traitees, nb_interventions_preventives, nb_interventions_curatives, volume_collecte_m3, dechets_evacues_m3, lineaire_reseau_cure_ml, taux_curage, nb_regards_cures, nb_avaloirs_cures, caniveaux_cures_ml, lineaire_gere_km, dechets_preventives_m3, dechets_curatives_m3, status, validated_by, validated_at, rejection_reason, signature_token, created_at, updated_at
+
+Table: daily_travaux
+id, daily_id, pose_conduites_ml, regards_realises, branchements_realises, nature_prestation, organisme, montant, created_at, updated_at
+
+Table: u2_travaux_daily (NOT FOUND)
+

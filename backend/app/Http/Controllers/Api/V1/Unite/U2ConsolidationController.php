@@ -174,6 +174,20 @@ class U2ConsolidationController extends Controller
             $query->where($tableName . '.status', $request->status);
         }
 
+        // Nature filter (for Points Noirs)
+        if ($request->has('nature') && $request->nature !== 'all' && $request->nature !== '') {
+            if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'nature')) {
+                $query->where($tableName . '.nature', $request->nature);
+            }
+        }
+
+        // Commune filter (by name or id)
+        if ($request->has('commune') && $request->commune !== 'all' && $request->commune !== '') {
+            if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'commune_id')) {
+                $query->where($tableName . '.commune_id', $request->commune);
+            }
+        }
+
         if ($request->has('search') && $request->search !== '') {
             $searchTerm = '%' . $request->search . '%';
             $query->where(function($q) use ($searchTerm, $tableName, $modelClass) {
@@ -209,6 +223,8 @@ class U2ConsolidationController extends Controller
                     $query->where($tableName . '.week_start', $request->date);
                 } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_arret')) {
                     $query->where($tableName . '.date_arret', $request->date);
+                } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_debut')) {
+                    $query->where($tableName . '.date_debut', $request->date);
                 }
             } 
             
@@ -218,6 +234,8 @@ class U2ConsolidationController extends Controller
                     $query->where($tableName . '.year', $year);
                 } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date')) {
                     $query->whereYear($tableName . '.date', $year);
+                } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_debut')) {
+                    $query->whereYear($tableName . '.date_debut', $year);
                 }
                 
                 if ($request->has('month') && $request->month !== 'all' && $request->month !== '') {
@@ -228,6 +246,8 @@ class U2ConsolidationController extends Controller
                         $query->whereMonth($tableName . '.date', $month);
                     } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_reference')) {
                         $query->whereMonth($tableName . '.date_reference', $month);
+                    } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_debut')) {
+                        $query->whereMonth($tableName . '.date_debut', $month);
                     }
                 }
             }

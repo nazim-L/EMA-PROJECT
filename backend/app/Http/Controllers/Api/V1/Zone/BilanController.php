@@ -38,7 +38,7 @@ class BilanController extends Controller
         // Critical tables that must be signed before submission to DG
         $criticalTables = [
             'u2_collecte_daily',
-            'u2_couts_frais_centre',
+            'u2_couts_frais_centres',
             'u2_couts_frais_sr',
             'u2_couts_frais_step',
             'u2_sr_exploitation',
@@ -46,12 +46,18 @@ class BilanController extends Controller
         ];
 
         foreach ($criticalTables as $table) {
-            $unsigned = DB::table($table)
-                ->whereIn('unite_id', $uniteIds)
-                ->where('month', $month)
-                ->where('year', $year)
-                ->whereNotIn('status', ['signed', 'validated']) // In some cases, validated by Unit is sufficient before Zone sign-off
-                ->count();
+            $query = DB::table($table)->whereIn('unite_id', $uniteIds);
+
+            // Handle tables with different date column names
+            if ($table === 'u2_collecte_daily') {
+                $query->whereMonth('date_reference', $month)->whereYear('date_reference', $year);
+            } elseif ($table === 'u2_points_noirs') {
+                $query->whereMonth('date_debut', $month)->whereYear('date_debut', $year);
+            } else {
+                $query->where('month', $month)->where('year', $year);
+            }
+
+            $unsigned = $query->whereNotIn('status', ['signed', 'validated'])->count();
             
             if ($unsigned > 0) {
                 $tableName = str_replace(['u2_', '_'], ['', ' '], $table);
@@ -65,8 +71,8 @@ class BilanController extends Controller
         // Verify if all units have AT LEAST some data
         $signedRecordsCount = DB::table('u2_collecte_daily')
             ->whereIn('unite_id', $uniteIds)
-            ->where('month', $month)
-            ->where('year', $year)
+            ->whereMonth('date_reference', $month)
+            ->whereYear('date_reference', $year)
             ->where('status', 'signed')
             ->count();
 

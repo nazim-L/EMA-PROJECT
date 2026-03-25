@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('zone_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('unite_id')->nullable()->constrained()->onDelete('cascade');
             $table->foreignId('centre_id')->nullable()->constrained()->onDelete('cascade');
-            $table->foreignId('centre_sr_id')->nullable()->constrained()->onDelete('cascade');
+            $table->foreignId('centre_sr_id')->nullable()->constrained('centre_sr')->onDelete('cascade');
             $table->timestamps();
         });
     }

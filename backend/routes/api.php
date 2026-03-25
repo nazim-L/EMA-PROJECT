@@ -19,6 +19,12 @@ use App\Http\Controllers\Api\V1\CentreSr\MonthlyReportController;
 use App\Http\Controllers\Api\V1\CentreSr\ShutdownController;
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Admin\AdminZoneController;
+use App\Http\Controllers\Api\V1\Admin\AdminUniteController;
+use App\Http\Controllers\Api\V1\Admin\AdminCentreController;
+use App\Http\Controllers\Api\V1\Admin\AdminCentreSrController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserController;
+use App\Http\Controllers\Api\V1\Admin\AdminAssignmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -112,5 +118,33 @@ Route::prefix('v1/centre-sr')->middleware(['auth:sanctum'])->group(function () {
     Route::get('/shutdowns', [ShutdownController::class, 'index']);
     Route::post('/shutdowns', [ShutdownController::class, 'store']); // Déclarer un arrêt
     Route::put('/shutdowns/{id}/close', [ShutdownController::class, 'close']); // Clôturer (Remise en service)
+});
+
+// ==========================================
+// ADMIN PLATFORM (LEVEL 0) - Systems Management
+// ==========================================
+Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::apiResource('zones', AdminZoneController::class);
+    Route::apiResource('unites', AdminUniteController::class);
+    Route::apiResource('centres', AdminCentreController::class);
+    Route::apiResource('centres-sr', AdminCentreSrController::class);
+    Route::apiResource('users', AdminUserController::class);
+    
+    // Custom Assignments / Scopes
+    Route::get('assignments', [AdminAssignmentController::class, 'index']);
+    Route::post('assignments', [AdminAssignmentController::class, 'assignScope']);
+    Route::delete('assignments/{userScope}', [AdminAssignmentController::class, 'removeScope']);
+    Route::get('users/{user}/scopes', [AdminAssignmentController::class, 'getUserScopes']);
+
+    // Stats for Dashboard
+    Route::get('dashboard/stats', function () {
+        return response()->json([
+            'zones' => \App\Models\Zone::count(),
+            'unites' => \App\Models\Unite::count(),
+            'centres' => \App\Models\Centre::count(),
+            'centres_sr' => \App\Models\CentreSr::count(),
+            'users' => \App\Models\User::count(),
+        ]);
+    });
 });
 

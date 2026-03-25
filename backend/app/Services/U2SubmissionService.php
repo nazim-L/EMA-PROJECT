@@ -24,6 +24,7 @@ class U2SubmissionService
         \App\Models\SrExploitation::class => \App\Models\Unite\U2SrExploitation::class,
         \App\Models\SrShutdown::class => \App\Models\Unite\U2SrArret::class,
         \App\Models\SrHighlight::class => \App\Models\Unite\U2SrHighlight::class,
+        \App\Models\SrCost::class => \App\Models\Unite\U2CoutsFraisSr::class,
         \App\Models\CentreCommuneDaily::class => \App\Models\Unite\U2CollecteDaily::class,
         \App\Models\CentreWeekly::class => \App\Models\Unite\U2WeeklyPreventive::class,
         \App\Models\DailyFrais::class => \App\Models\Unite\U2CoutsFraisCentre::class,
@@ -54,10 +55,9 @@ class U2SubmissionService
             return;
         }
 
-        // Prepare context for duplicate check / Aggregation
-        $context = [
+        // Prepare base context for duplicate check / Aggregation
+        $lookupContext = [
             'unite_id' => $uniteId,
-            'centre_id' => $centreId,
             'source_level' => $sourceLevel,
             'source_table' => $record->getTable(),
         ];
@@ -66,7 +66,18 @@ class U2SubmissionService
         $isAggregationModel = ($sourceClass === \App\Models\DailyFrais::class);
 
         if (!$isAggregationModel) {
-            $context['source_id'] = $record->id;
+            $lookupContext['source_id'] = $record->id;
+        } else {
+            // Aggregation models REQUIRE centre_id for lookup as multiple centers exist per Unite
+            $lookupContext['centre_id'] = $centreId;
+        }
+
+        // For DailyFrais, we aggregate by Centre and Date instead of tracking a single source_id
+        $isAggregationModel = ($sourceClass === \App\Models\DailyFrais::class);
+
+        if ($isAggregationModel) {
+            // Aggregation models REQUIRE centre_id for lookup as multiple centers exist per Unite
+            $lookupContext['centre_id'] = $centreId;
         }
 
         // Add period fields if they exist in both source and target
@@ -75,29 +86,29 @@ class U2SubmissionService
 
         foreach (['month', 'year', 'week_number'] as $field) {
             if (isset($record->{$field}) && in_array($field, $targetColumns)) {
-                $context[$field] = $record->{$field};
+                $lookupContext[$field] = $record->{$field};
             }
         }
 
         // Add daily reference if available (for daily models) and target has it
         if (in_array('date_reference', $targetColumns)) {
             if (isset($record->daily_id)) {
-                $context['date_reference'] = $record->daily->date ?? null;
+                $lookupContext['date_reference'] = $record->daily->date ?? null;
             } elseif (isset($record->date)) {
-                 $context['date_reference'] = $record->date;
+                 $lookupContext['date_reference'] = $record->date;
             }
         }
 
         // Derive month/year from date_reference if missing but target needs them
-        if (isset($context['date_reference']) && in_array('month', $targetColumns) && in_array('year', $targetColumns)) {
-            if (!isset($context['month']) || !isset($context['year'])) {
-                $dateFull = \Carbon\Carbon::parse($context['date_reference']);
-                $context['month'] = $context['month'] ?? $dateFull->month;
-                $context['year'] = $context['year'] ?? $dateFull->year;
+        if (isset($lookupContext['date_reference']) && in_array('month', $targetColumns) && in_array('year', $targetColumns)) {
+            if (!isset($lookupContext['month']) || !isset($lookupContext['year'])) {
+                $dateFull = \Carbon\Carbon::parse($lookupContext['date_reference']);
+                $lookupContext['month'] = $lookupContext['month'] ?? $dateFull->month;
+                $lookupContext['year'] = $lookupContext['year'] ?? $dateFull->year;
             }
         }
 
-        $existing = $targetClass::where($context)->first();
+        $existing = $targetClass::where($lookupContext)->first();
 
         // If it's an aggregation model, we calculate sums across all records for this centre/date
         if ($isAggregationModel) {
@@ -109,7 +120,7 @@ class U2SubmissionService
 
             // Get all Level 1 records for this Center and Date
             // We need to join with daily table or use daily_id if it's DailyFrais
-            $dateRef = $context['date_reference'];
+            $dateRef = $lookupContext['date_reference'];
             $allL1Records = \App\Models\DailyFrais::whereHas('daily', function($q) use ($centreId, $dateRef) {
                 $q->where('centre_id', $centreId)->where('date', $dateRef);
             })->get();
@@ -128,7 +139,8 @@ class U2SubmissionService
                 return;
             } else {
                 // Create new with aggregated sums
-                $finalData = array_merge($context, $sumData, [
+                $finalData = array_merge($lookupContext, $sumData, [
+                    'centre_id' => $centreId,
                     'status' => 'submitted',
                     'commune_id' => $communeId, // Use the commune of the current trigger
                 ]);
@@ -147,7 +159,11 @@ class U2SubmissionService
                       $updateData['rejection_reason'], $updateData['signature_token']);
 
                 // Add metadata resolution for updates
-                $updateData['centre_id'] = $centreId;
+                if ($sourceLevel === 'centre') {
+                    $updateData['centre_id'] = $centreId;
+                } else {
+                    $updateData['centre_sr_id'] = $centreId;
+                }
                 $updateData['commune_id'] = $communeId;
                 $updateData['unite_id'] = $uniteId;
                 $updateData['status'] = 'submitted'; // Reset to submitted upon update
@@ -178,12 +194,16 @@ class U2SubmissionService
         // Prepare data for L2
         $data = $record->toArray();
 
-        // --- Special handling for Daily (Interventions/Travaux/Frais) ---
         if ($sourceClass === \App\Models\DailyInterventions::class || 
             $sourceClass === \App\Models\DailyTravaux::class ||
             $sourceClass === \App\Models\DailyFrais::class) {
             $data['date_reference'] = $record->daily->date ?? ($record->date ?? null);
             
+            if ($sourceClass === \App\Models\DailyInterventions::class) {
+                // Mapping ensured by toArray() as field names match exactly between L1 and L2 migrations
+                // volume_collecte_m3, lineaire_reseau_cure_ml, dechets_evacues_m3
+            }
+
             if ($sourceClass === \App\Models\DailyTravaux::class && isset($record->montant)) {
                 $data['montant_ht'] = $record->montant;
             }
@@ -216,6 +236,10 @@ class U2SubmissionService
         // --- Special handling for Points Noirs ---
         if ($sourceClass === \App\Models\PointNoir::class) {
             $data['commune'] = $record->commune?->name ?? 'N/A';
+            // Normalize date_debut from ISO 8601 to MySQL Y-m-d format
+            if (!empty($data['date_debut'])) {
+                $data['date_debut'] = \Carbon\Carbon::parse($data['date_debut'])->format('Y-m-d');
+            }
         }
 
         // Special handling for SR: Map pumps to p1-p4 fields
@@ -292,12 +316,40 @@ class U2SubmissionService
             );
         }
 
+        // --- Special handling for SR Costs ---
+        if ($sourceClass === \App\Models\SrCost::class) {
+            $data['sr_name'] = $record->sr->name ?? 'N/A';
+            $data['frais_energie'] = $record->cost_energy_da;
+            $data['achats_pdr'] = $record->cost_spare_parts_da;
+            $data['achats_petit_equipement'] = $record->cost_small_equipment_da;
+            $data['achats_materiels_outillages'] = $record->cost_tools_equipment_da;
+            $data['prestations_exterieures'] = $record->cost_external_repairs_da;
+            $data['carburants_lubrifiants'] = $record->cost_fuel_lubricants_da;
+            $data['epi'] = $record->cost_epi_da;
+            $data['quincaillerie'] = $record->cost_hardware_tools_da;
+            $data['total_general_da'] = $record->total_cost;
+
+            unset(
+                $data['sr_id'], $data['submission_date'],
+                $data['cost_energy_da'], $data['cost_maintenance_da'], $data['cost_other_da'],
+                $data['cost_spare_parts_da'], $data['cost_small_equipment_da'], $data['cost_tools_equipment_da'],
+                $data['cost_external_repairs_da'], $data['cost_fuel_lubricants_da'], $data['cost_epi_da'],
+                $data['cost_hardware_tools_da']
+            );
+        }
+
         unset($data['id'], $data['created_at'], $data['updated_at']);
 
+        // Final tracking metadata that should always be present
+        $tracking = [];
+        if ($sourceLevel === 'centre') {
+            $tracking['centre_id'] = $centreId;
+        } elseif ($sourceLevel === 'centre_sr') {
+            $tracking['centre_sr_id'] = $centreId;
+        }
+
         // Merge Metadata
-        $finalData = array_merge($data, $context, [
-            'unite_id' => $uniteId,
-            'centre_id' => $centreId,
+        $finalData = array_merge($data, $lookupContext, $tracking, [
             'commune_id' => $communeId,
             'status' => 'submitted',
             'validated_by' => null,

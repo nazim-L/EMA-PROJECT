@@ -336,8 +336,13 @@ export default function ZoneBilanExplorer() {
             const res = await getZoneBilan(month, year);
             setData(res.data);
         } catch (err) {
-            console.error(err);
-            setError('Erreur lors du chargement des données de la Zone.');
+            if (err.response && err.response.status === 404) {
+                // No active units/data for this zone
+                setData(null);
+            } else {
+                console.error(err);
+                setError('Erreur lors du chargement des données de la Zone.');
+            }
         } finally {
             setLoading(false);
         }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import {
     Building2,
@@ -159,6 +159,12 @@ const NotificationsPanel = () => {
 const CentreLayout = () => {
     const { user, logout } = useAuth();
     const location = useLocation();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
 
     const menuItems = [
         { path: '/dashboard', label: 'T. de Bord', icon: LayoutDashboard },
@@ -209,7 +215,7 @@ const CentreLayout = () => {
 
                 <div className="p-6 border-t border-white/10 bg-black/10">
                     <button
-                        onClick={logout}
+                        onClick={handleLogout}
                         className="flex items-center gap-4 w-full px-5 py-4 rounded-2xl text-white/80 hover:bg-ona-red hover:text-white font-black transition-all duration-300 group uppercase text-xs tracking-widest"
                     >
                         <LogOut className="w-5 h-5 text-white/60 group-hover:text-white" strokeWidth={2.5} />

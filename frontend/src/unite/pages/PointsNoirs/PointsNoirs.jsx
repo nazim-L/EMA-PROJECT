@@ -17,7 +17,7 @@ import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 const PointsNoirs = () => {
     const { isRecordLocked, canModifyRecord } = useUnite();
-    const { data, loading, error, fetchData, clearError } = useU2Api('U2PointsNoirs');
+    const { data, loading, error, fetchData, clearError } = useU2Api('U2PointNoir');
     const [selectedRecord, setSelectedRecord] = useState(null);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'map'
     const [formData, setFormData] = useState({});
@@ -302,7 +302,7 @@ const PointsNoirs = () => {
                                 record={selectedRecord}
                                 onClose={() => setSelectedRecord(null)}
                                 onStatusChange={handleStatusChange}
-                                model="U2PointsNoirs"
+                                model="U2PointNoir"
                                 isLocked={isLocked}
                             >
                                 <div className="space-y-6">

@@ -34,7 +34,11 @@ class U2SignatureController extends Controller
             $this->authorize('sign', $record);
 
             // 2. Delegate to Service
-            $signedRecord = $this->signatureService->sign($record, auth()->user());
+            $user = auth()->user();
+            if (!$user instanceof \App\Models\User) {
+                return response()->json(['success' => false, 'message' => 'Utilisateur non authentifié.'], 401);
+            }
+            $signedRecord = $this->signatureService->sign($record, $user);
 
             return response()->json([
                 'success' => true,

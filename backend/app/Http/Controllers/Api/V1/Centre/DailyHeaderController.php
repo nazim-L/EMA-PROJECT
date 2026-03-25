@@ -80,6 +80,9 @@ class DailyHeaderController extends Controller
     public function submit($id)
     {
         $user = Auth::user();
+        if (!$user instanceof \App\Models\User) {
+            return $this->error('Utilisateur non authentifié ou type invalide.', [], 401);
+        }
         
         // Find and verify ownership
         $daily = CentreCommuneDaily::findOrFail($id);

@@ -71,7 +71,7 @@ class CentreCommuneController extends Controller
             $commune->delete();
             return $this->success(null, 'Commune supprimée avec succès');
         } catch (\Exception $e) {
-            return $this->error('Impossible de supprimer cette commune car elle possède des données liées.', 409);
+            return $this->error('Impossible de supprimer cette commune car elle possède des données liées.', [], 409);
         }
     }
 }
