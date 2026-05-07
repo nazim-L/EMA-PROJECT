@@ -292,21 +292,25 @@ const DGZonesExplorer = () => {
 
                 {/* RIGHT: MAP FOR STRATÉGIE */}
                 <div className="xl:col-span-6">
-                    <div className="w-full bg-white rounded-[2.5rem] p-4 border border-slate-100 shadow-[0_15px_40px_rgba(15,23,42,0.04)] h-[500px] xl:h-full flex flex-col overflow-hidden relative group min-h-[600px]">
-                        <div className="absolute top-8 left-8 z-20 pointer-events-none">
-                            <h2 className="text-2xl font-black text-slate-800 tracking-tighter flex items-center gap-3 drop-shadow-md">
-                                <div className="p-2.5 bg-slate-900 text-white rounded-xl shadow-lg border border-slate-700 backdrop-blur-md">
-                                    <MapIcon className="w-5 h-5" />
-                                </div>
-                                Stratégie Nationale
-                            </h2>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-2 bg-white/90 backdrop-blur-xl px-4 py-1.5 rounded-full w-max border border-slate-200 shadow-sm flex items-center gap-2">
+                    <div className="w-full bg-white rounded-[2.5rem] p-6 border border-slate-100 shadow-[0_15px_40px_rgba(15,23,42,0.04)] h-[500px] xl:h-full flex flex-col overflow-hidden relative group min-h-[600px]">
+                        {/* Title section - outside the map */}
+                        <div className="mb-4 flex items-center justify-between">
+                            <div>
+                                <h2 className="text-xl font-black text-slate-800 tracking-tighter flex items-center gap-3">
+                                    <div className="p-2.5 bg-slate-900 text-white rounded-xl shadow-lg border border-slate-700">
+                                        <MapIcon className="w-5 h-5" />
+                                    </div>
+                                    Stratégie Nationale
+                                </h2>
+                            </div>
+                            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest bg-white/90 backdrop-blur-xl px-4 py-1.5 rounded-full w-max border border-slate-200 shadow-sm flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse bg-opacity-80"></span>
                                 Carte Active En Temps Réel
                             </p>
                         </div>
 
-                        <div className="w-full h-full rounded-[2rem] overflow-hidden shadow-inner border-[4px] border-slate-50 relative z-10 bg-slate-100">
+                        {/* Map container - takes remaining space */}
+                        <div className="w-full flex-1 rounded-[2rem] overflow-hidden shadow-inner border-[4px] border-slate-50 relative bg-slate-100">
                             {loading ? (
                                 <div className="w-full h-full flex items-center justify-center">
                                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0055A4]"></div>

@@ -28,6 +28,7 @@ Route::prefix('unite')->middleware(['auth:sanctum', 'role:admin_centre,unite_adm
     Route::post('entry/sr-exploitation', [U2EntryController::class, 'storeSrExploitation']);
     Route::post('entry/sr-arret',        [U2EntryController::class, 'storeSrArret']);
     Route::post('entry/sr-highlights',   [U2EntryController::class, 'storeSrHighlights']);
+    Route::post('entry/diagnostic',      [U2EntryController::class, 'storeDiagnostic']);
     Route::post('entry/maintenance',            [U2EntryController::class, 'storeMaintenance']);
     Route::post('entry/maintenance-reparation', [U2EntryController::class, 'storeReparation']);
     Route::post('entry/maintenance-pieces',     [U2EntryController::class, 'storePieces']);

@@ -49,11 +49,19 @@ class U2CoutsFraisCentre extends U2BaseModel
         'total_general_da' => 'float'
     ];
 
+    /**
+     * Get the Centre associated with these costs
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function centre()
     {
         return $this->belongsTo(\App\Models\Centre::class, 'centre_id');
     }
 
+    /**
+     * Boot function for the model
+     * Automatically calculates total_general_da before saving
+     */
     protected static function boot()
     {
         parent::boot();

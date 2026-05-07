@@ -12,11 +12,20 @@ use Illuminate\Support\Facades\DB;
 
 class AdminZoneController extends Controller
 {
+    /**
+     * List all operational zones with associated unit counts
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function index()
     {
         return response()->json(Zone::withCount('unites')->get());
     }
 
+    /**
+     * Create a new Zone and optionally an administrative user for it
+     * @param Request $request Zone data and optional admin user credentials
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -57,11 +66,22 @@ class AdminZoneController extends Controller
         });
     }
 
+    /**
+     * Retrieve details of a specific Zone including its Units
+     * @param Zone $zone
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function show(Zone $zone)
     {
         return response()->json($zone->load('unites'));
     }
 
+    /**
+     * Update Zone metadata
+     * @param Request $request Updated zone data
+     * @param Zone $zone
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function update(Request $request, Zone $zone)
     {
         $validated = $request->validate([
@@ -76,6 +96,11 @@ class AdminZoneController extends Controller
         return response()->json($zone);
     }
 
+    /**
+     * Delete a Zone if it has no dependent Units
+     * @param Zone $zone
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function destroy(Zone $zone)
     {
         // Check for dependencies

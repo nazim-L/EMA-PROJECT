@@ -56,9 +56,8 @@ const CoutsCentres = () => {
     // Table Grouping (Headers)
     const groups = [
         { label: 'Centre-Période', colspan: 2, className: 'bg-slate-200/80 text-slate-800' },
-        { label: '1 : Frais du personnel (salaires et charges) en DA', colspan: 3, className: 'bg-emerald-100 text-emerald-800' },
-        { label: '2 : Frais de maintenance matériaux et matériel en DA', colspan: 4, className: 'bg-blue-100 text-blue-800' },
-        { label: '3 : Autres frais d\'exploitation en DA (TTC)', colspan: 4, className: 'bg-amber-100 text-amber-800' },
+        { label: '1 : Frais de maintenance matériaux et matériel en DA', colspan: 4, className: 'bg-blue-100 text-blue-800' },
+        { label: '2 : Autres frais d\'exploitation en DA (TTC)', colspan: 4, className: 'bg-amber-100 text-amber-800' },
         { label: 'TOTAL', colspan: 1, className: 'bg-slate-800 text-white font-bold' },
     ];
 
@@ -66,11 +65,6 @@ const CoutsCentres = () => {
     const columns = [
         { key: 'date_reference', label: 'Date', render: (v) => v ? new Date(v).toLocaleDateString('fr-FR') : 'N/A', className: 'font-medium text-slate-700' },
         { key: 'centre_name', label: 'Centre', className: 'font-bold text-slate-900 border-r border-slate-200' },
-
-        // Personnel
-        { key: 'frais_personnel_cadre', label: 'Cadre', className: 'text-right' },
-        { key: 'frais_personnel_maitrise', label: 'Maîtrise', className: 'text-right' },
-        { key: 'frais_personnel_execution', label: 'Exéc.', className: 'text-right border-r border-slate-300 bg-emerald-50/30' },
 
         // Maintenance
         { key: 'achats_materiels_materiaux', label: 'Matériaux', className: 'text-right' },
@@ -97,7 +91,7 @@ const CoutsCentres = () => {
     return (
         <div className="min-h-screen bg-slate-50/50 pb-20 font-sans">
             {/* Page Header Area - Clean & Spacious */}
-            <div className="bg-white border-b border-slate-200/60 pt-10 pb-10 mb-8 sticky top-0 z-40 shadow-sm">
+            <div className="bg-white border-b border-slate-200/60 pt-10 pb-10 mb-8 shadow-sm">
                 <div className="max-w-[1600px] mx-auto px-6 lg:px-10">
                     <div className="flex flex-col gap-6">
                         {/* Title & Description */}

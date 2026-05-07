@@ -18,6 +18,11 @@ import {
     Table
 } from 'lucide-react';
 
+/**
+ * Page component for entering and managing daily operational data
+ * Includes interventions, works, and expenses for a specific commune and date
+ * @returns {JSX.Element}
+ */
 const DailyDataPage = () => {
     const navigate = useNavigate();
     const { communes, fetchCommunes } = useCommunes();
@@ -48,12 +53,19 @@ const DailyDataPage = () => {
         }
     }, [selectedCommuneId, selectedDate, fetchDailyHeader]);
 
+    /**
+     * Initialize a new daily report header for the selected commune and date
+     */
     const handleCreateHeader = async () => {
         try {
             await createHeader(selectedCommuneId, selectedDate);
         } catch (err) { }
     };
 
+    /**
+     * Submit the daily record for validation, locking it from further edits
+     * @param {number|string} id The header ID to submit
+     */
     const handleSubmitRecord = async (id) => {
         if (window.confirm('Voulez-vous vraiment soumettre ce rapport ? Il sera verrouillé بعد validation.')) {
             try {
@@ -62,6 +74,10 @@ const DailyDataPage = () => {
         }
     };
 
+    /**
+     * Save intervention data for the current daily report
+     * @param {Object} data Interventions form data
+     */
     const handleSaveInterventions = async (data) => {
         if (dailyHeader) {
             try {
@@ -70,6 +86,10 @@ const DailyDataPage = () => {
         }
     };
 
+    /**
+     * Save travaux (works) data for the current daily report
+     * @param {Object} data Travaux form data
+     */
     const handleSaveTravaux = async (data) => {
         if (dailyHeader) {
             try {
@@ -78,6 +98,10 @@ const DailyDataPage = () => {
         }
     };
 
+    /**
+     * Save frais (expenses) data for the current daily report
+     * @param {Object} data Frais form data
+     */
     const handleSaveFrais = async (data) => {
         if (dailyHeader) {
             try {

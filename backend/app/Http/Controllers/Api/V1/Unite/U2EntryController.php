@@ -11,7 +11,9 @@ class U2EntryController extends Controller
     use ApiResponse;
 
     /**
-     * Store a new SR Statique record (Manual entry at Unit level).
+     * Store a new SR Statique record (Manual entry at Unit level)
+     * @param Request $request Technical specifications of the lifting station
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeSrStatique(Request $request)
     {
@@ -35,7 +37,7 @@ class U2EntryController extends Controller
         ]);
 
         $validated['unite_id']    = auth()->user()->unite_id;
-        $validated['source_level'] = 'manual';
+        $validated['source_level'] = 'centre_sr';
         $validated['source_table'] = 'manual';
         $validated['source_id']   = 0;
         $validated['status']      = 'draft';
@@ -46,8 +48,9 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store a new SR Diagnostic.
-     * POST /api/v1/unite/entry/diagnostic
+     * Store a new SR Diagnostic report
+     * @param Request $request Diagnostic data including equipment state
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeDiagnostic(Request $request)
     {
@@ -73,8 +76,9 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store a new Maintenance Bilan.
-     * POST /api/v1/unite/entry/maintenance
+     * Store a new Maintenance Bilan record for STEP or SR
+     * @param Request $request Intervention details and costs
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeMaintenance(Request $request)
     {
@@ -100,8 +104,9 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store a new SR Exploitation record.
-     * POST /api/v1/unite/entry/sr-exploitation
+     * Store a new SR Exploitation record (Volumes and Energy)
+     * @param Request $request Daily or monthly exploitation data
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeSrExploitation(Request $request)
     {
@@ -129,7 +134,7 @@ class U2EntryController extends Controller
 
         $validated['u2_sr_statique_id'] = $statique?->id;
         $validated['unite_id']          = $uniteId;
-        $validated['source_level']      = 'manual';
+        $validated['source_level']      = 'centre_sr';
         $validated['source_id']         = 0;
         $validated['status']            = 'draft';
 
@@ -139,8 +144,9 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store a new SR Arrêt (Shutdown) record.
-     * POST /api/v1/unite/entry/sr-arret
+     * Store a new SR Shutdown (Arrêt) record
+     * @param Request $request Shutdown reasons and impact
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeSrArret(Request $request)
     {
@@ -156,7 +162,7 @@ class U2EntryController extends Controller
         $statique = \App\Models\Unite\U2SrStatique::findOrFail($validated['u2_sr_statique_id']);
 
         $validated['unite_id']     = auth()->user()->unite_id;
-        $validated['source_level'] = 'manual';
+        $validated['source_level'] = 'centre_sr';
         $validated['source_id']    = 0;
         $validated['nom_sr']       = $statique->nom_sr;
         $validated['localisation'] = $statique->localisation;
@@ -168,8 +174,9 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store SR Highlights (Faits Marquants).
-     * POST /api/v1/unite/entry/sr-highlights
+     * Store SR Highlights (Faits Marquants) such as transfers or declassifications
+     * @param Request $request Array of highlighted events
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeSrHighlights(Request $request)
     {
@@ -192,7 +199,7 @@ class U2EntryController extends Controller
         }
 
         $validated['unite_id']     = auth()->user()->unite_id;
-        $validated['source_level'] = 'manual';
+        $validated['source_level'] = 'centre';
         $validated['source_id']    = 0;
         $validated['source_table'] = 'u2_sr_highlights';
         $validated['status']       = 'draft';
@@ -203,8 +210,9 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store a new STEP Energy Consumption record.
-     * POST /api/v1/unite/entry/energie-step
+     * Store a new STEP Energy Consumption record with technical ratios
+     * @param Request $request Energy metrics (PMD, Active, Reactive)
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeEnergieStep(Request $request)
     {
@@ -241,8 +249,9 @@ class U2EntryController extends Controller
     }
 
     /**
-     * Store a new SR Energy Consumption record.
-     * POST /api/v1/unite/entry/energie-sr
+     * Store a new SR Energy Consumption record with technical ratios
+     * @param Request $request Energy metrics and invoice data
+     * @return \Illuminate\Http\JsonResponse
      */
     public function storeEnergieSr(Request $request)
     {

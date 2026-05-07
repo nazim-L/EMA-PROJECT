@@ -123,11 +123,11 @@ const SrDiagnosticForm = ({ formData, setFormData, isLocked, stations = [] }) =>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* Ouvrage Dropdown */}
+                    {/* Ouvrage Dropdown (Now labeled Équipement) */}
                     <div className="space-y-3">
                         <label className="text-xs font-black text-slate-500 uppercase tracking-wider ml-1 flex items-center gap-2">
                             <Wrench size={14} className="text-blue-500" />
-                            Ouvrage *
+                            Équipement *
                         </label>
                         <select
                             className={inputClass('blue')}
@@ -135,18 +135,18 @@ const SrDiagnosticForm = ({ formData, setFormData, isLocked, stations = [] }) =>
                             onChange={e => handleChange('ouvrage', e.target.value)}
                             disabled={isLocked}
                         >
-                            <option value="">— Type d'ouvrage —</option>
+                            <option value="">— Type d'équipement —</option>
                             {OUVRAGES.map(o => (
                                 <option key={o} value={o}>{o}</option>
                             ))}
                         </select>
                     </div>
 
-                    {/* Équipement */}
+                    {/* Équipement Input (Now labeled Ouvrage) */}
                     <div className="space-y-3">
                         <label className="text-xs font-black text-slate-500 uppercase tracking-wider ml-1 flex items-center gap-2">
                             <Package size={14} className="text-blue-500" />
-                            Équipement *
+                            Ouvrage *
                         </label>
                         <input
                             type="text"

@@ -14,16 +14,17 @@ class U2SignatureController extends Controller
 {
     protected U2SignatureService $signatureService;
 
+    /**
+     * U2SignatureController constructor
+     * @param U2SignatureService $signatureService Service to handle the digital signing logic
+     */
     public function __construct(U2SignatureService $signatureService)
-    {
-        $this->signatureService = $signatureService;
-    }
 
     /**
-     * Digitally sign and lock a Level 2 record.
-     * 
+     * Digitally sign and lock a Level 2 record for final submission
      * @param string $model PascalCase model name in App\Models\Unite
-     * @param int $id
+     * @param int $id The record ID to sign
+     * @return JsonResponse Status and signature token
      */
     public function sign(string $model, int $id): JsonResponse
     {
@@ -65,7 +66,11 @@ class U2SignatureController extends Controller
     }
 
     /**
-     * Dynamic model resolution.
+     * Resolve the model class dynamically based on the string name
+     * @param string $modelName Short name of the model
+     * @param int $id The record ID
+     * @return mixed Eloquent model instance
+     * @throws ModelNotFoundException
      */
     protected function resolveModel(string $modelName, int $id)
     {

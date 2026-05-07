@@ -54,7 +54,7 @@ class InitialSeeder extends Seeder
         // User 1: Niveau Centre (centretst@gmail.com)
         User::updateOrCreate(['email' => 'centretst@gmail.com'], [
             'name' => 'Admin Centre Test',
-            'password' => Hash::make('password'),
+            'password' => 'password',
             'role_id' => $adminRole->id,
             'centre_id' => $centre->id,
             'is_active' => true
@@ -63,7 +63,7 @@ class InitialSeeder extends Seeder
         // User 2: Centre SR (centresrtst@gmail.com) - Explicit Name
         User::updateOrCreate(['email' => 'centresrtst@gmail.com'], [
             'name' => 'Admin SR Test',
-            'password' => Hash::make('password'),
+            'password' => 'password',
             'role_id' => $srAdminRole->id,
             'centre_sr_id' => $centreSr->id,
             'is_active' => true
@@ -72,7 +72,7 @@ class InitialSeeder extends Seeder
         // User 3: Niveau Unité (unitetst@gmail.com)
         User::updateOrCreate(['email' => 'unitetst@gmail.com'], [
             'name' => 'Admin Unité Test',
-            'password' => Hash::make('password'),
+            'password' => 'password',
             'role_id' => $uniteAdminRole->id,
             'unite_id' => $unite->id,
             'is_active' => true
@@ -82,9 +82,19 @@ class InitialSeeder extends Seeder
         $zoneAdminRole = Role::firstOrCreate(['slug' => 'zone_admin'], ['name' => 'Admin Zone']);
         User::updateOrCreate(['email' => 'zonetst@gmail.com'], [
             'name' => 'Directeur Zone Ouest',
-            'password' => Hash::make('password'),
+            'password' => 'password',
             'role_id' => $zoneAdminRole->id,
             'zone_id' => $zone->id,
+            'is_active' => true
+        ]);
+
+        // User 5: Niveau DG (dgtst@gmail.com)
+        $dgAdminRole = Role::firstOrCreate(['slug' => 'dg_admin'], ['name' => 'Admin DG']);
+        User::updateOrCreate(['email' => 'dgtst@gmail.com'], [
+            'name' => 'Directeur Général',
+            'password' => 'password',
+            'role_id' => $dgAdminRole->id,
+            'dg_id' => $dg->id,
             'is_active' => true
         ]);
     }

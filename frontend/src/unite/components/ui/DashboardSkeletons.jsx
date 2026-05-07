@@ -23,15 +23,16 @@ export const KpiCardSkeleton = () => (
 /**
  * Specialized Skeleton for Charts
  */
+const chartHeights = [40, 75, 50, 95, 30, 85, 60, 45];
 export const ChartSkeleton = () => (
     <div className="bg-white rounded-2xl p-6 border-2 border-slate-100 shadow-sm">
         <Skeleton className="h-6 w-48 mb-6" />
         <div className="flex items-end gap-2 h-[250px] px-4">
-            {[...Array(8)].map((_, i) => (
+            {chartHeights.map((h, i) => (
                 <Skeleton
                     key={i}
                     className="flex-1"
-                    style={{ height: `${Math.random() * 80 + 20}%` }}
+                    style={{ height: `${h}%` }}
                 />
             ))}
         </div>

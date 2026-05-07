@@ -11,6 +11,11 @@ import {
     Loader2
 } from 'lucide-react';
 
+/**
+ * Page component for managing municipalities (Communes)
+ * Handles listing, searching, creating, and updating commune records
+ * @returns {JSX.Element}
+ */
 const CommunesPage = () => {
     const { communes, loading, error, fetchCommunes, createCommune, updateCommune, deleteCommune } = useCommunes();
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -21,22 +26,37 @@ const CommunesPage = () => {
         fetchCommunes();
     }, [fetchCommunes]);
 
+    /**
+     * Prepare modal for adding a new commune
+     */
     const handleAdd = () => {
         setEditingCommune(null);
         setIsModalOpen(true);
     };
 
+    /**
+     * Prepare modal for editing an existing commune
+     * @param {Object} commune The commune object to edit
+     */
     const handleEdit = (commune) => {
         setEditingCommune(commune);
         setIsModalOpen(true);
     };
 
+    /**
+     * Trigger commune deletion with confirmation
+     * @param {number|string} id The unique identifier of the commune
+     */
     const handleDelete = async (id) => {
         if (window.confirm('Voulez-vous vraiment supprimer cette commune ?')) {
             await deleteCommune(id);
         }
     };
 
+    /**
+     * Persist commune data (create or update) and close modal
+     * @param {Object} data Form data from the modal
+     */
     const handleSave = async (data) => {
         if (editingCommune) {
             await updateCommune(editingCommune.id, data);
@@ -121,7 +141,7 @@ const CommunesPage = () => {
                                 {filteredCommunes.length} Communes Trouvées
                             </div>
                             <div className="h-4 w-[2px] bg-slate-200"></div>
-                            <p className="text-sm font-bold text-ona-gray italic">Cliquez على "Fiche Technique" pour gérer les infrastructures.</p>
+                            <p className="text-sm font-bold text-ona-gray italic">Cliquez sur "Fiche Technique" pour gérer les infrastructures.</p>
                         </div>
                         <CommuneTable
                             communes={filteredCommunes}

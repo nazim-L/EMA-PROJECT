@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\DgBilanStatus;
 use App\Models\Zone;
+use App\Models\Centre;
+use App\Models\Commune;
 use App\Models\ZoneBilanStatus;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class BilanController extends Controller
 {
@@ -114,6 +117,7 @@ class BilanController extends Controller
             'weekly_curative' => \App\Models\Unite\U2WeeklyCurative::class,
             'weekly_preventive' => \App\Models\Unite\U2WeeklyPreventive::class,
             'sr_fiches' => \App\Models\Unite\U2SrStatique::class,
+            'sr_statique' => \App\Models\Unite\U2SrStatique::class,
         ];
 
         if (!$module || !isset($mapping[$module])) {
@@ -149,6 +153,24 @@ class BilanController extends Controller
             $query->whereHas('unite', function($q) use ($zoneId) {
                 $q->where('zone_id', $zoneId);
             });
+        }
+
+        // Centre / Commune filtering for collecte modules
+        $centreId = $request->get('centre_id');
+        $communeId = $request->get('commune_id');
+        $collecteModules = ['collecte_daily', 'collecte_statique', 'collecte_travaux'];
+
+        if (in_array($module, $collecteModules)) {
+            if ($centreId && $centreId !== 'all') {
+                if (in_array('centre_id', $columns)) {
+                    $query->where('centre_id', (int) $centreId);
+                }
+            }
+            if ($communeId && $communeId !== 'all') {
+                if (in_array('commune_id', $columns)) {
+                    $query->where('commune_id', (int) $communeId);
+                }
+            }
         }
 
         if ($consolidated) {
@@ -187,6 +209,51 @@ class BilanController extends Controller
             'records' => $data,
             'count' => $data->count(),
             'period_status' => $statuses // Also return all relevant zone statuses for the header/filters
+        ]);
+    }
+
+    /**
+     * Get filtering metadata (all centres + communes) for DG-level filtering.
+     * Returns all centres across all unités with their communes.
+     */
+    public function getFiltersMetadata(Request $request)
+    {
+        $centres = Centre::with('communes')->orderBy('name')->get();
+
+        $centresData = $centres->map(function ($centre) {
+            return [
+                'id' => $centre->id,
+                'name' => $centre->name,
+                'unite_id' => $centre->unite_id,
+                'communes' => $centre->communes->map(fn($c) => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                ])->values(),
+            ];
+        })->values();
+
+        $communesData = $centres
+            ->flatMap(function ($centre) {
+                return $centre->communes->map(fn($commune) => [
+                    'id' => $commune->id,
+                    'name' => $commune->name,
+                    'centre_id' => $centre->id,
+                ]);
+            })
+            ->groupBy('id')
+            ->map(function ($group) {
+                $first = $group->first();
+                return [
+                    'id' => $first['id'],
+                    'name' => $first['name'],
+                    'centre_ids' => $group->pluck('centre_id')->unique()->values(),
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'centres' => $centresData,
+            'communes' => $communesData,
         ]);
     }
 }

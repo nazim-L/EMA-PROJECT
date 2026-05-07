@@ -56,7 +56,7 @@ const KPICard = ({ title, value, unit, trend, icon: Icon, colorClass, gradientCl
 // Mini Sparkline Component
 const Sparkline = ({ data, color }) => (
     <div className="h-10 w-24">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minHeight={0}>
             <AreaChart data={data}>
                 <defs>
                     <linearGradient id={`grad-${color}`} x1="0" y1="0" x2="0" y2="1">
@@ -312,7 +312,7 @@ const DGDashboard = () => {
                         
                         <div className="flex-1 flex flex-row items-center justify-center relative z-10 mt-2">
                             <div className="w-[140px] h-[140px] shrink-0">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer width="100%" height="100%" minHeight={0}>
                                     <PieChart>
                                         <Pie
                                             data={pnSeverityData}

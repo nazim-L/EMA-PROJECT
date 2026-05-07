@@ -24,7 +24,9 @@ export const exportBilanToExcel = async (bilanData, period) => {
     workbook.created = new Date();
 
     const categories = [
-        { key: 'collecte', label: 'Collecte', color: '3b82f6' },
+        { key: 'collecte', label: 'Collecte Daily', color: '3b82f6' },
+        { key: 'collecte_statique', label: 'Collecte Statique', color: '1d4ed8' },
+        { key: 'collecte_travaux', label: 'Travaux & Prest.', color: '0369a1' },
         { key: 'points_noirs', label: 'Points Noirs', color: 'f43f5e' },
         { key: 'gestion_sr', label: 'Gestion SR', color: 'f59e0b' },
         { key: 'diagnostic_sr', label: 'Diagnostic SR', color: '8b5cf6' },
@@ -81,7 +83,7 @@ export const exportBilanToExcel = async (bilanData, period) => {
             Object.values(centres).forEach(rows => {
                 Object.values(rows).forEach(row => {
                     Object.keys(row).forEach(k => {
-                        if (!['id', 'unite_id', 'unite_name', 'centre_id', 'centre_name', 'status', 'created_at', 'updated_at', 'period', 'source_id', 'source_table', 'source_level', 'signature_token', 'validated_at', 'validated_by'].includes(k)) {
+                        if (!['id', 'unite_id', 'unite_name', 'centre_id', 'centre_name', 'commune_id', 'commune_name', 'status', 'created_at', 'updated_at', 'period', 'source_id', 'source_table', 'source_level', 'signature_token', 'validated_at', 'validated_by', 'statique', 'commune', 'centre', 'month', 'year'].includes(k)) {
                             allKeys.add(k);
                         }
                     });
@@ -167,12 +169,14 @@ export const exportBilanToPDF = (bilanData, period) => {
         doc.text(`Généré le ${new Date().toLocaleString()}`, pageWidth / 2, pageHeight - 20, { align: 'center' });
 
         const categories = [
-            { key: 'collecte', label: '1. RÉSEAU ET COLLECTE' },
-            { key: 'points_noirs', label: '2. POINTS NOIRS' },
-            { key: 'gestion_sr', label: '3. GESTION STATIONS DE REPRISE' },
-            { key: 'diagnostic_sr', label: '4. DIAGNOSTIC SR' },
-            { key: 'maintenance', label: '5. MAINTENANCE' },
-            { key: 'couts', label: '6. COÛTS ET RATIOS' }
+            { key: 'collecte', label: '1. RÉSEAU ET COLLECTE (DAILY)' },
+            { key: 'collecte_statique', label: '2. RÉSEAU ET COLLECTE (STATIQUE)' },
+            { key: 'collecte_travaux', label: '3. TRAVAUX ET PRESTATIONS' },
+            { key: 'points_noirs', label: '4. POINTS NOIRS' },
+            { key: 'gestion_sr', label: '5. GESTION STATIONS DE REPRISE' },
+            { key: 'diagnostic_sr', label: '6. DIAGNOSTIC SR' },
+            { key: 'maintenance', label: '7. MAINTENANCE' },
+            { key: 'couts', label: '8. COÛTS ET RATIOS' }
         ];
 
         categories.forEach(({ key, label }) => {

@@ -12,7 +12,11 @@ class FraisStepController extends Controller
 {
     use ApiResponse;
 
-    // Fetch STEPs and their costs for a specific month/year
+    /**
+     * Retrieve all STEPs (Wastewater Treatment Plants) and their associated operating costs
+     * @param Request $request Filter for month and year
+     * @return \Illuminate\Http\JsonResponse List of costs per STEP including personnel, energy, and chemicals
+     */
     public function index(Request $request)
     {
         $unite = $request->user()->unite;
@@ -88,7 +92,11 @@ class FraisStepController extends Controller
         ], 'Frais récupérés avec succès.');
     }
 
-    // Bulk Save the costs
+    /**
+     * Bulk store or update operating costs for multiple STEPs
+     * @param Request $request Array of cost metrics (Personnel, Energy, Maintenance, Chemicals)
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(Request $request)
     {
         $unite = $request->user()->unite;

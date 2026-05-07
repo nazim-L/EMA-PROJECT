@@ -64,19 +64,23 @@ const DataTable = ({
     };
 
     const handleToggleAll = () => {
-        if (selectedRows.length === paginatedData.length) {
-            onSelectionChange([]);
-        } else {
-            onSelectionChange(paginatedData.map(r => r.id));
+        if (onSelectionChange) {
+            if (selectedRows.length === paginatedData.length) {
+                onSelectionChange([]);
+            } else {
+                onSelectionChange(paginatedData.map(r => r.id));
+            }
         }
     };
 
     const handleToggleRow = (e, id) => {
         e.stopPropagation();
-        if (selectedRows.includes(id)) {
-            onSelectionChange(selectedRows.filter(rid => rid !== id));
-        } else {
-            onSelectionChange([...selectedRows, id]);
+        if (onSelectionChange) {
+            if (selectedRows.includes(id)) {
+                onSelectionChange(selectedRows.filter(rid => rid !== id));
+            } else {
+                onSelectionChange([...selectedRows, id]);
+            }
         }
     };
 

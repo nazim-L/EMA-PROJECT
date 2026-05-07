@@ -22,6 +22,8 @@ class AuthServiceProvider extends ServiceProvider
         \App\Models\Unite\U2SrDiagnostic::class           => \App\Policies\U2ConsolidationPolicy::class,
         \App\Models\Unite\U2EnergieStep::class            => \App\Policies\U2ConsolidationPolicy::class,
         \App\Models\Unite\U2EnergieSr::class              => \App\Policies\U2ConsolidationPolicy::class,
+        \App\Models\Unite\U2WeeklyCurative::class          => \App\Policies\U2ConsolidationPolicy::class,
+        \App\Models\Unite\U2WeeklyPreventive::class        => \App\Policies\U2ConsolidationPolicy::class,
     ];
 
     /**

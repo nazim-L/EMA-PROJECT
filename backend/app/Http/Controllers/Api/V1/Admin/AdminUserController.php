@@ -10,11 +10,20 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminUserController extends Controller
 {
+    /**
+     * List all users with their associated roles and hierarchy scopes
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function index()
     {
         return response()->json(User::with(['role', 'zone', 'unite', 'centre', 'centreSr', 'scopes'])->get());
     }
 
+    /**
+     * Create a new user account with specified role and scope
+     * @param Request $request User registration data
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -37,11 +46,22 @@ class AdminUserController extends Controller
         return response()->json($user->load('role'), 201);
     }
 
+    /**
+     * Retrieve detailed information for a specific user
+     * @param User $user
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function show(User $user)
     {
         return response()->json($user->load(['role', 'zone', 'unite', 'centre', 'centreSr', 'scopes']));
     }
 
+    /**
+     * Update an existing user account
+     * @param Request $request Updated user data
+     * @param User $user
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
@@ -67,6 +87,11 @@ class AdminUserController extends Controller
         return response()->json($user->load('role'));
     }
 
+    /**
+     * Delete a user account (prevents self-deletion)
+     * @param User $user
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function destroy(User $user)
     {
         if ($user->id === auth()->id()) {

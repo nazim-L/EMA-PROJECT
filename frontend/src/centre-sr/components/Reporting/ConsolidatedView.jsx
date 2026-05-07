@@ -36,6 +36,11 @@ const ConsolidatedView = ({ month: initialMonth, year: initialYear, onBack }) =>
     const hasActiveFilters = localSearch || localSr || currentDay > 0;
     const clearFilters = () => { setLocalSearch(''); setLocalSr(''); setCurrentDay(0); };
 
+    const handleMonthChange = (newMonth) => {
+        setCurrentMonth(newMonth);
+        setCurrentDay(0);
+    };
+
     // Section visibility toggles
     const [showStatic, setShowStatic] = useState(true);
     const [showExploitation, setShowExploitation] = useState(true);
@@ -251,7 +256,7 @@ const ConsolidatedView = ({ month: initialMonth, year: initialYear, onBack }) =>
         });
 
         const buffer = await workbook.xlsx.writeBuffer();
-        saveAs(new Blob([buffer]), `Bilan_SR_${month}_${year}.xlsx`);
+        saveAs(new Blob([buffer]), `Bilan_SR_${currentMonth}_${currentYear}.xlsx`);
     };
 
     const exportToPDF = () => {
@@ -322,7 +327,7 @@ const ConsolidatedView = ({ month: initialMonth, year: initialYear, onBack }) =>
                 headStyles: { fillColor: [255, 152, 0] }
             });
 
-            doc.save(`Bilan_SR_${month}_${year}.pdf`);
+            doc.save(`Bilan_SR_${currentMonth}_${currentYear}.pdf`);
         } catch (err) {
             console.error("PDF Export error", err);
             alert("Erreur lors de la génération du PDF. Détails: " + err.message);

@@ -27,6 +27,7 @@ Route::prefix('dg')->middleware(['auth:sanctum'])->group(function () {
     Route::prefix('bilan')->group(function () {
         Route::get('/status', [BilanController::class, 'status']);
         Route::get('/module-data', [BilanController::class, 'getModuleData']);
+        Route::get('/filters-metadata', [BilanController::class, 'getFiltersMetadata']);
         Route::post('/validate', [BilanController::class, 'validateNational']);
     });
 });

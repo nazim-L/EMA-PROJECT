@@ -1,0 +1,7 @@
+﻿ centretst@gmail.com => $2y$12$hKvI0t3d.lXLAIKvbY9jKu.vnegVvjHNFRNhZmI4UL894wxzvwYIC | OK:password
+centresrtst@gmail.com => $2y$12$2AhjHZ63KfjxjwUkK3Hs9.Wv9KMYvWNYVHQ28C6p295PgXNjKJ7Jy | OK:password
+unitetst@gmail.com => $2y$12$jNKS.NzuhFsd5HUwtCrKhea5DDJ9.G88/kcr8Cd9ZSe04WnaQacTm | FAILED
+zonetst@gmail.com => $2y$12$aAIBVT/ooYT3oxtC3y20jeD7SxNm1/gx5Mq6.a1don9Dse5as.0xe | OK:password
+dgtst@gmail.com => $2y$12$/WfVuO4fvOSR4W3LjTIgGeAPEPJnfl5V5VIl9fJX2owfketBR0pum | OK:password
+admin@ona.dz => $2y$12$b5Q5pvMDVTGSvAGUHf/u8uU4mVQJ/qBP.j2C6WSeRjUAB.UiQsdyi | OK:admin123
+test999@gmail.com => $2y$12$i01tdq24AyxMAiINnCSUlegORGwsAso2EJ5pl9C1qSnLH0/AHBxoG | OK:password

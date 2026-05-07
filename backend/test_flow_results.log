@@ -1,0 +1,37 @@
+===== USER LOGIN TEST =====
+[OK] centretst@gmail.com => role: admin_centre
+[OK] centresrtst@gmail.com => role: centre_sr_admin
+[FAIL] unitetst@gmail.com => cannot login
+[OK] zonetst@gmail.com => role: zone_admin
+[OK] dgtst@gmail.com => role: dg_admin
+
+===== CENTRE LEVEL =====
+Communes: 1
+  - Commune Test (ID:1)
+Daily record: ID=1 status=draft
+Centre consolidated: 2 records
+
+===== UNITE LEVEL =====
+[FAIL] No unite token
+
+===== ZONE LEVEL =====
+  kpis => HTTP 200 | totalCollecte:0 totalReclamations:0 avgTreatmentRate:0 totalPointsNoirs:0 totalEnergyKwh:0 totalSrVolume:0 totalMaintenanceCout:0 validationCompleteness:0 totalUnites:1 signedUnites:0 
+  unites => HTTP 200 | 0:3 
+  bilan => HTTP 200 | data:9 
+  flux => HTTP 200 | data:0 summary:6 period:2 
+  compare => HTTP 200 | data:1 period:2 
+
+===== DG LEVEL =====
+  dashboard => HTTP 200 | kpis:4 summary:3 
+  ranking => HTTP 200 | 0:3 
+  zones => HTTP 200 | 0:7 
+  alerts => HTTP 200 | 0:4 
+  bilan_status => HTTP 200 | submission_progress:3 
+  filters_meta => HTTP 200 | centres:1 communes:1 
+
+DG Bilan Module Data:
+  collecte_daily => 5 records (HTTP 200)
+  collecte_statique => 5 records (HTTP 200)
+  sr_statique => ERROR HTTP 400:  {"error":"Module invalide."}
+  maintenance => 5 records (HTTP 200)
+  points_noirs => 5 records (HTTP 200)

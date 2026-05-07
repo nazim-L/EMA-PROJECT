@@ -295,6 +295,7 @@ const SaisieFraisStep = () => {
                     <FraisStepForm
                         onSubmit={handleAddRow}
                         onCancel={() => setIsFormOpen(false)}
+                        existingRows={data}
                     />
                 </div>
             )}

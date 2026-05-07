@@ -10,7 +10,7 @@ use App\Models\Unite;
 
 class DashboardController extends Controller
 {
-    private $validStatuses = ['validated', 'signed'];
+    private $validStatuses = ['submitted', 'validated', 'signed'];
 
     public function kpis(Request $request)
     {
@@ -310,6 +310,11 @@ class DashboardController extends Controller
         $year = $request->query('year');
         $zoneId = Auth::user()->zone_id;
 
+        // For the Bilan Explorer, we include drafts to allow supervision of in-progress work
+        if (!in_array('draft', $this->validStatuses)) {
+            $this->validStatuses[] = 'draft';
+        }
+
         if (!$zoneId) return response()->json(['message' => 'Non autorisé'], 403);
 
         $unites = Unite::where('zone_id', $zoneId)->where('is_active', true)->get();
@@ -318,16 +323,67 @@ class DashboardController extends Controller
         if (empty($uniteIds)) return response()->json(['data' => []], 404);
 
         $data = [
-            'collecte'      => $this->aggregateCollecte($uniteIds, $month, $year),
-            'points_noirs'  => $this->aggregatePointsNoirs($uniteIds, $month, $year),
-            'gestion_sr'    => $this->aggregateGestionSr($uniteIds, $month, $year),
-            'diagnostic_sr' => $this->aggregateDiagnosticSr($uniteIds, $month, $year),
-            'maintenance'   => $this->aggregateMaintenance($uniteIds, $month, $year),
-            'couts'         => $this->aggregateCouts($uniteIds, $month, $year),
-            'period'        => ['month' => $month, 'year' => $year]
+            'collecte'           => $this->aggregateCollecte($uniteIds, $month, $year),
+            'collecte_statique'  => $this->aggregateCollecteStatique($uniteIds, $month, $year),
+            'collecte_travaux'   => $this->aggregateCollecteTravaux($uniteIds, $month, $year),
+            'points_noirs'       => $this->aggregatePointsNoirs($uniteIds, $month, $year),
+            'gestion_sr'         => $this->aggregateGestionSr($uniteIds, $month, $year),
+            'diagnostic_sr'      => $this->aggregateDiagnosticSr($uniteIds, $month, $year),
+            'maintenance'        => $this->aggregateMaintenance($uniteIds, $month, $year),
+            'couts'              => $this->aggregateCouts($uniteIds, $month, $year),
+            'period'             => ['month' => $month, 'year' => $year]
         ];
 
         return response()->json(['data' => $data]);
+    }
+
+    private function aggregateCollecteStatique(array $uniteIds, $month, $year)
+    {
+        $records = DB::table('u2_collecte_statique')
+            ->join('unites', 'u2_collecte_statique.unite_id', '=', 'unites.id')
+            ->leftJoin('centres', 'u2_collecte_statique.centre_id', '=', 'centres.id')
+            ->leftJoin('communes', 'u2_collecte_statique.commune_id', '=', 'communes.id')
+            ->whereIn('u2_collecte_statique.unite_id', $uniteIds)
+            ->where(function($q) use ($month, $year) {
+                $q->where(function($q2) use ($month, $year) {
+                    $q2->where('u2_collecte_statique.month', $month)
+                       ->where('u2_collecte_statique.year', $year);
+                })->orWhere(function($q2) {
+                    $q2->whereNull('u2_collecte_statique.month')
+                       ->whereNull('u2_collecte_statique.year');
+                });
+            })
+            ->whereIn('u2_collecte_statique.status', $this->validStatuses)
+            ->select(
+                'unites.name as unite_name',
+                'centres.name as centre_name',
+                'communes.name as commune_name',
+                'u2_collecte_statique.*'
+            )
+            ->get();
+
+        return $this->buildZoneHierarchy($records);
+    }
+
+    private function aggregateCollecteTravaux(array $uniteIds, $month, $year)
+    {
+        $records = DB::table('u2_collecte_travaux')
+            ->join('unites', 'u2_collecte_travaux.unite_id', '=', 'unites.id')
+            ->leftJoin('centres', 'u2_collecte_travaux.centre_id', '=', 'centres.id')
+            ->leftJoin('communes', 'u2_collecte_travaux.commune_id', '=', 'communes.id')
+            ->whereIn('u2_collecte_travaux.unite_id', $uniteIds)
+            ->whereMonth('u2_collecte_travaux.date_reference', $month)
+            ->whereYear('u2_collecte_travaux.date_reference', $year)
+            ->whereIn('u2_collecte_travaux.status', $this->validStatuses)
+            ->select(
+                'unites.name as unite_name',
+                'centres.name as centre_name',
+                'communes.name as commune_name',
+                'u2_collecte_travaux.*'
+            )
+            ->get();
+
+        return $this->buildZoneHierarchy($records);
     }
 
     private function aggregateCollecte(array $uniteIds, $month, $year)
@@ -399,16 +455,16 @@ class DashboardController extends Controller
     {
         $records = DB::table('u2_sr_exploitation')
             ->join('unites', 'u2_sr_exploitation.unite_id', '=', 'unites.id')
-            ->join('u2_sr_statique', 'u2_sr_exploitation.u2_sr_statique_id', '=', 'u2_sr_statique.id')
-            ->leftJoin('centres', 'u2_sr_statique.source_id', '=', 'centres.id')
+            ->leftJoin('u2_sr_statique', 'u2_sr_exploitation.u2_sr_statique_id', '=', 'u2_sr_statique.id')
             ->whereIn('u2_sr_exploitation.unite_id', $uniteIds)
             ->where('u2_sr_exploitation.month', $month)
             ->where('u2_sr_exploitation.year', $year)
-            ->whereIn('u2_sr_exploitation.status', $this->validStatuses)
+            ->whereIn('u2_sr_exploitation.status', array_merge($this->validStatuses, ['draft']))
             ->select(
                 'unites.name as unite_name',
-                'u2_sr_statique.nom_sr as sr_name',
-                'centres.name as centre_name',
+                DB::raw('COALESCE(u2_sr_statique.nom_sr, u2_sr_exploitation.nom_sr) as nom_sr'),
+                'u2_sr_statique.nb_pompes_marche',
+                'u2_sr_statique.nb_pompes_arret',
                 'u2_sr_exploitation.*'
             )
             ->get();
@@ -416,8 +472,8 @@ class DashboardController extends Controller
         $hierarchy = [];
         foreach ($records as $row) {
             $unite = $row->unite_name;
-            $centre = $row->centre_name ?: 'HORS CENTRE';
-            $sr = $row->sr_name;
+            $centre = 'STATIONS RELEVAGE';
+            $sr = $row->nom_sr ?: 'SR INCONNUE';
             
             if (!isset($hierarchy[$unite])) $hierarchy[$unite] = [];
             if (!isset($hierarchy[$unite][$centre])) $hierarchy[$unite][$centre] = [];
@@ -428,43 +484,58 @@ class DashboardController extends Controller
 
     private function aggregateDiagnosticSr(array $uniteIds, $month, $year)
     {
-        // Aggregate Stops (Arrêts)
+        $hierarchy = [];
+
+        // 1. Diagnostics (Filtered by creation date to match the period)
+        $diagnostics = DB::table('u2_sr_diagnostics')
+            ->join('unites', 'u2_sr_diagnostics.unite_id', '=', 'unites.id')
+            ->whereIn('u2_sr_diagnostics.unite_id', $uniteIds)
+            ->whereMonth('u2_sr_diagnostics.created_at', $month)
+            ->whereYear('u2_sr_diagnostics.created_at', $year)
+            ->whereIn('u2_sr_diagnostics.status', array_merge($this->validStatuses, ['draft']))
+            ->select('unites.name as unite_name', 'u2_sr_diagnostics.*')
+            ->get();
+
+        foreach ($diagnostics as $row) {
+            $u = $row->unite_name;
+            $ctr = 'DIAGNOSTIC';
+            $sr = $row->nom_sr;
+
+            if (!isset($hierarchy[$u])) $hierarchy[$u] = [];
+            if (!isset($hierarchy[$u][$ctr])) $hierarchy[$u][$ctr] = [];
+            $hierarchy[$u][$ctr][$sr . '_' . $row->id] = (array) $row;
+        }
+
+        // 2. Aggregate Arrets counts if already in hierarchy
         $arrets = DB::table('u2_sr_arrets')
             ->join('unites', 'u2_sr_arrets.unite_id', '=', 'unites.id')
-            ->join('u2_sr_statique', 'u2_sr_arrets.u2_sr_statique_id', '=', 'u2_sr_statique.id')
-            ->leftJoin('centres', 'u2_sr_arrets.centre_id', '=', 'centres.id')
             ->whereIn('u2_sr_arrets.unite_id', $uniteIds)
             ->whereMonth('u2_sr_arrets.date_arret', $month)
             ->whereYear('u2_sr_arrets.date_arret', $year)
-            ->whereIn('u2_sr_arrets.status', $this->validStatuses)
-            ->select(
-                'unites.name as unite_name',
-                'centres.name as centre_name',
-                'u2_sr_statique.nom_sr as sr_name',
-                'u2_sr_arrets.*'
-            )
+            ->whereIn('u2_sr_arrets.status', array_merge($this->validStatuses, ['draft']))
+            ->select('unites.name as unite_name', 'u2_sr_arrets.*')
             ->get();
 
-        $hierarchy = [];
         foreach ($arrets as $row) {
-            $unite = $row->unite_name;
-            $centre = $row->centre_name ?: 'HORS CENTRE';
-            $sr = $row->sr_name;
+            $u = $row->unite_name;
+            $ctr = 'DIAGNOSTIC';
+            $sr = $row->nom_sr;
 
-            if (!isset($hierarchy[$unite])) $hierarchy[$unite] = [];
-            if (!isset($hierarchy[$unite][$centre])) $hierarchy[$unite][$centre] = [];
+            if (!isset($hierarchy[$u])) $hierarchy[$u] = [];
+            if (!isset($hierarchy[$u][$ctr])) $hierarchy[$u][$ctr] = [];
             
-            if (!isset($hierarchy[$unite][$centre][$sr])) {
-                $hierarchy[$unite][$centre][$sr] = [
-                    'nb_arrets' => 1,
-                    'duree_arret_h' => 0, // Not explicitly in schema, possibly calculated or missing
-                    'cause' => $row->motifs ?? 'Inconnue',
-                    'is_monthly_summary' => true
+            $key = $sr . '_arrets'; // Group arret counts per SR
+            if (!isset($hierarchy[$u][$ctr][$key])) {
+                $hierarchy[$u][$ctr][$key] = [
+                    'nom_sr' => $sr,
+                    'ouvrage' => 'RESUME ARRETS',
+                    'nb_arrets' => 0,
+                    'cause' => $row->motifs
                 ];
-            } else {
-                $hierarchy[$unite][$centre][$sr]['nb_arrets'] += 1;
             }
+            $hierarchy[$u][$ctr][$key]['nb_arrets'] += 1;
         }
+
         return $hierarchy;
     }
 
@@ -485,14 +556,14 @@ class DashboardController extends Controller
         $hierarchy = [];
         foreach ($records as $row) {
             $unite = $row->unite_name;
-            $centre = 'MAINTENANCE'; // Maintenance is often global to unit or specific to ouvrage
-            $ouvrage = $row->step_sr_name ?: 'DIVERS';
+            $centre = 'MAINTENANCE GLOBAL'; 
+            $site = $row->step_sr_name ?: 'DIVERS';
+            $ouvrage = $row->ouvrage ?: 'N/A';
 
             if (!isset($hierarchy[$unite])) $hierarchy[$unite] = [];
             if (!isset($hierarchy[$unite][$centre])) $hierarchy[$unite][$centre] = [];
             
-            // We can't easily group disparate interventions, so we show them as rows if few, or aggregate
-            $hierarchy[$unite][$centre][$ouvrage . '_' . $row->id] = (array) $row;
+            $hierarchy[$unite][$centre][$site . '_' . $row->id] = (array) $row;
         }
         return $hierarchy;
     }
@@ -518,13 +589,13 @@ class DashboardController extends Controller
             if (!isset($hierarchy[$u][$ctr])) $hierarchy[$u][$ctr] = [];
             
             $personnel = (float)($c->frais_personnel_cadre + $c->frais_personnel_maitrise + $c->frais_personnel_execution);
-            $maintenance = (float)($c-> prestations_exterieures + $c->achats_pdr + $c->achats_materiels_materiaux + $c->achats_outillages);
+            $maintenance = (float)($c->prestations_exterieures + $c->achats_pdr + $c->achats_materiels_materiaux + $c->achats_outillages);
             
-            $hierarchy[$u][$ctr]['EXPLOITATION'] = [
+            $hierarchy[$u][$ctr]['CENTRE EXPLOITATION'] = [
                 'cost_personnel_da' => $personnel,
-                'cost_energy_da'    => 0, // Energy often handled separately in U2
+                'cost_energy_da'    => (float)($c->frais_energie ?? 0),
                 'cost_maintenance_da'=> $maintenance,
-                'cost_other_da'      => (float)$c->total_general_da - ($personnel + $maintenance),
+                'cost_other_da'      => (float)$c->total_general_da - ($personnel + $maintenance + (float)($c->frais_energie ?? 0)),
                 'total_da'           => (float)$c->total_general_da,
                 'volume_epure_m3'    => 0,
                 'volume_releve_m3'   => 0,
@@ -532,7 +603,63 @@ class DashboardController extends Controller
             ];
         }
 
-        // 2. Ratios (Volumes)
+        // 2. Costs from SRs
+        $srs = DB::table('u2_couts_frais_sr')
+            ->join('unites', 'u2_couts_frais_sr.unite_id', '=', 'unites.id')
+            ->whereIn('u2_couts_frais_sr.unite_id', $uniteIds)
+            ->where('month', $month)
+            ->where('year', $year)
+            ->select('unites.name as unite_name', 'u2_couts_frais_sr.*')
+            ->get();
+
+        foreach ($srs as $s) {
+            $u = $s->unite_name;
+            $ctr = 'STATIONS RELEVAGE';
+            $site = $s->sr_name;
+            if (!isset($hierarchy[$u])) $hierarchy[$u] = [];
+            if (!isset($hierarchy[$u][$ctr])) $hierarchy[$u][$ctr] = [];
+            
+            $personnel = (float)($s->frais_personnel_cadre + $s->frais_personnel_maitrise + $s->frais_personnel_execution);
+            $maintenance = (float)($s->prestations_exterieures + $s->achats_pdr + $s->achats_petit_equipement + $s->achats_materiels_outillages);
+            
+            $hierarchy[$u][$ctr][$site] = [
+                'cost_personnel_da' => $personnel,
+                'cost_energy_da'    => (float)($s->frais_energie ?? 0),
+                'cost_maintenance_da'=> $maintenance,
+                'cost_other_da'      => (float)$s->total_general_da - ($personnel + $maintenance + (float)($s->frais_energie ?? 0)),
+                'total_da'           => (float)$s->total_general_da,
+            ];
+        }
+
+        // 3. Costs from STEPs
+        $steps = DB::table('u2_couts_frais_step')
+            ->join('unites', 'u2_couts_frais_step.unite_id', '=', 'unites.id')
+            ->whereIn('u2_couts_frais_step.unite_id', $uniteIds)
+            ->where('month', $month)
+            ->where('year', $year)
+            ->select('unites.name as unite_name', 'u2_couts_frais_step.*')
+            ->get();
+
+        foreach ($steps as $s) {
+            $u = $s->unite_name;
+            $ctr = 'STATIONS EPURATION';
+            $site = $s->step_name;
+            if (!isset($hierarchy[$u])) $hierarchy[$u] = [];
+            if (!isset($hierarchy[$u][$ctr])) $hierarchy[$u][$ctr] = [];
+            
+            $personnel = (float)($s->cadre_da + $s->maitrise_da + $s->execution_da);
+            $maintenance = (float)($s->prestations_exterieures_da + $s->pieces_rechanges_da + $s->petit_equipement_da + $s->materiel_outillage_da);
+            
+            $hierarchy[$u][$ctr][$site] = [
+                'cost_personnel_da' => $personnel,
+                'cost_energy_da'    => (float)($s->energie_facture_da ?? 0),
+                'cost_maintenance_da'=> $maintenance,
+                'cost_other_da'      => (float)$s->total_da - ($personnel + $maintenance + (float)($s->energie_facture_da ?? 0)),
+                'total_da'           => (float)$s->total_da,
+            ];
+        }
+
+        // 4. Ratios (Volumes)
         $ratios = DB::table('u2_ratios_exploitation')
             ->join('unites', 'u2_ratios_exploitation.unite_id', '=', 'unites.id')
             ->whereIn('u2_ratios_exploitation.unite_id', $uniteIds)
@@ -594,7 +721,13 @@ class DashboardController extends Controller
                     'nb_obstructions', 'nb_debordements', 'nb_obstructions_traitees', 'nb_debordements_traitees',
                     'nb_interventions_preventives', 'nb_interventions_curatives',
                     'volume_collecte_m3', 'dechets_evacues_m3', 'lineaire_reseau_cure_ml',
-                    'nb_regards_cures', 'nb_avaloirs_cures', 'caniveaux_cures_ml'
+                    'nb_regards_cures', 'nb_avaloirs_cures', 'caniveaux_cures_ml',
+                    // Statique fields
+                    'population_raccordee', 'nombre_abonnes', 'nombre_regards', 'nombre_avaloirs', 'nombre_fosses',
+                    'nombre_fosses_septiques', 'nombre_dvo', 'longueur_canalisations_visitable',
+                    'longueur_canalisations_non_visitable', 'lineaire_gere_km',
+                    // Travaux fields
+                    'pose_conduites_ml', 'regards_realises', 'branchements_realises', 'montant_ht'
                 ];
 
                 foreach($numericFields as $field) {

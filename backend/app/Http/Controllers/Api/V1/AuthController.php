@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    /**
+     * Authenticate user and return an access token
+     * @param Request $request Contains email and password
+     * @return \Illuminate\Http\JsonResponse Token and user data
+     */
     public function login(Request $request)
     {
         $request->validate([
@@ -36,6 +41,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Log out the user by revoking the current access token
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse Success message
+     */
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
@@ -45,6 +55,11 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Get the authenticated user details with related models
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse User object
+     */
     public function me(Request $request)
     {
         $user = $request->user();

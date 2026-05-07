@@ -1,0 +1,4 @@
+﻿ User found: Admin Unit├⌐ Test
+Hash in DB: $2y$12$jNKS.NzuhFsd5HUwtCrKhea5DDJ9.G88/kcr8Cd9ZSe04WnaQacTm
+Hash check: FAILED
+Admin check: SUCCESS

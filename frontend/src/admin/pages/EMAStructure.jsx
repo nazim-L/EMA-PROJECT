@@ -110,6 +110,8 @@ const EMAStructure = () => {
     } else {
       setEditItem(null);
       const initialForm = { name: '', code: '', user_email: '', user_password: '', sr_names: '' };
+      // Zones require a dg_id — auto-set to the single DG
+      if (currentLevel === 'zones') initialForm.dg_id = 1;
       if (parentContext) {
         if (currentLevel === 'unites') initialForm.zone_id = parentContext.id;
         if (currentLevel === 'centres' || currentLevel === 'centres-sr') initialForm.unite_id = parentContext.id;
@@ -132,7 +134,14 @@ const EMAStructure = () => {
       setIsModalOpen(false);
       fetchData();
     } catch (error) {
-      showNotification('error', 'Action échouée.');
+      console.error('Submit error:', error.response?.data);
+      const serverErrors = error.response?.data?.errors;
+      if (serverErrors) {
+        const firstError = Object.values(serverErrors).flat()[0];
+        showNotification('error', firstError || 'Erreur de validation.');
+      } else {
+        showNotification('error', error.response?.data?.message || 'Action échouée.');
+      }
     }
   };
 
@@ -310,7 +319,7 @@ const EMAStructure = () => {
                  </h3>
                  <button onClick={() => setIsModalOpen(false)} className="p-3 hover:bg-slate-100 rounded-2xl text-slate-400 transition-all"><X size={20} /></button>
               </div>
-              <form onSubmit={handleSubmit} className="p-8 space-y-6 overflow-y-auto">
+              <form onSubmit={handleSubmit} autoComplete="off" className="p-8 space-y-6 overflow-y-auto">
                  <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] pl-2 underline decoration-blue-500 decoration-2 underline-offset-4">Désignation Officielle</label>
                     <input 
@@ -383,7 +392,7 @@ const EMAStructure = () => {
                   )}
 
                  {/* ADMIN ACCOUNT CREATION (OPTIONAL) */}
-                 {!editItem && (currentLevel !== 'zones') && (
+                 {!editItem && (
                      <div className="pt-4 mt-2 border-t border-slate-100 space-y-4">
                         <div className="flex items-center gap-2 mb-2">
                            <UserIcon size={16} className={info.color} />
@@ -398,6 +407,8 @@ const EMAStructure = () => {
                                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                                     <input 
                                         type="email" 
+                                        autoComplete="off"
+                                        name="new_user_email"
                                         value={formData.user_email || ''}
                                         onChange={(e) => setFormData({...formData, user_email: e.target.value})}
                                         className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-500/20 focus:bg-white rounded-[1.2rem] py-3 pl-10 pr-4 text-sm outline-none font-bold text-slate-900 shadow-inner transition-all"
@@ -412,6 +423,8 @@ const EMAStructure = () => {
                                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                                     <input 
                                         type="password" 
+                                        autoComplete="new-password"
+                                        name="new_user_password"
                                         value={formData.user_password || ''}
                                         onChange={(e) => setFormData({...formData, user_password: e.target.value})}
                                         className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-500/20 focus:bg-white rounded-[1.2rem] py-3 pl-10 pr-4 text-sm outline-none font-bold text-slate-900 shadow-inner transition-all"

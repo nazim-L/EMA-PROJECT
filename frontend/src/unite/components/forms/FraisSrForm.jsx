@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Save, X, PlusCircle, Radio } from 'lucide-react';
 import FormField from './FormField';
 
-const FraisSrForm = ({ onSubmit, onCancel }) => {
+const FraisSrForm = ({ onSubmit, onCancel, existingRows = [] }) => {
     const [formData, setFormData] = useState({
         sr_name: '',
         frais_personnel_cadre: '',
@@ -21,6 +21,30 @@ const FraisSrForm = ({ onSubmit, onCancel }) => {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+
+        // Special handling for sr_name to auto-fill
+        if (name === 'sr_name' && value.trim() !== '') {
+            const match = existingRows.find(
+                r => r.sr_name.trim().toLowerCase() === value.trim().toLowerCase()
+            );
+            if (match) {
+                setFormData(prev => ({
+                    ...prev,
+                    sr_name: match.sr_name, // Keep the correct casing
+                    frais_personnel_cadre: match.frais_personnel_cadre || '',
+                    frais_personnel_maitrise: match.frais_personnel_maitrise || '',
+                    frais_personnel_execution: match.frais_personnel_execution || '',
+                    frais_energie: match.frais_energie || '',
+                    achats_pdr: match.achats_pdr || '',
+                    achats_petit_equipement: match.achats_petit_equipement || '',
+                    achats_materiels_outillages: match.achats_materiels_outillages || '',
+                    prestations_exterieures: match.prestations_exterieures || '',
+                    carburants_lubrifiants: match.carburants_lubrifiants || '',
+                    epi: match.epi || '',
+                    quincaillerie: match.quincaillerie || '',
+                }));
+            }
+        }
     };
 
     const handleFormSubmit = (e) => {
@@ -53,14 +77,29 @@ const FraisSrForm = ({ onSubmit, onCancel }) => {
                     <h3 className="text-lg font-bold text-slate-800">Identification de la SR</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                        label="Nom de la Station de Relevage"
-                        name="sr_name"
-                        value={formData.sr_name}
-                        onChange={handleChange}
-                        required
-                        placeholder="Ex: SR Littoral"
-                    />
+                    <div className="relative">
+                        <FormField
+                            label="Nom de la Station de Relevage"
+                            name="sr_name"
+                            value={formData.sr_name}
+                            onChange={handleChange}
+                            required
+                            placeholder="Tapez ou sélectionnez une SR..."
+                            list="sr-list"
+                            autoComplete="off"
+                        />
+                        <datalist id="sr-list">
+                            {existingRows.map((sr, idx) => (
+                                <option key={idx} value={sr.sr_name} />
+                            ))}
+                        </datalist>
+                        {formData.sr_name && existingRows.some(r => r.sr_name.toLowerCase() === formData.sr_name.toLowerCase()) && (
+                            <div className="absolute right-3 top-[3.2rem] flex items-center gap-1.5 px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-[10px] font-bold animate-pulse">
+                                <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                                SR EXISTANTE
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 

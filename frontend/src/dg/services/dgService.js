@@ -42,6 +42,7 @@ const dgService = {
     // National Bilan Explorer
     getBilanStatus: (params) => dgAxios.get(`/dg/bilan/status`, { params }),
     getModuleData: (params) => dgAxios.get(`/dg/bilan/module-data`, { params }),
+    getFiltersMetadata: () => dgAxios.get(`/dg/bilan/filters-metadata`),
     validateNational: (data) => dgAxios.post(`/dg/bilan/validate`, data),
 };
 

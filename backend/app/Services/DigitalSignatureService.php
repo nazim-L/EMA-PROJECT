@@ -110,9 +110,10 @@ class DigitalSignatureService
         $dateIdentifier = $this->extractDateIdentifier($model);
         
         $submittedAt = $model->submitted_at instanceof \Carbon\Carbon 
-            ? $model->submitted_at->toIso8601String() 
-            : \Carbon\Carbon::parse($model->submitted_at)->toIso8601String();
+            ? $model->submitted_at->toDateTimeString() 
+            : \Carbon\Carbon::parse($model->submitted_at)->toDateTimeString();
 
+        // Build signature data string
         $data = sprintf(
             '%d|%d|%s|%s|%s',
             $model->submitted_by,

@@ -141,7 +141,12 @@ const ZoneHierarchicalTable = ({ data, columns }) => {
                                             {columns.map(col => (
                                                 <td key={col.key} className="px-4 py-4 text-right border-l border-blue-700/40">
                                                     <span className="text-white font-bold text-sm">
-                                                        {uniteTotals[col.key] ? uniteTotals[col.key].toLocaleString('fr-DZ') : '—'}
+                                                        {uniteTotals[col.key] 
+                                                            ? (col.type === 'currency' 
+                                                                ? uniteTotals[col.key].toLocaleString('fr-DZ') 
+                                                                : uniteTotals[col.key].toLocaleString('fr-DZ')) 
+                                                            : '—'
+                                                        }
                                                     </span>
                                                     {col.suffix && <span className="text-blue-300 text-xs ml-1">{col.suffix}</span>}
                                                 </td>
@@ -177,7 +182,12 @@ const ZoneHierarchicalTable = ({ data, columns }) => {
                                                         {columns.map(col => (
                                                             <td key={col.key} className="px-4 py-3 text-right border-l border-slate-200">
                                                                 <span className="font-semibold text-slate-600 text-sm">
-                                                                    {centreTotals[col.key] ? centreTotals[col.key].toLocaleString('fr-DZ') : '—'}
+                                                                    {centreTotals[col.key] 
+                                                                        ? (col.type === 'currency'
+                                                                            ? centreTotals[col.key].toLocaleString('fr-DZ')
+                                                                            : centreTotals[col.key].toLocaleString('fr-DZ'))
+                                                                        : '—'
+                                                                    }
                                                                 </span>
                                                             </td>
                                                         ))}
@@ -202,7 +212,10 @@ const ZoneHierarchicalTable = ({ data, columns }) => {
                                                                         key={col.key}
                                                                         className={`px-4 py-2.5 text-right text-xs border-l border-slate-100 ${getCellStyle(col, val)}`}
                                                                     >
-                                                                        {fmt(val, col.suffix)}
+                                                                        {col.type === 'currency' && val !== null && val !== undefined
+                                                                           ? <span>{parseFloat(val).toLocaleString('fr-DZ')} <span className="text-[10px] ml-1 text-slate-400">{col.suffix}</span></span>
+                                                                           : fmt(val, col.suffix)
+                                                                        }
                                                                     </td>
                                                                 );
                                                             })}
@@ -228,7 +241,12 @@ const ZoneHierarchicalTable = ({ data, columns }) => {
                                 {columns.map(col => (
                                     <td key={col.key} className="px-4 py-4 text-right border-l border-slate-500/40">
                                         <span className="font-bold text-sm text-white">
-                                            {zoneTotals[col.key] ? zoneTotals[col.key].toLocaleString('fr-DZ') : '—'}
+                                            {zoneTotals[col.key] 
+                                                ? (col.type === 'currency'
+                                                    ? zoneTotals[col.key].toLocaleString('fr-DZ')
+                                                    : zoneTotals[col.key].toLocaleString('fr-DZ'))
+                                                : '—'
+                                            }
                                         </span>
                                         {col.suffix && <span className="text-slate-300 text-xs ml-1">{col.suffix}</span>}
                                     </td>
@@ -244,7 +262,9 @@ const ZoneHierarchicalTable = ({ data, columns }) => {
 
 // ─── Tabs Config ────────────────────────────────────────────────────────────
 const TABS = [
-    { id: 'collecte', label: 'Réseau & Collecte' },
+    { id: 'collecte', label: 'Réseau & Collecte (D)' },
+    { id: 'collecte_statique', label: 'Réseau & Collecte (S)' },
+    { id: 'collecte_travaux', label: 'Travaux & Prestations' },
     { id: 'points_noirs', label: 'Points Noirs' },
     { id: 'gestion_sr', label: 'Gestion SR' },
     { id: 'diagnostic_sr', label: 'Diagnostic SR' },
@@ -272,6 +292,28 @@ const COLUMNS = {
         { key: 'caniveaux_cures_ml', label: 'Caniveaux Curés', suffix: 'ml' },
     ],
 
+    // ── Tab: Collecte Statique ── source: u2_collecte_statique
+    collecte_statique: [
+        { key: 'population_raccordee', label: 'Pop. Raccordée', suffix: 'Hab' },
+        { key: 'nombre_abonnes', label: 'Abonnés', suffix: '' },
+        { key: 'nombre_regards', label: 'Regards', suffix: '' },
+        { key: 'nombre_avaloirs', label: 'Avaloirs', suffix: '' },
+        { key: 'nombre_fosses', label: 'Fosses', suffix: '' },
+        { key: 'nombre_fosses_septiques', label: 'F. Septiques', suffix: '' },
+        { key: 'nombre_dvo', label: 'DVO', suffix: '' },
+        { key: 'longueur_canalisations_visitable', label: 'Canal. Visitable', suffix: 'ml' },
+        { key: 'longueur_canalisations_non_visitable', label: 'Canal. Non Vis.', suffix: 'ml' },
+        { key: 'lineaire_gere_km', label: 'Linéaire Géré', suffix: 'km' },
+    ],
+
+    // ── Tab: Collecte Travaux ── source: u2_collecte_travaux
+    collecte_travaux: [
+        { key: 'pose_conduites_ml', label: 'Pose Conduites', suffix: 'ml' },
+        { key: 'regards_realises', label: 'Regards Réalisés', suffix: '' },
+        { key: 'branchements_realises', label: 'Branch. Réalisés', suffix: '' },
+        { key: 'montant_ht', label: 'Montant HT', suffix: 'DA', type: 'currency' },
+    ],
+
     // ── Tab 2: Points Noirs ── source: u2_points_noirs
     points_noirs: [
         { key: 'nb_points_noirs', label: 'Nb Points Noirs', suffix: '' },
@@ -284,17 +326,22 @@ const COLUMNS = {
 
     // ── Tab 3: Gestion SR ── source: u2_sr_exploitation
     gestion_sr: [
-        { key: 'nom_sr', label: 'Nom SR', suffix: '' },
+        { key: 'nom_sr', label: 'Nom SR' },
         { key: 'volume_releve_m3', label: 'Vol. Relevé', suffix: 'm³' },
         { key: 'dechets_extraits_m3', label: 'Déchets Extraits', suffix: 'm³' },
-        { key: 'energie_kwh', label: 'Énergie Consommée', suffix: 'kWh' },
+        { key: 'energie_kwh', label: 'Énergie', suffix: 'kWh' },
+        { key: 'nb_pompes_marche', label: 'Pompes (M)' },
+        { key: 'nb_pompes_arret', label: 'Pompes (A)' },
     ],
 
     // ── Tab 4: Diagnostic SR ── source: u2_sr_arrets / u2_sr_diagnostics
     diagnostic_sr: [
-        { key: 'nb_arrets', label: 'Nb Arrêts', suffix: '' },
-        { key: 'duree_arret_h', label: 'Durée Arrêt', suffix: 'h' },
-        { key: 'cause', label: 'Cause', suffix: '' },
+        { key: 'nom_sr', label: 'Nom SR' },
+        { key: 'ouvrage', label: 'Ouvrage' },
+        { key: 'equipement', label: 'Équipement' },
+        { key: 'etat_detaille', label: 'État Détaillé' },
+        { key: 'nb_arrets', label: 'Nb Arrêts' },
+        { key: 'cause', label: 'Dernière Cause' },
     ],
 
     // ── Tab 5: Maintenance ── source: u2_maintenance_bilan

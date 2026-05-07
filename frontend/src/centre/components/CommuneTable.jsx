@@ -8,6 +8,15 @@ import {
     Milestone
 } from 'lucide-react';
 
+/**
+ * Pure component to display a list of communes in a stylized table
+ * Includes links to technical sheets and action buttons for edit/delete
+ * @param {Object} props
+ * @param {Array} props.communes List of commune objects
+ * @param {Function} props.onEdit Callback when edit button is clicked
+ * @param {Function} props.onDelete Callback when delete button is clicked
+ * @returns {JSX.Element}
+ */
 const CommuneTable = ({ communes, onEdit, onDelete }) => {
     return (
         <div className="overflow-x-auto rounded-[2.5rem] border border-slate-100 shadow-2xl bg-white overflow-hidden">

@@ -29,6 +29,13 @@ uniteAxios.interceptors.response.use(
 
 const API_BASE = '';
 
+const normalizeParams = (params) => {
+    if (!params || Array.isArray(params) || typeof params !== 'object') {
+        return {};
+    }
+    return params;
+};
+
 /**
  * Unite API Service
  * Centralized API layer for Niveau Unité (L2) operations
@@ -44,7 +51,9 @@ const uniteApi = {
      * @param {object} filters - Optional filters (month, year, status)
      */
     getConsolidated: async (modelClass, filters = {}) => {
-        const response = await uniteAxios.get(`${API_BASE}/consolidated/${modelClass}`, { params: filters });
+        const response = await uniteAxios.get(`${API_BASE}/consolidated/${modelClass}`, {
+            params: normalizeParams(filters),
+        });
         return response.data;
     },
 

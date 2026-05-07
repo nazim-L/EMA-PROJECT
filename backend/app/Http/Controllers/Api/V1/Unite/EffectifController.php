@@ -12,8 +12,9 @@ class EffectifController extends Controller
 {
     use ApiResponse;
     /**
-     * Get effectifs for a specific month and year.
-     * GET /api/v1/unite/effectifs
+     * Retrieve effectifs (staff) data for a specific period
+     * @param Request $request Filter for month and year
+     * @return \Illuminate\Http\JsonResponse List of staff by type (permanent, DAIP, CTA) and category
      */
     public function index(Request $request)
     {
@@ -75,8 +76,9 @@ class EffectifController extends Controller
     }
 
     /**
-     * Store or update effectifs.
-     * POST /api/v1/unite/effectifs
+     * Store or update effectifs records for multiple types (Permanent, DAIP, CTA)
+     * @param Request $request Form data with staff counts for various categories
+     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -153,6 +155,11 @@ class EffectifController extends Controller
         }
     }
 
+    /**
+     * Get the human-readable label for a staff type
+     * @param string $type The slug of the staff type
+     * @return string
+     */
     private function getLabelForType($type)
     {
         switch ($type) {

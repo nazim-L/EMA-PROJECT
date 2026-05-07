@@ -225,6 +225,8 @@ const CollecteDaily = () => {
                     onFilterChange={updateFilters}
                     onSearch={(val) => updateFilters({ search: val })}
                     totalCount={data?.length || 0}
+                    showCentre={true}
+                    showCommune={true}
                     type="daily"
                 />
 

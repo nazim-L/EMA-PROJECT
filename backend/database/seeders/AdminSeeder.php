@@ -23,7 +23,7 @@ class AdminSeeder extends Seeder
             ['email' => 'admin@ona.dz'],
             [
                 'name' => 'Super Admin',
-                'password' => \Illuminate\Support\Facades\Hash::make('admin123'),
+                'password' => 'admin123',
                 'role_id' => $adminRole->id,
                 'status' => 'active',
                 'is_active' => true,

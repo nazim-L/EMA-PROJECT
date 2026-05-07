@@ -35,6 +35,11 @@ class U2MoyenMaterielController extends Controller
         'Détecteur de Gaz',
     ];
 
+    /**
+     * Retrieve material resources availability for a specific period
+     * @param Request $request Filter for month and year
+     * @return \Illuminate\Http\JsonResponse List of equipment types with total and breakdown of breakdowns
+     */
     public function index(Request $request)
     {
         $unite = $request->user()->unite;
@@ -74,6 +79,11 @@ class U2MoyenMaterielController extends Controller
         ]);
     }
 
+    /**
+     * Store or update material resources data for multiple equipment types
+     * @param Request $request Array of equipment stats for Centres, STEPs, and SRs
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(Request $request)
     {
         $unite = $request->user()->unite;

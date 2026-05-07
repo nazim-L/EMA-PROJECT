@@ -11,7 +11,7 @@ export const useWeeklyData = () => {
         setError(null);
         try {
             const response = await weeklyService.getWeeklyData(weekStart);
-            setWeeklyData(response.data);
+            setWeeklyData(response.data?.id !== undefined ? response.data : (response.id !== undefined ? response : response.data));
         } catch (err) {
             if (err.response && err.response.status === 404) {
                 setWeeklyData(null);
@@ -28,8 +28,9 @@ export const useWeeklyData = () => {
         setError(null);
         try {
             const response = await weeklyService.generateWeeklyData(referenceDate);
-            setWeeklyData(response.data);
-            return response.data;
+            const dataToSet = response.data?.id !== undefined ? response.data : (response.id !== undefined ? response : response.data);
+            setWeeklyData(dataToSet);
+            return dataToSet;
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la génération du rapport');
             throw err;
@@ -43,8 +44,9 @@ export const useWeeklyData = () => {
         setError(null);
         try {
             const response = await weeklyService.submitWeeklyReport(weeklyId);
-            setWeeklyData(response.data);
-            return response.data;
+            const dataToSet = response.data?.id !== undefined ? response.data : (response.id !== undefined ? response : response.data);
+            setWeeklyData(dataToSet);
+            return dataToSet;
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la soumission du rapport');
             throw err;
@@ -58,8 +60,9 @@ export const useWeeklyData = () => {
         setError(null);
         try {
             const response = await weeklyService.updatePreventive(weeklyId, data);
-            setWeeklyData(prev => ({ ...prev, preventive: response.data }));
-            return response.data;
+            const nestedData = response.data?.id !== undefined ? response.data : (response.id !== undefined ? response : response.data);
+            setWeeklyData(prev => ({ ...prev, preventive: nestedData }));
+            return nestedData;
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la mise à jour préventive');
             throw err;
@@ -73,8 +76,9 @@ export const useWeeklyData = () => {
         setError(null);
         try {
             const response = await weeklyService.updateCurative(weeklyId, data);
-            setWeeklyData(prev => ({ ...prev, curative: response.data }));
-            return response.data;
+            const nestedData = response.data?.id !== undefined ? response.data : (response.id !== undefined ? response : response.data);
+            setWeeklyData(prev => ({ ...prev, curative: nestedData }));
+            return nestedData;
         } catch (err) {
             setError(err.response?.data?.message || 'Erreur lors de la mise à jour curative');
             throw err;

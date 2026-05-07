@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Database, AlertCircle, X, Save, TrendingUp, Users, Map, Activity, PieChart as PieIcon, BarChart2 } from 'lucide-react';
+import { Database, AlertCircle, X, Save, TrendingUp, Users, Map, Activity, PieChart as PieIcon, BarChart2, Info } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell } from 'recharts';
 import { useU2Api } from '../../hooks/useU2Api';
 import { useUnite } from '../../context/UniteContext';
@@ -15,7 +15,20 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
 const CollecteStatique = () => {
     const { filters, updateFilters, isRecordLocked, canModifyRecord } = useUnite();
-    const { data, loading, error, fetchData, clearError } = useU2Api('U2CollecteStatique');
+    const { data, loading, error, fetchData, clearError, clearData } = useU2Api('U2CollecteStatique');
+
+    const hasLocationFilter = Boolean(
+        filters.centre_id && filters.centre_id !== 'all'
+        && filters.commune && filters.commune !== 'all'
+    );
+
+    const statiqueFetchParams = useMemo(() => ({
+        centre_id: filters.centre_id,
+        commune: filters.commune,
+        status: filters.status,
+        search: filters.search || '',
+        statique_location_only: true,
+    }), [filters.centre_id, filters.commune, filters.status, filters.search]);
     const [selectedRecord, setSelectedRecord] = useState(null);
     const [formData, setFormData] = useState({});
     const [saveLoading, setSaveLoading] = useState(false);
@@ -23,7 +36,7 @@ const CollecteStatique = () => {
 
     // Filtered data based on search term
     const filteredData = useMemo(() => {
-        if (!data || !Array.isArray(data)) return [];
+        if (!hasLocationFilter || !data || !Array.isArray(data)) return [];
         if (!searchTerm.trim()) return data;
 
         const term = searchTerm.toLowerCase().trim();
@@ -31,11 +44,11 @@ const CollecteStatique = () => {
             (r.commune_name?.toLowerCase().includes(term)) ||
             (r.centre_name?.toLowerCase().includes(term))
         );
-    }, [data, searchTerm]);
+    }, [data, searchTerm, hasLocationFilter]);
 
     // Advanced KPI Calculations
     const kpis = useMemo(() => {
-        if (!data || !Array.isArray(data)) return null;
+        if (!hasLocationFilter || !data || !Array.isArray(data)) return null;
 
         const totalPop = data.reduce((sum, r) => sum + (Number(r.population_raccordee) || 0), 0);
         const totalAbonnes = data.reduce((sum, r) => sum + (Number(r.nombre_abonnes) || 0), 0);
@@ -62,11 +75,15 @@ const CollecteStatique = () => {
             chartData,
             equipmentData
         };
-    }, [data]);
+    }, [data, hasLocationFilter]);
 
     useEffect(() => {
-        fetchData(filters);
-    }, [filters, fetchData]);
+        if (!hasLocationFilter) {
+            clearData();
+            return;
+        }
+        fetchData(statiqueFetchParams);
+    }, [hasLocationFilter, statiqueFetchParams, fetchData, clearData]);
 
     useEffect(() => {
         if (selectedRecord) {
@@ -75,7 +92,7 @@ const CollecteStatique = () => {
     }, [selectedRecord]);
 
     const handleStatusChange = (newStatus) => {
-        fetchData(filters);
+        fetchData(statiqueFetchParams);
         setSelectedRecord(prev => prev ? { ...prev, status: newStatus } : null);
     };
 
@@ -89,7 +106,7 @@ const CollecteStatique = () => {
         try {
             // await uniteApi.updateRecord(model, selectedRecord.id, formData);
             alert('✅ Données sauvegardées');
-            fetchData(filters);
+            fetchData(statiqueFetchParams);
         } catch (err) {
             alert('❌ Erreur lors de la sauvegarde');
         } finally {
@@ -159,7 +176,36 @@ const CollecteStatique = () => {
 
 
             <div className="p-10">
+                <div className="mb-6">
+                    <ModuleFilters
+                        filters={filters}
+                        onFilterChange={updateFilters}
+                        onSearch={setSearchTerm}
+                        searchValue={searchTerm}
+                        showCentre={true}
+                        showCommune={true}
+                        totalCount={hasLocationFilter ? filteredData.length : 0}
+                        type="static"
+                    />
+                </div>
+
+                {!hasLocationFilter && (
+                    <div className="mb-8 flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50/90 p-5 text-amber-950">
+                        <Info className="w-6 h-6 flex-shrink-0 mt-0.5" />
+                        <div>
+                            <p className="font-black text-sm">Sélectionnez un centre et une commune</p>
+                            <p className="text-sm font-medium mt-1 text-amber-900/90">
+                                Les données statiques consolidées s’affichent pour le couple centre + commune choisi.
+                            </p>
+                            <p className="text-sm font-medium mt-2 text-amber-900/85" dir="rtl">
+                                اختر المركز والبلدية لعرض البيانات المرسلة من ذلك المركز.
+                            </p>
+                        </div>
+                    </div>
+                )}
+
                 {/* Dashboard Section */}
+                {hasLocationFilter && (
                 <div className="mb-10 space-y-8">
                     {/* KPI Cards */}
                     <div className="grid grid-cols-4 gap-6">
@@ -279,16 +325,7 @@ const CollecteStatique = () => {
                         </div>
                     </div>
                 </div>
-
-                <div className="mb-6">
-                    <ModuleFilters
-                        filters={filters}
-                        onFilterChange={updateFilters}
-                        onSearch={setSearchTerm}
-                        totalCount={filteredData.length}
-                        type="static"
-                    />
-                </div>
+                )}
 
                 <div className="grid grid-cols-12 gap-6">
                     {/* Left: Data Table */}
@@ -312,15 +349,27 @@ const CollecteStatique = () => {
                         )}
 
                         {/* Loading State */}
-                        {loading && (
+                        {hasLocationFilter && loading && (
                             <div className="bg-white rounded-3xl p-20 text-center border-2 border-slate-200">
                                 <div className="animate-spin w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full mx-auto mb-4"></div>
                                 <p className="text-xl font-bold text-slate-600">Chargement des données...</p>
                             </div>
                         )}
 
+                        {hasLocationFilter && !loading && filteredData.length === 0 && !error && (
+                            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm mb-6">
+                                <p className="font-black text-slate-800 text-lg">Aucune donnée envoyée</p>
+                                <p className="text-slate-600 font-medium mt-2">
+                                    Aucune collecte statique consolidée pour ce centre et cette commune.
+                                </p>
+                                <p className="text-slate-600 font-medium mt-3" dir="rtl">
+                                    لم يتم إرسال المعلومات من هذا المركز لهذه البلدية.
+                                </p>
+                            </div>
+                        )}
+
                         {/* Data Table */}
-                        {!loading && (
+                        {!loading && hasLocationFilter && filteredData.length > 0 && (
                             <DataTable
                                 data={filteredData}
                                 columns={columns}

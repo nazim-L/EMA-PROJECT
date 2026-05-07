@@ -13,7 +13,9 @@ class FraisSrController extends Controller
     use ApiResponse;
 
     /**
-     * Fetch SRs and their costs for a specific month/year
+     * Fetch all SRs (Lifting Stations) and their associated operating costs for a period
+     * @param Request $request Filter for month and year
+     * @return \Illuminate\Http\JsonResponse List of costs per SR
      */
     public function index(Request $request)
     {
@@ -75,7 +77,9 @@ class FraisSrController extends Controller
     }
 
     /**
-     * Bulk save SR costs
+     * Bulk store or update operating costs for multiple lifting stations
+     * @param Request $request Array of cost data (personnel, energy, maintenance, etc.)
+     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -84,7 +88,7 @@ class FraisSrController extends Controller
             return $this->error('Unité non trouvée.', [], 404);
         }
 
-        $validated = $request->validate([
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'month' => 'required|integer|between:1,12',
             'year' => 'required|integer|digits:4',
             'frais' => 'required|array',
@@ -101,6 +105,16 @@ class FraisSrController extends Controller
             'frais.*.epi' => 'nullable|numeric|min:0',
             'frais.*.quincaillerie' => 'nullable|numeric|min:0',
         ]);
+
+        if ($validator->fails()) {
+            \Illuminate\Support\Facades\Log::error('Validation Failed for FraisSr:', [
+                'errors' => $validator->errors()->toArray(),
+                'payload' => $request->all()
+            ]);
+            return $this->error('Erreur de validation', $validator->errors()->toArray(), 422);
+        }
+
+        $validated = $validator->validated();
 
         $month = $validated['month'];
         $year = $validated['year'];

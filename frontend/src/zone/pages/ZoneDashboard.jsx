@@ -224,7 +224,7 @@ export default function ZoneDashboard() {
                                 </div>
                             </div>
                             <div className="h-[350px] w-full">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer width="100%" height="100%" minHeight={0}>
                                     <BarChart data={volumeData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                                         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: 700 }} />
@@ -249,7 +249,7 @@ export default function ZoneDashboard() {
                                 <p className="text-xs text-slate-400 font-bold tracking-wider mt-1 uppercase">Indicateurs consolidés</p>
                             </div>
                             <div className="h-[350px] w-full mt-4">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer width="100%" height="100%" minHeight={0}>
                                     <RadarChart outerRadius="80%" data={radarData}>
                                         <PolarGrid stroke="#f1f5f9" />
                                         <PolarAngleAxis dataKey="subject" tick={{ fill: '#64748b', fontSize: 10, fontWeight: 700 }} />

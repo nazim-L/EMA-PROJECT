@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
     Layers, 
     Activity, 
@@ -18,7 +18,10 @@ import {
     AlertCircle,
     CheckCircle2,
     Clock3,
-    Database
+    Database,
+    Building2,
+    ChevronDown,
+    RotateCcw
 } from 'lucide-react';
 import dgService from '../services/dgService';
 
@@ -56,6 +59,8 @@ const MODULE_TABS = [
          { id: 'weekly_preventive', name: 'Préventif', defaultCols: ['week_number', 'lineaire_cure_ml', 'nb_regards_cures', 'nb_avaloirs_cures', 'dechets_evacues_m3']}
     ]}
 ];
+
+const COLLECTE_SUBMODULES = ['collecte_daily', 'collecte_statique', 'collecte_travaux'];
 
 const COLUMN_LABELS = {
     date_reference: 'Date',
@@ -104,7 +109,9 @@ const COLUMN_LABELS = {
     nb_regards_cures: 'Regards Curés',
     nb_avaloirs_cures: 'Avaloirs Curés',
     dechets_evacues_m3: 'Déchets (m³)',
-    epuisement_eaux_m3: 'Eaux Épuisées (m³)'
+    epuisement_eaux_m3: 'Eaux Épuisées (m³)',
+    centre_name: 'Centre',
+    commune_name: 'Commune'
 };
 
 const EXCLUDED_COLS = ['id', 'created_at', 'updated_at', 'unite_id', 'centre_id', 'commune_id', 'source_id', 'source_level', 'source_table', 'month', 'year', 'validated_by', 'validated_at', 'rejection_reason', 'signature_token', 'unite', 'zone', 'u2_sr_statique_id', 'zone_submission'];
@@ -121,11 +128,92 @@ const DGBilanExplorer = () => {
     const [loading, setLoading] = useState(true);
     const [filters, setFilters] = useState({ month: new Date().getMonth() + 1, year: new Date().getFullYear(), zone_id: '', unite_id: '' });
 
-    useEffect(() => { fetchNationalStats(); fetchModuleData(); }, [activeSubmodule, filters, consolidated, activeTab, officialOnly]);
+    // Centre / Commune filter state
+    const [selectedCentre, setSelectedCentre] = useState('all');
+    const [selectedCommune, setSelectedCommune] = useState('all');
+    const [metadata, setMetadata] = useState({ centres: [], communes: [] });
+    const [loadingMetadata, setLoadingMetadata] = useState(false);
+
+    // Whether current submodule supports centre/commune filtering
+    const showLocationFilters = COLLECTE_SUBMODULES.includes(activeSubmodule);
+
+    // Fetch centres/communes metadata once
+    useEffect(() => {
+        const fetchMetadata = async () => {
+            setLoadingMetadata(true);
+            try {
+                const res = await dgService.getFiltersMetadata();
+                setMetadata({
+                    centres: Array.isArray(res.data?.centres) ? res.data.centres : [],
+                    communes: Array.isArray(res.data?.communes) ? res.data.communes : [],
+                });
+            } catch (e) {
+                console.error('Failed to fetch DG filter metadata:', e);
+            } finally {
+                setLoadingMetadata(false);
+            }
+        };
+        fetchMetadata();
+    }, []);
+
+    // Normalize centres: each has id, name, communeIds[]
+    const normalizedCentres = useMemo(() => {
+        return (metadata.centres || []).map(centre => ({
+            id: String(centre.id),
+            name: centre.name,
+            communeIds: Array.isArray(centre.communes) ? centre.communes.map(c => String(c.id)) : [],
+        }));
+    }, [metadata.centres]);
+
+    // Normalize communes: each has id, name, centreIds[]
+    const normalizedCommunes = useMemo(() => {
+        return (metadata.communes || []).map(commune => ({
+            id: String(commune.id),
+            name: commune.name,
+            centreIds: Array.isArray(commune.centre_ids) ? commune.centre_ids.map(cid => String(cid)) : [],
+        }));
+    }, [metadata.communes]);
+
+    // Available communes filtered by selected centre
+    const availableCommunes = useMemo(() => {
+        if (selectedCentre === 'all') return normalizedCommunes;
+        const linkedIds = normalizedCentres.find(c => c.id === selectedCentre)?.communeIds || [];
+        return normalizedCommunes.filter(commune => {
+            if (commune.centreIds.length > 0) return commune.centreIds.includes(selectedCentre);
+            return linkedIds.includes(commune.id);
+        });
+    }, [normalizedCentres, normalizedCommunes, selectedCentre]);
+
+    // Available centres filtered by selected commune
+    const availableCentres = useMemo(() => {
+        if (selectedCommune === 'all') return normalizedCentres;
+        const linkedIds = normalizedCommunes.find(c => c.id === selectedCommune)?.centreIds || [];
+        return normalizedCentres.filter(centre => {
+            if (linkedIds.length > 0) return linkedIds.includes(centre.id);
+            return centre.communeIds.includes(selectedCommune);
+        });
+    }, [normalizedCentres, normalizedCommunes, selectedCommune]);
+
+    // Reset commune if it's no longer valid for the selected centre
+    useEffect(() => {
+        if (selectedCommune === 'all') return;
+        const exists = availableCommunes.some(c => c.id === selectedCommune);
+        if (!exists) setSelectedCommune('all');
+    }, [selectedCommune, availableCommunes]);
+
+    // Reset centre/commune when switching away from collecte modules
+    useEffect(() => {
+        if (!showLocationFilters) {
+            setSelectedCentre('all');
+            setSelectedCommune('all');
+        }
+    }, [showLocationFilters]);
+
+    useEffect(() => { fetchNationalStats(); fetchModuleData(); }, [activeSubmodule, filters, consolidated, activeTab, officialOnly, selectedCentre, selectedCommune]);
 
     const fetchNationalStats = async () => {
         try {
-            const [sRes, rRes] = await Promise.all([dgService.getDashboardStats(filters), dgService.getZoneRanking(filters)]);
+            const [sRes, rRes] = await Promise.all([dgService.getDashboardStats(filters), dgService.getRanking(filters)]);
             setStats(sRes.data.kpis);
             setRanking(Array.isArray(rRes.data) ? rRes.data : []);
         } catch (e) { console.error(e); setRanking([]); }
@@ -134,7 +222,13 @@ const DGBilanExplorer = () => {
     const fetchModuleData = async () => {
         setLoading(true);
         try {
-            const res = await dgService.getModuleData({ module: activeSubmodule, consolidated, ...filters });
+            const params = { module: activeSubmodule, consolidated, ...filters };
+            // Add centre/commune filters for collecte modules
+            if (showLocationFilters) {
+                if (selectedCentre !== 'all') params.centre_id = selectedCentre;
+                if (selectedCommune !== 'all') params.commune_id = selectedCommune;
+            }
+            const res = await dgService.getModuleData(params);
             let records = res.data.records || [];
             
             // Critical: If table is empty, fall back to default columns
@@ -157,6 +251,11 @@ const DGBilanExplorer = () => {
         if (val === null || val === undefined) return '-';
         if (typeof val === 'number') return val.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
         return val.toString();
+    };
+
+    const handleResetLocationFilters = () => {
+        setSelectedCentre('all');
+        setSelectedCommune('all');
     };
 
     return (
@@ -228,6 +327,70 @@ const DGBilanExplorer = () => {
                             </button>
                         ))}
                     </div>
+
+                    {/* CENTRE / COMMUNE FILTERS — Only for collecte modules */}
+                    {showLocationFilters && (
+                        <div className="mb-6 flex flex-wrap items-center gap-3 p-4 bg-gradient-to-r from-indigo-50/80 to-slate-50/80 rounded-2xl border border-indigo-100/60">
+                            <div className="flex items-center gap-2 mr-2">
+                                <div className="p-1.5 bg-indigo-100 rounded-lg">
+                                    <Building2 className="w-3.5 h-3.5 text-indigo-600" />
+                                </div>
+                                <span className="text-[9px] font-black text-indigo-900 uppercase tracking-widest">Filtres Localisation</span>
+                            </div>
+
+                            {/* Centre dropdown */}
+                            <div className="relative min-w-[180px]">
+                                <select
+                                    value={selectedCentre}
+                                    onChange={(e) => { setSelectedCentre(e.target.value); setSelectedCommune('all'); }}
+                                    className="appearance-none w-full pl-9 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-xs"
+                                >
+                                    <option value="all">Tous les Centres</option>
+                                    {availableCentres.map(c => (
+                                        <option key={c.id} value={c.id}>{c.name}</option>
+                                    ))}
+                                </select>
+                                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400 pointer-events-none" />
+                            </div>
+
+                            {/* Commune dropdown */}
+                            <div className="relative min-w-[180px]">
+                                <select
+                                    value={selectedCommune}
+                                    onChange={(e) => setSelectedCommune(e.target.value)}
+                                    className="appearance-none w-full pl-9 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-400 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-xs"
+                                >
+                                    <option value="all">Toutes les Communes</option>
+                                    {availableCommunes.map(c => (
+                                        <option key={c.id} value={c.id}>{c.name}</option>
+                                    ))}
+                                </select>
+                                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400 pointer-events-none" />
+                            </div>
+
+                            {/* Reset button */}
+                            {(selectedCentre !== 'all' || selectedCommune !== 'all') && (
+                                <button
+                                    onClick={handleResetLocationFilters}
+                                    className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 rounded-xl text-slate-400 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50 transition-all shadow-sm text-[9px] font-black uppercase tracking-widest"
+                                    title="Réinitialiser les filtres"
+                                >
+                                    <RotateCcw className="w-3 h-3" />
+                                    Reset
+                                </button>
+                            )}
+
+                            {/* Active filter indicator */}
+                            {(selectedCentre !== 'all' || selectedCommune !== 'all') && (
+                                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-500/10 border border-indigo-200/50 rounded-full">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></div>
+                                    <span className="text-[8px] font-black text-indigo-600 uppercase tracking-widest">Filtre actif</span>
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     <div className="overflow-x-auto min-h-[300px]">
                         <table className="w-full text-left border-collapse border-spacing-0">

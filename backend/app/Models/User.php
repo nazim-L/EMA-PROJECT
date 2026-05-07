@@ -25,44 +25,74 @@ class User extends Authenticatable
         'is_active' => 'boolean',
     ];
 
+    /**
+     * Get the role associated with the user
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function role()
     {
         return $this->belongsTo(Role::class);
     }
 
     // Hierarchy Scopes
+    /**
+     * Get the DG (Direction Générale) associated with the user
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function dg()
     {
         return $this->belongsTo(Dg::class);
     }
 
+    /**
+     * Get the Zone associated with the user
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function zone()
     {
         return $this->belongsTo(Zone::class);
     }
 
+    /**
+     * Get the Unit associated with the user
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function unite()
     {
         return $this->belongsTo(Unite::class);
     }
 
+    /**
+     * Get the Centre associated with the user
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function centre()
     {
         return $this->belongsTo(Centre::class);
     }
 
+    /**
+     * Get the Centre SR associated with the user
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function centreSr()
     {
         return $this->belongsTo(CentreSr::class);
     }
 
+    /**
+     * Get the scopes (permissions/restrictions) for the user
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
     public function scopes()
     {
         return $this->hasMany(UserScope::class);
     }
 
     /**
-     * Check if user has a specific role.
+     * Check if the user has a specific role by its slug
+     * @param string $roleSlug The unique slug of the role
+     * @return bool
      */
     public function hasRole(string $roleSlug): bool
     {
@@ -70,7 +100,9 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user has a specific permission via their role
+     * Check if the user has a specific permission via their assigned role
+     * @param string $slug The unique slug of the permission
+     * @return bool
      */
     public function hasPermission($slug)
     {

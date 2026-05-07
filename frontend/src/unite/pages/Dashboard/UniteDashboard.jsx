@@ -494,7 +494,7 @@ const UniteDashboard = () => {
                         {loading || !stats ? <ChartSkeleton /> : (
                             costByCategoryData.length > 0 ? (
                                 <div className="h-[280px]">
-                                    <ResponsiveContainer width="100%" height="100%">
+                                    <ResponsiveContainer width="100%" height="100%" minHeight={0}>
                                         <PieChart>
                                             <Pie data={costByCategoryData} cx="50%" cy="50%" innerRadius={65} outerRadius={100} paddingAngle={3} dataKey="value">
                                                 {costByCategoryData.map((entry, i) => (

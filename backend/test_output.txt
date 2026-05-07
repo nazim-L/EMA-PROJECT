@@ -1,0 +1,30 @@
+﻿ === u2_collecte_daily columns ===
+id, unite_id, centre_id, commune_id, source_level, source_table, source_id, date_reference, nb_reclamations_total, nb_reclamations_traitees, nb_reclamations_non_traitees, nature_reclamations, nb_obstructions, nb_debordements, nb_obstructions_traitees, nb_debordements_traitees, nb_interventions_preventives, nb_interventions_curatives, volume_collecte_m3, dechets_evacues_m3, lineaire_reseau_cure_ml, taux_curage, nb_regards_cures, nb_avaloirs_cures, caniveaux_cures_ml, lineaire_gere_km, dechets_preventives_m3, dechets_curatives_m3, status, validated_by, validated_at, rejection_reason, signature_token, created_at, updated_at
+has 'commune': NO
+has 'commune_id': YES
+has 'centre_id': YES
+has 'date_reference': YES
+
+=== u2_collecte_travaux columns ===
+id, unite_id, centre_id, commune_id, source_level, source_table, source_id, date_reference, pose_conduites_ml, regards_realises, branchements_realises, nature_prestation, organisme, montant_ht, status, validated_by, validated_at, signature_token, created_at, updated_at
+has 'commune': NO
+has 'commune_id': YES
+has 'centre_id': YES
+has 'date_reference': YES
+
+=== u2_collecte_statique columns ===
+id, unite_id, centre_id, commune_id, source_level, source_table, source_id, month, year, date, population_raccordee, population_totale, taux_raccordement, nombre_abonnes, nombre_regards, nombre_avaloirs, nombre_fosses, nombre_fosses_septiques, nombre_dvo, longueur_canalisations_visitable, longueur_canalisations_non_visitable, lineaire_gere_km, status, validated_by, validated_at, rejection_reason, signature_token, created_at, updated_at
+has 'commune': NO
+has 'commune_id': YES
+has 'centre_id': YES
+has 'date_reference': NO
+
+=== Testing with REAL controller commune filter logic ===
+  Commune: id=1 name=El Biar centre=1
+  Schema check 'commune': NO -> skipped
+
+SQL: select `u2_collecte_daily`.*, `centres`.`name` as `centre_name`, `communes`.`name` as `commune_name` from `u2_collecte_daily` left join `centres` on `u2_collecte_daily`.`centre_id` = `centres`.`id` left join `communes` on `u2_collecte_daily`.`commune_id` = `communes`.`id` where `u2_collecte_daily`.`unite_id` = ? and `u2_collecte_daily`.`centre_id` = ? and (`u2_collecte_daily`.`commune_id` = ? or (`u2_collecte_daily`.`commune_id` is null and `u2_collecte_daily`.`centre_id` = ?)) and `u2_collecte_daily`.`date_reference` = ?
+Bindings: [1,1,1,1,"2026-04-07"]
+
+Results count: 1
+  ID:1 centre:Centre Alger Centre commune:El Biar date:2026-04-07

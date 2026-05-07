@@ -12,6 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('u2_couts_effectifs', function (Blueprint $table) {
+            // Drop foreign key first so we can modify the unique index
+            $table->dropForeign(['unite_id']);
+            $table->dropUnique('u2_couts_effectif_unique');
+        });
+
+        Schema::table('u2_couts_effectifs', function (Blueprint $table) {
             // Add type to distinguish between ONA Staff, DAIP, CTA
             $table->string('type')->default('permanent')->after('unite_id'); // permanent, daip, cta
 
@@ -51,9 +57,9 @@ return new class extends Migration
                  sr_cadre + sr_maitrise + sr_execution'
             );
 
-            // Update unique constraint to include type
-            $table->dropUnique('u2_couts_effectif_unique');
+            // Create new unique constraint and re-add foreign key
             $table->unique(['unite_id', 'month', 'year', 'type'], 'u2_effectifs_unique');
+            $table->foreign('unite_id')->references('id')->on('unites')->onDelete('cascade');
         });
     }
 
@@ -63,7 +69,11 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('u2_couts_effectifs', function (Blueprint $table) {
+            $table->dropForeign(['unite_id']);
             $table->dropUnique('u2_effectifs_unique');
+        });
+
+        Schema::table('u2_couts_effectifs', function (Blueprint $table) {
             $table->dropColumn([
                 'type', 'total_row',
                 'siege_cadre', 'siege_maitrise', 'siege_execution',
@@ -83,8 +93,11 @@ return new class extends Migration
             $table->integer('nb_daip')->default(0);
             $table->integer('nb_cta')->default(0);
             $table->integer('total_effectif')->virtualAs('effectif_siege + effectif_step + effectif_centres + effectif_sr');
-            
+        });
+
+        Schema::table('u2_couts_effectifs', function (Blueprint $table) {
             $table->unique(['unite_id', 'month', 'year'], 'u2_couts_effectif_unique');
+            $table->foreign('unite_id')->references('id')->on('unites')->onDelete('cascade');
         });
     }
 };

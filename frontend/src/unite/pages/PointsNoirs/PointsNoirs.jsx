@@ -17,7 +17,7 @@ import ModuleFilters from '../../components/dashboard/ModuleFilters';
 
 const PointsNoirs = () => {
     const { isRecordLocked, canModifyRecord } = useUnite();
-    const { data, loading, error, fetchData, clearError } = useU2Api('U2PointNoir');
+    const { data, loading, error, fetchData, clearError, clearData } = useU2Api('U2PointNoir');
     const [selectedRecord, setSelectedRecord] = useState(null);
     const [viewMode, setViewMode] = useState('table'); // 'table' or 'map'
     const [formData, setFormData] = useState({});
@@ -25,8 +25,8 @@ const PointsNoirs = () => {
 
     // Dedicated filters for Points Noirs
     const [pnFilters, setPnFilters] = useState({
-        month: new Date().getMonth() + 1,
-        year: new Date().getFullYear(),
+        month: 'all',
+        year: 'all',
         status: 'all',
         commune: 'all',
         centre_id: 'all',
@@ -34,9 +34,23 @@ const PointsNoirs = () => {
         search: ''
     });
 
+    const hasLocationFilter = Boolean(
+        pnFilters.centre_id && pnFilters.centre_id !== 'all'
+        && pnFilters.commune && pnFilters.commune !== 'all'
+    );
+
+    const pnFetchParams = useMemo(() => ({
+        ...pnFilters,
+        point_noir_location_only: true,
+    }), [pnFilters]);
+
     useEffect(() => {
-        fetchData(pnFilters);
-    }, [pnFilters, fetchData]);
+        if (!hasLocationFilter) {
+            clearData();
+            return;
+        }
+        fetchData(pnFetchParams);
+    }, [hasLocationFilter, pnFetchParams, fetchData, clearData]);
 
     useEffect(() => {
         if (selectedRecord) {
@@ -56,7 +70,7 @@ const PointsNoirs = () => {
     }, [data]);
 
     const handleStatusChange = (newStatus) => {
-        fetchData(pnFilters);
+        fetchData(pnFetchParams);
         setSelectedRecord(prev => prev ? { ...prev, status: newStatus } : null);
     };
 
@@ -69,7 +83,7 @@ const PointsNoirs = () => {
         try {
             // In a real scenario, we would call an API here. 
             // For now, we refresh the data to show latest state.
-            await fetchData(pnFilters);
+            await fetchData(pnFetchParams);
         } catch (err) {
             console.error('Failed to save', err);
         } finally {
@@ -146,7 +160,7 @@ const PointsNoirs = () => {
                     </LayersControl.BaseLayer>
                 </LayersControl>
 
-                {data?.map(point => (
+                {(hasLocationFilter ? data : [])?.map(point => (
                     point.latitude && point.longitude && (
                         <Marker
                             key={point.id}
@@ -264,8 +278,36 @@ const PointsNoirs = () => {
                     showCentre={true}
                     showCommune={true}
                     showNature={true}
-                    totalCount={data?.length || 0}
+                    totalCount={hasLocationFilter ? (data?.length || 0) : 0}
+                    allowAllPeriods
                 />
+
+                {!hasLocationFilter && (
+                    <div className="mb-8 flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50/90 p-5 text-amber-950">
+                        <AlertCircle className="w-6 h-6 flex-shrink-0 mt-0.5" />
+                        <div>
+                            <p className="font-black text-sm">Sélectionnez un centre et une commune</p>
+                            <p className="text-sm font-medium mt-1 text-amber-900/90">
+                                Les points noirs consolidés sont chargés pour la combinaison centre + commune (toutes périodes).
+                            </p>
+                            <p className="text-sm font-medium mt-2 text-amber-900/85" dir="rtl">
+                                اختر المركز والبلدية لعرض النقاط السوداء المرسلة من ذلك المركز.
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+                {hasLocationFilter && !loading && (!data || data.length === 0) && !error && (
+                    <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+                        <p className="font-black text-slate-800">Aucune donnée envoyée</p>
+                        <p className="text-slate-600 font-medium mt-2">
+                            Aucun point noir consolidé pour ce centre et cette commune.
+                        </p>
+                        <p className="text-slate-600 font-medium mt-2" dir="rtl">
+                            لم يتم إرسال معلومات النقاط السوداء من هذا المركز لهذه البلدية.
+                        </p>
+                    </div>
+                )}
 
                 {/* Advanced Error/Empty state handling */}
                 {error && (
@@ -285,7 +327,7 @@ const PointsNoirs = () => {
                         ) : (
                             <div className="bg-white rounded-[40px] shadow-2xl overflow-hidden border border-slate-200">
                                 <DataTable
-                                    data={data}
+                                    data={hasLocationFilter ? data : []}
                                     columns={columns}
                                     loading={loading}
                                     onSelectRow={setSelectedRecord}

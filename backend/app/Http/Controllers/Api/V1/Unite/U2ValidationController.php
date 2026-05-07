@@ -15,13 +15,17 @@ class U2ValidationController extends Controller
 {
     protected U2ValidationService $validationService;
 
+    /**
+     * U2ValidationController constructor
+     * @param U2ValidationService $validationService Service managing the validation state machine
+     */
     public function __construct(U2ValidationService $validationService)
-    {
-        $this->validationService = $validationService;
-    }
 
     /**
-     * Submit a record for validation.
+     * Submit a record for validation to the next level
+     * @param string $model Model name
+     * @param int $id Record ID
+     * @return JsonResponse
      */
     public function submit(string $model, int $id): JsonResponse
     {
@@ -29,7 +33,10 @@ class U2ValidationController extends Controller
     }
 
     /**
-     * Validate a record.
+     * Validate a previously submitted record
+     * @param string $model Model name
+     * @param int $id Record ID
+     * @return JsonResponse
      */
     public function validateRecord(string $model, int $id): JsonResponse
     {
@@ -37,7 +44,11 @@ class U2ValidationController extends Controller
     }
 
     /**
-     * Reject a record.
+     * Reject a submitted record with a reason
+     * @param Request $request Contains the rejection reason
+     * @param string $model Model name
+     * @param int $id Record ID
+     * @return JsonResponse
      */
     public function reject(Request $request, string $model, int $id): JsonResponse
     {
@@ -49,7 +60,10 @@ class U2ValidationController extends Controller
     }
 
     /**
-     * Sign a record.
+     * Finalize and sign a validated record
+     * @param string $model Model name
+     * @param int $id Record ID
+     * @return JsonResponse
      */
     public function sign(string $model, int $id): JsonResponse
     {
@@ -57,7 +71,12 @@ class U2ValidationController extends Controller
     }
 
     /**
-     * Generic handler for status transitions.
+     * Generic handler for performing status transitions via the validation service
+     * @param string $modelName Target model
+     * @param int $id Record identifier
+     * @param string $method Service method to call
+     * @param array $extraParams Additional parameters for the service
+     * @return JsonResponse
      */
     protected function handleTransition(string $modelName, int $id, string $method, array $extraParams = []): JsonResponse
     {
@@ -95,7 +114,11 @@ class U2ValidationController extends Controller
     }
 
     /**
-     * Dynamically resolve the model class and find the instance.
+     * Resolve the model class and retrieve the instance
+     * @param string $modelName Model short name
+     * @param int $id Primary key
+     * @return mixed Eloquent instance
+     * @throws ModelNotFoundException
      */
     protected function resolveModel(string $modelName, int $id)
     {

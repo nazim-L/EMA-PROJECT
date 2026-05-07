@@ -29,6 +29,10 @@ import AdminDashboard from './admin/pages/AdminDashboard';
 import EMAStructure from './admin/pages/EMAStructure';
 import UsersManagementSimple from './admin/pages/UsersManagementSimple';
 
+/**
+ * Root redirection component based on user role and authentication status
+ * @returns {JSX.Element|null} Navigation redirect or null
+ */
 const RootRedirect = () => {
   const { user, loading } = useAuth();
 
@@ -46,6 +50,10 @@ const RootRedirect = () => {
   return <Navigate to="/dashboard" replace />;
 };
 
+/**
+ * Main Application component defining the routing and providers
+ * @returns {JSX.Element}
+ */
 function App() {
   return (
     <AuthProvider>
@@ -119,6 +127,9 @@ function App() {
                 <Route path="/admin/assignments" element={<Navigate to="/admin/users-management" replace />} />
              </Route>
           </Route>
+
+          {/* Global fallback to prevent blank pages on unknown URLs */}
+          <Route path="*" element={<RootRedirect />} />
 
         </Routes>
       </BrowserRouter>

@@ -29,9 +29,10 @@ class U2VisualDemoSeeder extends Seeder
 
         $communes = Commune::limit(10)->get();
         if ($communes->isEmpty()) {
-            Commune::create(['name' => 'El Biar', 'centre_id' => $centres[0]->id]);
-            Commune::create(['name' => 'Ben Aknoun', 'centre_id' => $centres[0]->id]);
-            Commune::create(['name' => 'Hydra', 'centre_id' => $centres[2]->id]);
+            Commune::create(['name' => 'El Biar', 'centre_id' => $centres->first()->id, 'code' => 'COM_EL_BIAR', 'wilaya_code' => '16']);
+            Commune::create(['name' => 'Ben Aknoun', 'centre_id' => $centres->first()->id, 'code' => 'COM_BEN_AKNOUN', 'wilaya_code' => '16']);
+            Commune::create(['name' => 'Hydra', 'centre_id' => $centres->last()->id, 'code' => 'COM_HYDRA', 'wilaya_code' => '16']);
+            Commune::create(['name' => 'Gue de Constantine', 'centre_id' => $centres->last()->id, 'code' => 'COM_GUE_CONSTANTINE', 'wilaya_code' => '16']);
             $communes = Commune::limit(10)->get();
         }
 
@@ -57,6 +58,8 @@ class U2VisualDemoSeeder extends Seeder
 
                 DB::table('u2_collecte_daily')->insert([
                     'unite_id' => $uniteId,
+                    'centre_id' => $centre->id,
+                    'commune_id' => $commune->id,
                     'source_level' => 'centre',
                     'source_table' => 'centre_commune_daily',
                     'source_id' => $ccd->id,
@@ -87,6 +90,10 @@ class U2VisualDemoSeeder extends Seeder
         foreach ($communes->take(5) as $commune) {
             DB::table('u2_collecte_travaux')->insert([
                 'unite_id' => $uniteId,
+                'centre_id' => $commune->centre_id,
+                'commune_id' => $commune->id,
+                'source_level' => 'centre',
+                'source_table' => 'communes',
                 'source_id' => $commune->id,
                 'date_reference' => $date,
                 'pose_conduites_ml' => rand(50, 200),
@@ -105,6 +112,10 @@ class U2VisualDemoSeeder extends Seeder
         foreach ($centres->take(3) as $centre) {
             DB::table('u2_weekly_preventive')->insert([
                 'unite_id' => $uniteId,
+                'centre_id' => $centre->id,
+                'commune_id' => null,
+                'source_level' => 'centre',
+                'source_table' => 'centres',
                 'source_id' => $centre->id,
                 'week_number' => Carbon::today()->weekOfYear,
                 'year' => 2024,
@@ -130,6 +141,10 @@ class U2VisualDemoSeeder extends Seeder
         foreach ($centres->take(3) as $centre) {
             DB::table('u2_weekly_curative')->insert([
                 'unite_id' => $uniteId,
+                'centre_id' => $centre->id,
+                'commune_id' => null,
+                'source_level' => 'centre',
+                'source_table' => 'centres',
                 'source_id' => $centre->id,
                 'week_number' => Carbon::today()->weekOfYear,
                 'year' => 2024,
@@ -181,8 +196,11 @@ class U2VisualDemoSeeder extends Seeder
         ];
 
         foreach ($pointsNoirsData as $p) {
+            $communeRow = Commune::where('name', $p['commune'])->first();
             DB::table('u2_points_noirs')->insert([
                 'unite_id' => $uniteId,
+                'centre_id' => $communeRow ? $communeRow->centre_id : null,
+                'commune_id' => $communeRow ? $communeRow->id : null,
                 'source_level' => 'centre',
                 'source_table' => 'point_noirs',
                 'source_id' => rand(1, 100),
@@ -238,11 +256,13 @@ class U2VisualDemoSeeder extends Seeder
 
             DB::table('u2_collecte_statique')->insert([
                 'unite_id' => $uniteId,
+                'centre_id' => $commune->centre_id,
+                'commune_id' => $commune->id,
                 'source_level' => 'centre',
                 'source_table' => 'centre_commune_statics',
                 'source_id' => $ccsId,
-                'month' => 2,
-                'year' => 2024,
+                'month' => Carbon::now()->month,
+                'year' => Carbon::now()->year,
                 'population_raccordee' => $staticData['population_raccordee'],
                 'population_totale' => $staticData['population_raccordee'] + rand(1000, 5000),
                 'taux_raccordement' => rand(70, 95),
@@ -256,6 +276,104 @@ class U2VisualDemoSeeder extends Seeder
                 'longueur_canalisations_non_visitable' => $staticData['longueur_canalisations_non_visitable'],
                 'lineaire_gere_km' => $staticData['lineaire_gere_km'],
                 'status' => rand(0, 1) ? 'signed' : 'submitted',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        // 7. Seed SR Module (Statique, Exploitation, Arrets, Diagnostics)
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        DB::table('u2_sr_statique')->truncate();
+        DB::table('u2_sr_exploitation')->truncate();
+        DB::table('u2_sr_arrets')->truncate();
+        DB::table('u2_sr_diagnostics')->truncate();
+        DB::table('u2_maintenance_bilan')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
+        $srNames = ['SR El Biar', 'SR Ben Aknoun', 'SR Hydra', 'SR Gue de Constantine'];
+        foreach ($srNames as $idx => $name) {
+            $commune = $communes->get($idx % $communes->count());
+            
+            $srId = DB::table('u2_sr_statique')->insertGetId([
+                'unite_id' => $uniteId,
+                'source_level' => 'centre_sr',
+                'source_table' => 'manual',
+                'source_id' => 0,
+                'nom_sr' => $name,
+                'localisation' => 'Zone ' . ($idx + 1),
+                'annee_service' => 2010 + $idx,
+                'etat' => 'Bon',
+                'nb_pompes_n_plus_1' => 3,
+                'nb_pompes_marche' => 2,
+                'nb_pompes_arret' => 1,
+                'status' => 'signed',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // Exploitation
+            DB::table('u2_sr_exploitation')->insert([
+                'unite_id' => $uniteId,
+                'u2_sr_statique_id' => $srId,
+                'nom_sr' => $name,
+                'month' => Carbon::now()->month,
+                'year' => Carbon::now()->year,
+                'volume_releve_m3' => rand(5000, 20000),
+                'dechets_extraits_m3' => rand(10, 50),
+                'energie_kwh' => rand(1000, 5000),
+                'source_level' => 'centre_sr',
+                'source_id' => 0,
+                'status' => 'submitted',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // Arret
+            if ($idx % 2 === 0) {
+                DB::table('u2_sr_arrets')->insert([
+                    'unite_id' => $uniteId,
+                    'u2_sr_statique_id' => $srId,
+                    'nom_sr' => $name,
+                    'date_arret' => Carbon::now()->subDays(rand(1, 25)),
+                    'motifs' => 'Panne pompe P1 / Coupure électricité',
+                    'impact' => 'Réduction débit 30%',
+                    'status' => 'signed',
+                    'source_level' => 'centre_sr',
+                    'source_id' => 0,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            // Diagnostics
+            DB::table('u2_sr_diagnostics')->insert([
+                'unite_id' => $uniteId,
+                'u2_sr_statique_id' => $srId,
+                'nom_sr' => $name,
+                'ouvrage' => 'Bâche d\'aspiration',
+                'equipement' => 'Vanne motorisée',
+                'quantite' => 1,
+                'etat_detaille' => 'Fonctionnement normal, légère corrosion',
+                'status' => 'signed',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        // 8. Seed Maintenance
+        DB::table('u2_maintenance_bilan')->truncate();
+        $maintenanceSites = ['SR El Biar', 'SR Ben Aknoun', 'STEP Alger Ouest'];
+        foreach ($maintenanceSites as $site) {
+            DB::table('u2_maintenance_bilan')->insert([
+                'unite_id' => $uniteId,
+                'step_sr_name' => $site,
+                'ouvrage' => 'Groupe Motopompe G1',
+                'nature_intervention' => rand(0, 1) ? 'preventive' : 'curative',
+                'designation_operation' => 'Vidange et remplacement roulements',
+                'couts_directs_da' => rand(15000, 85000),
+                'month' => Carbon::now()->month,
+                'year' => Carbon::now()->year,
+                'status' => 'submitted',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

@@ -1,0 +1,2 @@
+﻿ Plain text assignment string: $2y$12$K5ynbok6I3LbrP8xUpEi0OYJBPb7wviNW7Iu9fOasJkk1fqkxg/Mi
+Hash Check: SUCCESS

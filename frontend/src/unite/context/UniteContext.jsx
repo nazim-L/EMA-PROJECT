@@ -21,7 +21,7 @@ export const UniteProvider = ({ children }) => {
         date: getLocalDate(),
         month: new Date().getMonth() + 1,
         year: new Date().getFullYear(),
-        week_number: Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / (86400000 * 7)),
+        week_number: '',
         status: 'all',
     });
 

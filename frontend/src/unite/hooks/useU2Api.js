@@ -14,7 +14,8 @@ export const useU2Api = (modelClass) => {
         setLoading(true);
         setError(null);
         try {
-            const result = await uniteApi.getConsolidated(modelClass, filters);
+            const safeFilters = (!filters || Array.isArray(filters) || typeof filters !== 'object') ? {} : filters;
+            const result = await uniteApi.getConsolidated(modelClass, safeFilters);
             const arrayData = Array.isArray(result.data) ? result.data : (Array.isArray(result) ? result : []);
             setData(arrayData);
             return result;
@@ -65,6 +66,11 @@ export const useU2Api = (modelClass) => {
         setError(null);
     }, []);
 
+    const clearData = useCallback(() => {
+        setData([]);
+        setError(null);
+    }, []);
+
     return {
         data,
         loading,
@@ -73,6 +79,7 @@ export const useU2Api = (modelClass) => {
         updateStatus,
         updateRecord,
         clearError,
+        clearData,
     };
 };
 

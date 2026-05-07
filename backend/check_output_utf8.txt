@@ -1,0 +1,16 @@
+﻿ === U2CollecteDaily ===
+Count: 3
+  ID:1 centre_id:1 commune_id:1 date:2026-04-04
+  ID:2 centre_id:1 commune_id:2 date:2026-04-04
+  ID:3 centre_id:1 commune_id:3 date:2026-04-04
+
+=== U2CollecteTravaux ===
+Count: 3
+  ID:1 centre_id:1 commune_id:1 date:2026-04-04
+  ID:2 centre_id:1 commune_id:2 date:2026-04-04
+  ID:3 centre_id:1 commune_id:3 date:2026-04-04
+
+=== Centres ===
+  Centre ID:1 name:Centre Alger Centre => communes: {"1":"El Biar","2":"Ben Aknoun","3":"Gue de Constantine"}
+
+=== Today's date: 2026-04-07 ===

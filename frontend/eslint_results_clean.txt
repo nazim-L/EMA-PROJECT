@@ -1,0 +1,1242 @@
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\layouts\AdminLayout.jsx
+  Row 41:10 - 'isSidebarOpen' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 41:25 - 'setIsSidebarOpen' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\AssignmentsPage.jsx
+  Row 57:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 87:14 - 'error' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\CentresManagement.jsx
+  Row 46:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 98:14 - 'error' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\CentresSrManagement.jsx
+  Row 31:10 - 'notification' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 46:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 82:14 - 'error' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\EMAStructure.jsx
+  Row 68:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 134:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 145:14 - 'error' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\UnitesManagement.jsx
+  Row 297:16 - Parsing error: Unexpected token `}`. Did you mean `&rbrace;` or `{"}"}`? (null)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\UsersManagement.jsx
+  Row 53:14 - 'error' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\UsersManagementSimple.jsx
+  Row 79:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 130:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 140:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 150:14 - 'error' is defined but never used. (no-unused-vars)
+  Row 552:38 - 'e' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\admin\pages\ZonesManagement.jsx
+  Row 42:14 - 'error' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\auth\AuthProvider.jsx
+  Row 28:26 - 'err' is defined but never used. (no-unused-vars)
+  Row 44:14 - Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components. (react-refresh/only-export-components)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre-sr\components\Dashboard\SrDashboardComponents.jsx
+  Row 7:53 - 'Icon' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre-sr\components\Reporting\ConsolidatedView.jsx
+  Row 20:11 - 'goToPrev' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 24:11 - 'goToNext' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 55:18 - 'e' is defined but never used. (no-unused-vars)
+  Row 64:18 - 'e' is defined but never used. (no-unused-vars)
+  Row 254:48 - 'month' is not defined. (no-undef)
+  Row 254:57 - 'year' is not defined. (no-undef)
+  Row 325:34 - 'month' is not defined. (no-undef)
+  Row 325:43 - 'year' is not defined. (no-undef)
+  Row 382:48 - 'handleMonthChange' is not defined. (no-undef)
+  Row 391:50 - 'handleMonthChange' is not defined. (no-undef)
+  Row 414:48 - 'handleMonthChange' is not defined. (no-undef)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre-sr\components\Reporting\HighlightsForm.jsx
+  Row 6:12 - 'loading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre-sr\components\Reporting\ShutdownsForm.jsx
+  Row 5:10 - 'fr' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 9:12 - 'loading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre-sr\pages\DashboardPage.jsx
+  Row 129:18 - 'e' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre-sr\pages\ReportDetailsPage.jsx
+  Row 1:27 - 'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre-sr\pages\SrOperationsPage.jsx
+  Row 14:11 - 'navigate' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 24:19 - 'setMonth' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 25:18 - 'setYear' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 36:9 - Error: Cannot access variable before it is declared
+
+`fetchSrs` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  34 |
+  35 |     useEffect(() => {
+> 36 |         fetchSrs();
+     |         ^^^^^^^^ `fetchSrs` accessed before it is declared
+  37 |     }, []);
+  38 |
+  39 |     const fetchSrs = async () => {
+
+  37 |     }, []);
+  38 |
+> 39 |     const fetchSrs = async () => {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 40 |         try {
+     | ^^^^^^^^^^^^^
+> 41 |             const response = await apiSr.get('/srs');
+     | ^^^^^^^^^^^^^
+> 42 |             const data = response.data.data || response.data || [];
+     | ^^^^^^^^^^^^^
+> 43 |             setSrs(data);
+     | ^^^^^^^^^^^^^
+> 44 |         } catch (error) {
+     | ^^^^^^^^^^^^^
+> 45 |             console.error("Error fetching SRs", error);
+     | ^^^^^^^^^^^^^
+> 46 |         }
+     | ^^^^^^^^^^^^^
+> 47 |     };
+     | ^^^^^^^ `fetchSrs` is declared here
+  48 |
+  49 |     // Update URL when state changes
+  50 |     const updateUrl = (newMonth, newYear, newTab) => { (react-hooks/immutability)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\CommuneFormModal.jsx
+  Row 15:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  13 |     useEffect(() => {
+  14 |         if (commune) {
+> 15 |             setFormData({
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  16 |                 name: commune.name || ''
+  17 |             });
+  18 |         } (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\CurativeForm.jsx
+  Row 75:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  73 |     useEffect(() => {
+  74 |         if (data) {
+> 75 |             setFormData(prev => ({
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  76 |                 ...prev,
+  77 |                 ...data,
+  78 |                 moyens_materiels: data.moyens_materiels || {} (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\FraisForm.jsx
+  Row 28:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  26 |     useEffect(() => {
+  27 |         if (data) {
+> 28 |             setFormData(prev => ({ ...prev, ...data }));
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  29 |         } else {
+  30 |             // Reset state if no data is provided
+  31 |             setFormData({ (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\InterventionsForm.jsx
+  Row 36:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  34 |     useEffect(() => {
+  35 |         if (data) {
+> 36 |             setFormData(prev => ({ ...prev, ...data }));
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  37 |         } else {
+  38 |             // Reset state if no data is provided (fixes state leak when switching communes)
+  39 |             setFormData({ (react-hooks/set-state-in-effect)
+  Row 69:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  67 |         if (km_gere > 0) {
+  68 |             const taux = (ml_cure / (km_gere * 1000)) * 100;
+> 69 |             setFormData(prev => ({ ...prev, taux_curage: parseFloat(taux.toFixed(2)) }));
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  70 |         } else {
+  71 |             setFormData(prev => ({ ...prev, taux_curage: 0 }));
+  72 |         } (react-hooks/set-state-in-effect)
+  Row 83:9 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  81 |         const nonTraitees = Math.max(0, total - traitees);
+  82 |
+> 83 |         setFormData(prev => ({ ...prev, nb_reclamations_non_traitees: nonTraitees }));
+     |         ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  84 |     }, [formData.nb_reclamations_total, formData.nb_reclamations_traitees]);
+  85 |
+  86 | (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\OnboardingWizard.jsx
+  Row 34:35 - 'isLocked' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\PreventiveForm.jsx
+  Row 63:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  61 |     useEffect(() => {
+  62 |         if (data) {
+> 63 |             setFormData(prev => ({
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  64 |                 ...prev,
+  65 |                 ...data,
+  66 |                 moyens_materiels: data.moyens_materiels || {} (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\StaticsForm.jsx
+  Row 30:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  28 |     useEffect(() => {
+  29 |         if (initialData) {
+> 30 |             setFormData({
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  31 |                 secteur_assainissement: initialData.secteur_assainissement || '',
+  32 |                 population_raccordee: initialData.population_raccordee || 0,
+  33 |                 population_totale: initialData.population_totale || 0, (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\StaticsSummary.jsx
+  Row 35:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  33 |                 <div>
+  34 |                     <h4 className="text-md font-semibold text-blue-600 mb-3 border-b">Population & Coverage</h4>
+> 35 |                     <InfoRow label="Pop. Totale" value={data.population_totale} />
+     |                      ^^^^^^^ This component is created during render
+  36 |                     <InfoRow label="Pop. Raccordée" value={data.population_raccordee} />
+  37 |                     <InfoRow label="Taux Raccordement" value={`${data.taux_raccordement}%`} />
+  38 |                     <InfoRow label="Abonnés" value={data.nombre_abonnes} />
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 36:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  34 |                     <h4 className="text-md font-semibold text-blue-600 mb-3 border-b">Population & Coverage</h4>
+  35 |                     <InfoRow label="Pop. Totale" value={data.population_totale} />
+> 36 |                     <InfoRow label="Pop. Raccordée" value={data.population_raccordee} />
+     |                      ^^^^^^^ This component is created during render
+  37 |                     <InfoRow label="Taux Raccordement" value={`${data.taux_raccordement}%`} />
+  38 |                     <InfoRow label="Abonnés" value={data.nombre_abonnes} />
+  39 |                 </div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 37:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  35 |                     <InfoRow label="Pop. Totale" value={data.population_totale} />
+  36 |                     <InfoRow label="Pop. Raccordée" value={data.population_raccordee} />
+> 37 |                     <InfoRow label="Taux Raccordement" value={`${data.taux_raccordement}%`} />
+     |                      ^^^^^^^ This component is created during render
+  38 |                     <InfoRow label="Abonnés" value={data.nombre_abonnes} />
+  39 |                 </div>
+  40 |
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 38:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  36 |                     <InfoRow label="Pop. Raccordée" value={data.population_raccordee} />
+  37 |                     <InfoRow label="Taux Raccordement" value={`${data.taux_raccordement}%`} />
+> 38 |                     <InfoRow label="Abonnés" value={data.nombre_abonnes} />
+     |                      ^^^^^^^ This component is created during render
+  39 |                 </div>
+  40 |
+  41 |                 <div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 43:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  41 |                 <div>
+  42 |                     <h4 className="text-md font-semibold text-green-600 mb-3 border-b">Network Stats</h4>
+> 43 |                     <InfoRow label="Linéaire Géré" value={`${data.lineaire_gere_km} km`} />
+     |                      ^^^^^^^ This component is created during render
+  44 |                     <InfoRow label="Long. Visitable" value={`${data.longueur_canalisations_visitable} ml`} />
+  45 |                     <InfoRow label="Long. Non Visitable" value={`${data.longueur_canalisations_non_visitable} ml`} />
+  46 |                 </div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 44:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  42 |                     <h4 className="text-md font-semibold text-green-600 mb-3 border-b">Network Stats</h4>
+  43 |                     <InfoRow label="Linéaire Géré" value={`${data.lineaire_gere_km} km`} />
+> 44 |                     <InfoRow label="Long. Visitable" value={`${data.longueur_canalisations_visitable} ml`} />
+     |                      ^^^^^^^ This component is created during render
+  45 |                     <InfoRow label="Long. Non Visitable" value={`${data.longueur_canalisations_non_visitable} ml`} />
+  46 |                 </div>
+  47 |
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 45:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  43 |                     <InfoRow label="Linéaire Géré" value={`${data.lineaire_gere_km} km`} />
+  44 |                     <InfoRow label="Long. Visitable" value={`${data.longueur_canalisations_visitable} ml`} />
+> 45 |                     <InfoRow label="Long. Non Visitable" value={`${data.longueur_canalisations_non_visitable} ml`} />
+     |                      ^^^^^^^ This component is created during render
+  46 |                 </div>
+  47 |
+  48 |                 <div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 50:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  48 |                 <div>
+  49 |                     <h4 className="text-md font-semibold text-purple-600 mb-3 border-b">Assets Count</h4>
+> 50 |                     <InfoRow label="Regards" value={data.nombre_regards} />
+     |                      ^^^^^^^ This component is created during render
+  51 |                     <InfoRow label="Avaloirs" value={data.nombre_avaloirs} />
+  52 |                     <InfoRow label="Fosses" value={data.nombre_fosses} />
+  53 |                     <InfoRow label="Fosses Septiques" value={data.nombre_fosses_septiques} />
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 51:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  49 |                     <h4 className="text-md font-semibold text-purple-600 mb-3 border-b">Assets Count</h4>
+  50 |                     <InfoRow label="Regards" value={data.nombre_regards} />
+> 51 |                     <InfoRow label="Avaloirs" value={data.nombre_avaloirs} />
+     |                      ^^^^^^^ This component is created during render
+  52 |                     <InfoRow label="Fosses" value={data.nombre_fosses} />
+  53 |                     <InfoRow label="Fosses Septiques" value={data.nombre_fosses_septiques} />
+  54 |                     <InfoRow label="DVO" value={data.nombre_dvo} />
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 52:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  50 |                     <InfoRow label="Regards" value={data.nombre_regards} />
+  51 |                     <InfoRow label="Avaloirs" value={data.nombre_avaloirs} />
+> 52 |                     <InfoRow label="Fosses" value={data.nombre_fosses} />
+     |                      ^^^^^^^ This component is created during render
+  53 |                     <InfoRow label="Fosses Septiques" value={data.nombre_fosses_septiques} />
+  54 |                     <InfoRow label="DVO" value={data.nombre_dvo} />
+  55 |                 </div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 53:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  51 |                     <InfoRow label="Avaloirs" value={data.nombre_avaloirs} />
+  52 |                     <InfoRow label="Fosses" value={data.nombre_fosses} />
+> 53 |                     <InfoRow label="Fosses Septiques" value={data.nombre_fosses_septiques} />
+     |                      ^^^^^^^ This component is created during render
+  54 |                     <InfoRow label="DVO" value={data.nombre_dvo} />
+  55 |                 </div>
+  56 |
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 54:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  52 |                     <InfoRow label="Fosses" value={data.nombre_fosses} />
+  53 |                     <InfoRow label="Fosses Septiques" value={data.nombre_fosses_septiques} />
+> 54 |                     <InfoRow label="DVO" value={data.nombre_dvo} />
+     |                      ^^^^^^^ This component is created during render
+  55 |                 </div>
+  56 |
+  57 |                 <div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 59:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  57 |                 <div>
+  58 |                     <h4 className="text-md font-semibold text-gray-600 mb-3 border-b">General</h4>
+> 59 |                     <InfoRow label="Secteur" value={data.secteur_assainissement} />
+     |                      ^^^^^^^ This component is created during render
+  60 |                     <InfoRow label="Updated At" value={new Date(data.updated_at).toLocaleDateString()} />
+  61 |                 </div>
+  62 |             </div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+  Row 60:22 - Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  58 |                     <h4 className="text-md font-semibold text-gray-600 mb-3 border-b">General</h4>
+  59 |                     <InfoRow label="Secteur" value={data.secteur_assainissement} />
+> 60 |                     <InfoRow label="Updated At" value={new Date(data.updated_at).toLocaleDateString()} />
+     |                      ^^^^^^^ This component is created during render
+  61 |                 </div>
+  62 |             </div>
+  63 |         </div>
+
+  11 |     if (!data) return <div className="text-gray-500">No static data available.</div>;
+  12 |
+> 13 |     const InfoRow = ({ label, value }) => (
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |         <div className="flex justify-between py-2 border-b border-gray-100">
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |             <span className="text-gray-600 font-medium">{label}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |             <span className="text-gray-900 font-bold">{value !== null && value !== undefined ? value : '-'}</span>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 17 |         </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 18 |     );
+     | ^^^^^^ The component is created during render here
+  19 |
+  20 |     return (
+  21 |         <div className="bg-white p-6 rounded shadow-md"> (react-hooks/static-components)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\TravauxForm.jsx
+  Row 25:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  23 |     useEffect(() => {
+  24 |         if (data) {
+> 25 |             setFormData(prev => ({ ...prev, ...data }));
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  26 |         } else {
+  27 |             // Reset state if no data is provided
+  28 |             setFormData({ (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\WeeklyCurativeTable.jsx
+  Row 18:61 - '_' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\components\WeeklyPreventiveTable.jsx
+  Row 17:61 - '_' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\hooks\useOnboarding.js
+  Row 17:19 - 'login' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\pages\DailyDataPage.jsx
+  Row 54:18 - 'err' is defined but never used. (no-unused-vars)
+  Row 54:23 - Empty block statement. (no-empty)
+  Row 61:22 - 'err' is defined but never used. (no-unused-vars)
+  Row 61:27 - Empty block statement. (no-empty)
+  Row 69:22 - 'err' is defined but never used. (no-unused-vars)
+  Row 69:27 - Empty block statement. (no-empty)
+  Row 77:22 - 'err' is defined but never used. (no-unused-vars)
+  Row 77:27 - Empty block statement. (no-empty)
+  Row 85:22 - 'err' is defined but never used. (no-unused-vars)
+  Row 85:27 - Empty block statement. (no-empty)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\pages\DashboardPage.jsx
+  Row 46:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  44 |     useEffect(() => {
+  45 |         if (!onboardingLoading && !isOnboardingComplete) {
+> 46 |             setShowOnboarding(true);
+     |             ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  47 |         }
+  48 |     }, [onboardingLoading, isOnboardingComplete]);
+  49 | (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\pages\WeeklyConsolidatedPage.jsx
+  Row 23:13 - 'user' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 95:23 - '_' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\centre\pages\WeeklyDataPage.jsx
+  Row 82:18 - 'err' is defined but never used. (no-unused-vars)
+  Row 82:23 - Empty block statement. (no-empty)
+  Row 89:22 - 'err' is defined but never used. (no-unused-vars)
+  Row 89:27 - Empty block statement. (no-empty)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\dg\pages\DGBilanExplorer.jsx
+  Row 156:31 - 'col' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\dg\pages\DGDashboard.jsx
+  Row 15:53 - 'Icon' is defined but never used. (no-unused-vars)
+  Row 117:41 - '_' is defined but never used. (no-unused-vars)
+  Row 117:44 - 'i' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\dg\pages\DGQuotidien.jsx
+  Row 318:58 - 'index' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\dg\pages\DGZonesExplorer.jsx
+  Row 214:12 - 'activeZoneMap' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\charts\ComparisonChart.jsx
+  Row 156:66 - 'Icon' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\dashboard\BilanAlerts.jsx
+  Row 3:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\dashboard\BilanFilters.jsx
+  Row 6:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\dashboard\ExportActions.jsx
+  Row 4:10 - 'generateUniteExcel' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\dashboard\ModuleFilters.jsx
+  Row 3:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 4:18 - 'slideUp' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 24:12 - 'loadingMetadata' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\dashboard\WeeklyFilters.jsx
+  Row 10:12 - 'loadingMetadata' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\forms\EffectifForm.jsx
+  Row 5:37 - 'Icon' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\forms\SrHighlightsForm.jsx
+  Row 2:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 6:34 - 'Icon' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\tables\DataTable.jsx
+  Row 162:48 - 'idx' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\ui\DashboardSkeletons.jsx
+  Row 34:41 - Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  32 |                     key={i}
+  33 |                     className="flex-1"
+> 34 |                     style={{ height: `${Math.random() * 80 + 20}%` }}
+     |                                         ^^^^^^^^^^^^^ Cannot call impure function
+  35 |                 />
+  36 |             ))}
+  37 |         </div> (react-hooks/purity)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\ui\Skeleton.jsx
+  Row 8:17 - Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components. (react-refresh/only-export-components)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\components\validation\ValidationActionBar.jsx
+  Row 30:18 - 'error' is defined but never used. (no-unused-vars)
+  Row 41:18 - 'error' is defined but never used. (no-unused-vars)
+  Row 53:18 - 'error' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\context\PermissionContext.jsx
+  Row 6:14 - Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components. (react-refresh/only-export-components)
+  Row 57:14 - Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components. (react-refresh/only-export-components)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\context\ThemeContext.jsx
+  Row 6:14 - Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components. (react-refresh/only-export-components)
+  Row 49:14 - Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components. (react-refresh/only-export-components)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\context\UniteContext.jsx
+  Row 100:14 - Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components. (react-refresh/only-export-components)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\hooks\useReportData.js
+  Row 2:10 - 'format' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\hooks\useUniteQueries.js
+  Row 2:8 - 'axios' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Collecte\CollecteDaily.jsx
+  Row 22:53 - 'canModifyRecord' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 23:28 - 'error' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 47:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `processedData`, but the source dependencies were [data]. Inferred different dependency than source.
+
+  45 |     }, [data]);
+  46 |
+> 47 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 48 |         if (!processedData || processedData.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 49 |         const totalInt = processedData.reduce((acc, r) => acc + (r.nb_interventions_preventives || 0) + (r.nb_interventions_curatives || 0), 0);
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 59 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 60 |     }, [data]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  61 |
+  62 |     const handleBulkSign = async () => {
+  63 |         if (window.confirm(`Voulez-vous signer ${selectedRows.length} enregistrements ?`)) { (react-hooks/preserve-manual-memoization)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Collecte\CollecteStatique.jsx
+  Row 11:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 12:10 - 'fadeIn' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 12:18 - 'containerVariants' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 12:37 - 'slideUp' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 82:11 - 'handleFieldChange' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 93:18 - 'err' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Collecte\CollecteTravaux.jsx
+  Row 26:53 - 'canModifyRecord' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 27:28 - 'error' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 32:12 - 'showMap' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 33:12 - 'isExporting' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 60:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `processedData`, but the source dependencies were [data]. Inferred different dependency than source.
+
+  58 |
+  59 |     // KPI Calculations
+> 60 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 61 |         if (!processedData || processedData.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 62 |
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 87 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 88 |     }, [data]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  89 |
+  90 |     const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+  91 | (react-hooks/preserve-manual-memoization)
+  Row 60:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `processedData`, but the source dependencies were [data]. Inferred different dependency than source.
+
+  58 |
+  59 |     // KPI Calculations
+> 60 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 61 |         if (!processedData || processedData.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 62 |
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 87 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 88 |     }, [data]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  89 |
+  90 |     const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+  91 | (react-hooks/preserve-manual-memoization)
+  Row 60:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `processedData`, but the source dependencies were [data]. Inferred different dependency than source.
+
+  58 |
+  59 |     // KPI Calculations
+> 60 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 61 |         if (!processedData || processedData.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 62 |
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 87 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 88 |     }, [data]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  89 |
+  90 |     const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+  91 | (react-hooks/preserve-manual-memoization)
+  Row 60:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `processedData`, but the source dependencies were [data]. Inferred different dependency than source.
+
+  58 |
+  59 |     // KPI Calculations
+> 60 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 61 |         if (!processedData || processedData.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 62 |
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 87 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 88 |     }, [data]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  89 |
+  90 |     const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+  91 | (react-hooks/preserve-manual-memoization)
+  Row 60:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `processedData`, but the source dependencies were [data]. Inferred different dependency than source.
+
+  58 |
+  59 |     // KPI Calculations
+> 60 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 61 |         if (!processedData || processedData.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 62 |
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 87 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 88 |     }, [data]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  89 |
+  90 |     const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+  91 | (react-hooks/preserve-manual-memoization)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Collecte\CollecteWeekly.jsx
+  Row 24:53 - 'canModifyRecord' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 25:28 - 'error' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 31:12 - 'isExporting' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 52:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `data`, but the source dependencies were [filteredData]. Inferred different dependency than source.
+
+  50 |
+  51 |     // KPI Calculations
+> 52 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 53 |         if (!data || data.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 54 |         const totalWeeks = data.length;
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 64 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 65 |     }, [filteredData]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  66 |
+  67 |     const handleBulkSign = async () => {
+  68 |         if (window.confirm(`Voulez-vous signer ${selectedRows.length} rapports hebdomadaires ?`)) { (react-hooks/preserve-manual-memoization)
+  Row 52:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `data`, but the source dependencies were [filteredData]. Inferred different dependency than source.
+
+  50 |
+  51 |     // KPI Calculations
+> 52 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 53 |         if (!data || data.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 54 |         const totalWeeks = data.length;
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 64 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 65 |     }, [filteredData]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  66 |
+  67 |     const handleBulkSign = async () => {
+  68 |         if (window.confirm(`Voulez-vous signer ${selectedRows.length} rapports hebdomadaires ?`)) { (react-hooks/preserve-manual-memoization)
+  Row 52:26 - Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `data`, but the source dependencies were [filteredData]. Inferred different dependency than source.
+
+  50 |
+  51 |     // KPI Calculations
+> 52 |     const kpis = useMemo(() => {
+     |                          ^^^^^^^
+> 53 |         if (!data || data.length === 0) return null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 54 |         const totalWeeks = data.length;
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 64 |         };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 65 |     }, [filteredData]);
+     | ^^^^^^ Could not preserve existing manual memoization
+  66 |
+  67 |     const handleBulkSign = async () => {
+  68 |         if (window.confirm(`Voulez-vous signer ${selectedRows.length} rapports hebdomadaires ?`)) { (react-hooks/preserve-manual-memoization)
+  Row 71:23 - 'weeklyFilters' is not defined. (no-undef)
+  Row 83:11 - 'rowClassName' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Couts\CoutsCentres.jsx
+  Row 4:8 - 'uniteApi' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 44:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  42 |                 };
+  43 |             }, { personnel: 0, maintenance: 0, autres: 0, total: 0 });
+> 44 |             setStats(totals);
+     |             ^^^^^^^^ Avoid calling setState() directly within an effect
+  45 |         }
+  46 |     }, [data]);
+  47 | (react-hooks/set-state-in-effect)
+  Row 48:11 - 'handleFilterChange' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 52:11 - 'handleExport' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Dashboard\BilanExplorer.jsx
+  Row 9:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 16:10 - 'containerVariants' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 16:29 - 'fadeIn' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 16:37 - 'slideUp' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 33:41 - 'refetch' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 274:302 - 'k' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Dashboard\UniteDashboard.jsx
+  Row 11:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 21:10 - 'fadeIn' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 105:50 - 'Icon' is defined but never used. (no-unused-vars)
+  Row 105:70 - 'accentClass' is defined but never used. (no-unused-vars)
+  Row 144:32 - 'Icon' is defined but never used. (no-unused-vars)
+  Row 189:41 - 'loadingTrends' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 234:9 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  232 |     const [selectedSeries, setSelectedSeries] = useState(() => allBars.map(b => b.dataKey));
+  233 |     useEffect(() => {
+> 234 |         setSelectedSeries(currentTopic.getBars().map(b => b.dataKey));
+      |         ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  235 |     }, [activeTopic]);
+  236 |
+  237 |     const toggleSeries = (key) => { (react-hooks/set-state-in-effect)
+  Row 535:56 - 'Icon' is defined but never used. (no-unused-vars)
+  Row 627:60 - 'Icon' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Maintenance\MaintenanceBilan.jsx
+  Row 32:26 - 'Icon' is defined but never used. (no-unused-vars)
+  Row 68:12 - 'saving' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 152:11 - 'years' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Maintenance\MaintenanceEnergie.jsx
+  Row 46:9 - 'updateStatus' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 66:13 - Error: Cannot access variable before it is declared
+
+`calculateStats` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  64 |     useEffect(() => {
+  65 |         if (records) {
+> 66 |             calculateStats(records);
+     |             ^^^^^^^^^^^^^^ `calculateStats` accessed before it is declared
+  67 |         }
+  68 |     }, [records]);
+  69 |
+
+  68 |     }, [records]);
+  69 |
+> 70 |     const calculateStats = (data) => {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 71 |         const totalAmount = data.reduce((sum, r) => sum + parseFloat(r.montant_facture_da || 0), 0);
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 72 |         const totalActive = data.reduce((sum, r) => sum + parseFloat(r.energie_active_kwh || 0), 0);
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 82 |         });
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 83 |     };
+     | ^^^^^^^ `calculateStats` is declared here
+  84 |
+  85 |     const handleAdd = () => {
+  86 |         setIsNewRecord(true); (react-hooks/immutability)
+  Row 126:11 - 'months' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Maintenance\MaintenanceEnergieSr.jsx
+  Row 1:38 - 'useMemo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 26:12 - 'searchTerm' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 26:24 - 'setSearchTerm' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 40:9 - 'updateStatus' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 61:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  59 |             const averageRate = records.reduce((sum, r) => sum + parseFloat(r.taux_consommation_kwh_m3 || 0), 0) / records.length;
+  60 |
+> 61 |             setStats({
+     |             ^^^^^^^^ Avoid calling setState() directly within an effect
+  62 |                 totalAmount,
+  63 |                 totalActive,
+  64 |                 averageRate: averageRate.toFixed(3), (react-hooks/set-state-in-effect)
+  Row 72:11 - 'handleSearch' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 76:11 - 'handleFilterChange' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Sr\SrArret.jsx
+  Row 48:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  46 |     useEffect(() => {
+  47 |         if (selectedRecord && !isNewRecord) {
+> 48 |             setFormData({ ...selectedRecord });
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  49 |         }
+  50 |     }, [selectedRecord, isNewRecord]);
+  51 | (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Sr\SrDiagnostic.jsx
+  Row 54:26 - 'Icon' is defined but never used. (no-unused-vars)
+  Row 75:12 - 'saving' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Sr\SrExploitation.jsx
+  Row 37:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  35 |     useEffect(() => {
+  36 |         if (selectedRecord && !isNewRecord) {
+> 37 |             setFormData({ ...selectedRecord });
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  38 |         }
+  39 |     }, [selectedRecord, isNewRecord]);
+  40 | (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Sr\SrHighlights.jsx
+  Row 7:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 38:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  36 |     useEffect(() => {
+  37 |         if (selectedRecord && !isNewRecord) {
+> 38 |             setFormData({ ...selectedRecord });
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  39 |         }
+  40 |     }, [selectedRecord, isNewRecord]);
+  41 | (react-hooks/set-state-in-effect)
+  Row 150:44 - 'Icon' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\Sr\SrStatique.jsx
+  Row 1:38 - 'useMemo' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 37:13 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  35 |     useEffect(() => {
+  36 |         if (selectedRecord && !isNewRecord) {
+> 37 |             setFormData({ ...selectedRecord });
+     |             ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  38 |         }
+  39 |     }, [selectedRecord, isNewRecord]);
+  40 | (react-hooks/set-state-in-effect)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\entry\RatiosExploitation.jsx
+  Row 16:12 - 'loading' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 31:11 - 'months' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 41:11 - 'years' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\entry\SaisieEffectifs.jsx
+  Row 24:11 - 'months' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 34:11 - 'years' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\pages\entry\SaisieFraisStep.jsx
+  Row 23:11 - 'months' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 33:11 - 'years' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 84:11 - 'handleInputChange' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\utils\animations.js
+  Row 1:10 - 'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\unite\utils\bilanExportUtils.js
+  Row 231:39 - 'data' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\zone\pages\ZoneBilanExplorer.jsx
+  Row 64:9 - Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  62 |             if (firstCentre) newExpandedC[`${firstUnite}_${firstCentre}`] = true;
+  63 |         }
+> 64 |         setExpandedUnites(newExpandedU);
+     |         ^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  65 |         setExpandedCentres(newExpandedC);
+  66 |         initDone.current = true;
+  67 |     }, [data]); (react-hooks/set-state-in-effect)
+  Row 118:84 - 'uIdx' is defined but never used. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\zone\pages\ZoneDashboard.jsx
+  Row 27:12 - 'error' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 28:12 - 'successMessage' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+
+📄 C:\laragon\www\ProjetFinal\EMA\frontend\src\zone\pages\ZoneFluxTracker.jsx
+  Row 204:11 - 'cfg' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u. (no-unused-vars)
+  Row 249:52 - 'Icon' is defined but never used. (no-unused-vars)
+
+Total Errors: 200

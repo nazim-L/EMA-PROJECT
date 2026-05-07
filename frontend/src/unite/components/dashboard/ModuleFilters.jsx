@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Filter, Search, Calendar, ChevronDown, RotateCcw, CheckCircle2, Clock, FileEdit, XCircle, Building2, MapPin, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fadeIn, slideUp } from '../../utils/animations';
@@ -18,7 +18,12 @@ const ModuleFilters = ({
     showCommune = false,
     showNature = false,
     type = 'monthly', // 'daily', 'monthly', 'weekly' or 'static'
-    metadataType = 'centre' // 'centre' or 'centre_sr'
+    metadataType = 'centre', // 'centre' or 'centre_sr'
+    searchValue,
+    /** When true with type=weekly: hide semaine/année (filtre centre+commune uniquement) */
+    hideWeeklyPeriodSelectors = false,
+    /** When true with type=monthly: mois/année peuvent être « all » + reset → all (ex. Points noirs) */
+    allowAllPeriods = false,
 }) => {
     const [metadata, setMetadata] = useState({ centres: [], communes: [] });
     const [loadingMetadata, setLoadingMetadata] = useState(false);
@@ -54,7 +59,10 @@ const ModuleFilters = ({
                 setLoadingMetadata(true);
                 try {
                     const data = await uniteApi.getFiltersMetadata(metadataType);
-                    setMetadata(data);
+                    setMetadata({
+                        centres: Array.isArray(data?.centres) ? data.centres : [],
+                        communes: Array.isArray(data?.communes) ? data.communes : [],
+                    });
                 } catch (err) {
                     console.error('Failed to fetch filter metadata:', err);
                 } finally {
@@ -64,6 +72,73 @@ const ModuleFilters = ({
         };
         fetchMetadata();
     }, [showCentre, showCommune, metadataType]);
+
+    const selectedCentre = String(filters.centre_id || 'all');
+    const selectedCommune = String(filters.commune || 'all');
+
+    const normalizedCentres = useMemo(() => {
+        return (metadata.centres || []).map((centre) => ({
+            id: String(centre.id),
+            name: centre.name,
+            communeIds: Array.isArray(centre.communes)
+                ? centre.communes.map((commune) => String(commune.id))
+                : [],
+        }));
+    }, [metadata.centres]);
+
+    const normalizedCommunes = useMemo(() => {
+        return (metadata.communes || []).map((commune) => ({
+            id: String(commune.id),
+            name: commune.name,
+            centreIds: Array.isArray(commune.centre_ids)
+                ? commune.centre_ids.map((centreId) => String(centreId))
+                : [],
+        }));
+    }, [metadata.communes]);
+
+    const availableCommunes = useMemo(() => {
+        if (selectedCentre === 'all') {
+            return normalizedCommunes;
+        }
+
+        const linkedFromCentre = normalizedCentres.find((centre) => centre.id === selectedCentre)?.communeIds || [];
+        return normalizedCommunes.filter((commune) => {
+            if (commune.centreIds.length > 0) {
+                return commune.centreIds.includes(selectedCentre);
+            }
+            return linkedFromCentre.includes(commune.id);
+        });
+    }, [normalizedCentres, normalizedCommunes, selectedCentre]);
+
+    const availableCentres = useMemo(() => {
+        if (selectedCommune === 'all') {
+            return normalizedCentres;
+        }
+
+        const linkedCentreIds = normalizedCommunes.find((commune) => commune.id === selectedCommune)?.centreIds || [];
+        return normalizedCentres.filter((centre) => {
+            if (linkedCentreIds.length > 0) {
+                return linkedCentreIds.includes(centre.id);
+            }
+            return centre.communeIds.includes(selectedCommune);
+        });
+    }, [normalizedCentres, normalizedCommunes, selectedCommune]);
+
+    useEffect(() => {
+        if (!showCommune || selectedCommune === 'all') return;
+        const communeExists = availableCommunes.some((commune) => commune.id === selectedCommune);
+        if (!communeExists) {
+            onFilterChange({ commune: 'all' });
+        }
+    }, [showCommune, selectedCommune, availableCommunes, onFilterChange]);
+
+    useEffect(() => {
+        if (!showCentre || selectedCentre === 'all') return;
+        const centreExists = availableCentres.some((centre) => centre.id === selectedCentre);
+        if (!centreExists) {
+            onFilterChange({ centre_id: 'all' });
+        }
+    }, [showCentre, selectedCentre, availableCentres, onFilterChange]);
 
     const getLocalDate = (d = new Date()) => {
         const year = d.getFullYear();
@@ -78,9 +153,14 @@ const ModuleFilters = ({
         };
 
         if (type === 'daily') resetData.date = getLocalDate();
-        if (type === 'monthly' || type === 'weekly') {
-            resetData.month = new Date().getMonth() + 1;
-            resetData.year = new Date().getFullYear();
+        if (type === 'monthly' || (type === 'weekly' && !hideWeeklyPeriodSelectors)) {
+            if (type === 'monthly' && allowAllPeriods) {
+                resetData.month = 'all';
+                resetData.year = 'all';
+            } else {
+                resetData.month = new Date().getMonth() + 1;
+                resetData.year = new Date().getFullYear();
+            }
         }
         if (type === 'weekly') resetData.week_number = '';
 
@@ -108,7 +188,7 @@ const ModuleFilters = ({
                     </div>
                     <input
                         type="text"
-                        value={filters.search || ''}
+                        value={searchValue !== undefined ? searchValue : (filters.search || '')}
                         placeholder="Rechercher une commune, un centre..."
                         onChange={(e) => onSearch?.(e.target.value)}
                         className="block w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-medium text-slate-800 shadow-sm text-sm"
@@ -125,8 +205,8 @@ const ModuleFilters = ({
                                 className="appearance-none w-full pl-9 pr-8 py-2.5 lg:py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-xs lg:text-sm"
                             >
                                 <option value="all">Communes</option>
-                                {metadata.communes?.map(c => (
-                                    <option key={c.id} value={c.name}>{c.name}</option>
+                                {availableCommunes.map(c => (
+                                    <option key={c.id} value={c.id}>{c.name}</option>
                                 ))}
                             </select>
                             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
@@ -142,7 +222,7 @@ const ModuleFilters = ({
                                 className="appearance-none w-full pl-9 pr-8 py-2.5 lg:py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-xs lg:text-sm"
                             >
                                 <option value="all">Centres</option>
-                                {metadata.centres?.map(c => (
+                                {availableCentres.map(c => (
                                     <option key={c.id} value={c.id}>{c.name}</option>
                                 ))}
                             </select>
@@ -200,6 +280,10 @@ const ModuleFilters = ({
                                 <span className="sm:hidden">Auj.</span>
                             </button>
                         </div>
+                    ) : type === 'weekly' && hideWeeklyPeriodSelectors ? (
+                        <p className="text-xs text-slate-500 font-semibold px-2 max-w-[220px] leading-snug hidden md:block">
+                            Filtre par centre et commune (toutes les semaines disponibles)
+                        </p>
                     ) : type === 'weekly' ? (
                         <div className="flex items-center gap-2">
                             <div className="relative w-32">
@@ -216,7 +300,7 @@ const ModuleFilters = ({
                             </div>
                             <div className="relative min-w-[120px]">
                                 <select
-                                    value={filters.year}
+                                    value={filters.year || currentYear}
                                     onChange={(e) => onFilterChange({ year: parseInt(e.target.value) })}
                                     className="w-full pl-10 pr-10 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-black text-slate-700 shadow-sm text-sm appearance-none cursor-pointer"
                                 >
@@ -234,10 +318,14 @@ const ModuleFilters = ({
                         <>
                             <div className="relative min-w-[160px]">
                                 <select
-                                    value={filters.month}
-                                    onChange={(e) => onFilterChange({ month: parseInt(e.target.value) })}
+                                    value={filters.month === 'all' ? 'all' : (filters.month ?? '')}
+                                    onChange={(e) => {
+                                        const v = e.target.value;
+                                        onFilterChange({ month: v === 'all' ? 'all' : parseInt(v, 10) });
+                                    }}
                                     className="appearance-none pl-10 pr-8 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-sm"
                                 >
+                                    {allowAllPeriods && <option value="all">Tous les mois</option>}
                                     {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                                 </select>
                                 <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
@@ -246,10 +334,14 @@ const ModuleFilters = ({
 
                             <div className="relative">
                                 <select
-                                    value={filters.year}
-                                    onChange={(e) => onFilterChange({ year: parseInt(e.target.value) })}
+                                    value={filters.year === 'all' ? 'all' : (filters.year ?? '')}
+                                    onChange={(e) => {
+                                        const v = e.target.value;
+                                        onFilterChange({ year: v === 'all' ? 'all' : parseInt(v, 10) });
+                                    }}
                                     className="appearance-none pl-10 pr-8 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500 outline-none transition-all font-bold text-slate-700 shadow-sm cursor-pointer text-sm"
                                 >
+                                    {allowAllPeriods && <option value="all">Toutes les années</option>}
                                     {years.map(y => <option key={y} value={y}>{y}</option>)}
                                 </select>
                                 <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />

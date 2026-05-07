@@ -12,6 +12,8 @@ const SaisieMoyensMateriels = () => {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState({ text: '', type: '' });
     const [data, setData] = useState([]);
+    const [savedBilan, setSavedBilan] = useState([]);
+    const [showSavedBilan, setShowSavedBilan] = useState(false);
 
     const months = [
         { value: 1, label: 'Janvier' }, { value: 2, label: 'Février' },
@@ -39,7 +41,10 @@ const SaisieMoyensMateriels = () => {
             });
 
             if (response.success && response.data) {
-                setData(response.data.data);
+                const fetchedRows = Array.isArray(response.data.data) ? response.data.data : [];
+                setData(fetchedRows);
+                setSavedBilan(fetchedRows);
+                setShowSavedBilan(fetchedRows.length > 0);
             }
         } catch (error) {
             console.error("Error fetching means data:", error);
@@ -70,6 +75,9 @@ const SaisieMoyensMateriels = () => {
 
             if (response.success) {
                 setMessage({ text: 'Moyens matériels enregistrés avec succès.', type: 'success' });
+                setSavedBilan(data);
+                setShowSavedBilan(data.length > 0);
+                await fetchData();
                 setTimeout(() => setMessage({ text: '', type: '' }), 3000);
             } else {
                 setMessage({ text: response.message || "Erreur lors de l'enregistrement.", type: 'error' });
@@ -265,6 +273,62 @@ const SaisieMoyensMateriels = () => {
                     </div>
                 )}
             </div>
+
+            {/* Saved Bilan Table (filtered by selected month/year) */}
+            {showSavedBilan && (
+                <div className="mt-8 bg-white rounded-[2rem] shadow-[0_14px_35px_rgba(0,0,0,0.04)] border border-slate-100 overflow-hidden">
+                    <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/60">
+                        <h2 className="text-xl font-black text-slate-900">
+                            Bilan Enregistré
+                        </h2>
+                        <p className="text-sm text-slate-500 mt-1 font-medium">
+                            Données enregistrées pour {months.find(m => m.value === period.month)?.label} {period.year}
+                        </p>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse">
+                            <thead>
+                                <tr className="bg-slate-50/80">
+                                    <th rowSpan="2" className="px-8 py-6 text-left text-xs font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 min-w-[300px]">
+                                        Moyens d'Intervention
+                                    </th>
+                                    <th colSpan="2" className="px-6 py-4 text-center text-xs font-black text-blue-700 bg-blue-50/50 uppercase tracking-widest border-b border-l border-slate-100">
+                                        Centre
+                                    </th>
+                                    <th colSpan="2" className="px-6 py-4 text-center text-xs font-black text-emerald-700 bg-emerald-50/50 uppercase tracking-widest border-b border-l border-slate-100">
+                                        STEP
+                                    </th>
+                                    <th colSpan="2" className="px-6 py-4 text-center text-xs font-black text-amber-700 bg-amber-50/50 uppercase tracking-widest border-b border-l border-slate-100">
+                                        SR
+                                    </th>
+                                </tr>
+                                <tr className="bg-slate-50/50 text-center">
+                                    <th className="px-4 py-3 text-[10px] font-bold text-slate-400 border-b border-l border-slate-100 uppercase">Total</th>
+                                    <th className="px-4 py-3 text-[10px] font-bold text-red-400 border-b border-slate-100 uppercase">Panne</th>
+                                    <th className="px-4 py-3 text-[10px] font-bold text-slate-400 border-b border-l border-slate-100 uppercase">Total</th>
+                                    <th className="px-4 py-3 text-[10px] font-bold text-red-400 border-b border-slate-100 uppercase">Panne</th>
+                                    <th className="px-4 py-3 text-[10px] font-bold text-slate-400 border-b border-l border-slate-100 uppercase">Total</th>
+                                    <th className="px-4 py-3 text-[10px] font-bold text-red-400 border-b border-slate-100 uppercase">Panne</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {savedBilan.map((row, idx) => (
+                                    <tr key={`saved-${idx}`} className="hover:bg-slate-50/70 transition-colors">
+                                        <td className="px-8 py-4 text-sm font-bold text-slate-700">{row.moyen_type}</td>
+                                        <td className="px-4 py-4 text-center font-semibold text-slate-700">{row.centre_total || 0}</td>
+                                        <td className="px-4 py-4 text-center font-semibold text-red-600">{row.centre_panne || 0}</td>
+                                        <td className="px-4 py-4 text-center font-semibold text-slate-700">{row.step_total || 0}</td>
+                                        <td className="px-4 py-4 text-center font-semibold text-red-600">{row.step_panne || 0}</td>
+                                        <td className="px-4 py-4 text-center font-semibold text-slate-700">{row.sr_total || 0}</td>
+                                        <td className="px-4 py-4 text-center font-semibold text-red-600">{row.sr_panne || 0}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
 
             <style>{`
                 input[type='number']::-webkit-inner-spin-button, 

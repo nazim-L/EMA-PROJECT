@@ -42,7 +42,11 @@ class DailyHeaderController extends Controller
             ->where('date', $date)
             ->first();
 
-        if (!$daily) return $this->error('Daily record not found.', [], 404);
+        if (!$daily) {
+            // On retourne 200 avec null pour éviter l'erreur 404 rouge bloquante dans la console du navigateur.
+            // Le frontend (useDailyData) comprendra que null signifie "pas encore de données pour cette date".
+            return $this->success(null, 'Daily record not found.', 200);
+        }
 
         $this->authorize('view', $daily);
 

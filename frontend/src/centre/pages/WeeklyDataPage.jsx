@@ -23,6 +23,11 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+/**
+ * Page component for managing weekly reports
+ * Handles generation, editing, and exporting of preventive and curative maintenance data
+ * @returns {JSX.Element}
+ */
 const WeeklyDataPage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -57,6 +62,11 @@ const WeeklyDataPage = () => {
         }
     }, [weeklyData]);
 
+    /**
+     * Helper to find the Saturday (start of week) for a given date
+     * @param {Date|string} d Reference date
+     * @returns {string} YYYY-MM-DD formatted date of the preceding Saturday
+     */
     const getSaturday = (d) => {
         const date = new Date(d);
         const day = date.getDay();
@@ -76,12 +86,20 @@ const WeeklyDataPage = () => {
         }
     }, [selectedDate, fetchWeeklyData]);
 
+    /**
+     * Generate or fetch the weekly report for a specific date
+     * @param {string} date Target date
+     */
     const handleGenerate = async (date) => {
         try {
             await generateWeekly(date);
         } catch (err) { }
     };
 
+    /**
+     * Submit the weekly report for signature and locking
+     * @param {number|string} id Report ID
+     */
     const handleSubmitReport = async (id) => {
         if (window.confirm('Voulez-vous vraiment soumettre ce rapport hebdomadaire ? Il sera verrouillé par signature numérique.')) {
             try {
@@ -90,18 +108,29 @@ const WeeklyDataPage = () => {
         }
     };
 
+    /**
+     * Save preventive maintenance data
+     * @param {Object} data Preventive form data
+     */
     const handleSavePreventive = async (data) => {
         if (weeklyData) {
             await updatePreventive(weeklyData.id, data);
         }
     };
 
+    /**
+     * Save curative maintenance data
+     * @param {Object} data Curative form data
+     */
     const handleSaveCurative = async (data) => {
         if (weeklyData) {
             await updateCurative(weeklyData.id, data);
         }
     };
 
+    /**
+     * Export the current weekly report to an Excel file with professional styling
+     */
     const exportToExcel = async () => {
         if (!weeklyData) return;
         const workbook = new ExcelJS.Workbook();
@@ -178,6 +207,9 @@ const WeeklyDataPage = () => {
         saveAs(new Blob([buffer]), `BILAN_HEBDO_${user?.centre?.name}_${weeklyData.week_start}.xlsx`);
     };
 
+    /**
+     * Export the current weekly report to a PDF document using jsPDF
+     */
     const exportToPDF = () => {
         if (!weeklyData) return;
         const doc = new jsPDF();

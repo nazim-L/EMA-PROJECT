@@ -6,11 +6,16 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\U2BaseModel;
+use App\Models\Commune;
 
 class U2ConsolidationController extends Controller
 {
     /**
-     * Update a consolidated record
+     * Update an existing consolidated record for a dynamic model
+     * @param Request $request Updated record data
+     * @param string $modelClass The class name of the target model
+     * @param int $id The record ID
+     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Request $request, $modelClass, $id)
     {
@@ -35,9 +40,12 @@ class U2ConsolidationController extends Controller
     }
 
     /**
-     * Update the status of a consolidated record.
-     * Transitions: submitted -> validated or rejected
-     *              validated -> signed
+     * Update the workflow status of a consolidated record
+     * Transitions: submitted -> validated or rejected, validated -> signed
+     * @param Request $request New status and optional rejection reason
+     * @param string $modelClass The class name of the target model
+     * @param int $id The record ID
+     * @return \Illuminate\Http\JsonResponse
      */
     public function updateStatus(Request $request, $modelClass, $id)
     {
@@ -88,7 +96,10 @@ class U2ConsolidationController extends Controller
     }
 
     /**
-     * List consolidated records for the user's Unité.
+     * List and filter consolidated records for the unit's context
+     * @param Request $request Filters (status, date, month, year, search, etc.)
+     * @param string $modelClass The class name of the target model
+     * @return \Illuminate\Http\JsonResponse Paginated results with joined metadata
      */
     public function index(Request $request, $modelClass)
     {
@@ -181,10 +192,30 @@ class U2ConsolidationController extends Controller
             }
         }
 
-        // Commune filter (by name or id)
+        // Commune filter: match commune_id, or centre-level rows (commune_id null) whose centre
+        // owns this commune (e.g. U2Weekly* consolidated from centre_weekly without per-commune id).
+        // Also match legacy string column `commune` (e.g. u2_points_noirs) when commune_id was not stored.
         if ($request->has('commune') && $request->commune !== 'all' && $request->commune !== '') {
-            if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'commune_id')) {
-                $query->where($tableName . '.commune_id', $request->commune);
+            $communeId = (int) $request->commune;
+            if ($communeId > 0 && \Illuminate\Support\Facades\Schema::hasColumn($tableName, 'commune_id')) {
+                $communeRow = Commune::find($communeId);
+                $communeName = $communeRow?->name;
+                $centreIdForCommune = $communeRow?->centre_id;
+
+                $query->where(function ($q) use ($tableName, $communeId, $communeName, $centreIdForCommune) {
+                    $q->where($tableName . '.commune_id', $communeId);
+
+                    if ($centreIdForCommune && \Illuminate\Support\Facades\Schema::hasColumn($tableName, 'centre_id')) {
+                        $q->orWhere(function ($q2) use ($tableName, $centreIdForCommune) {
+                            $q2->whereNull($tableName . '.commune_id')
+                                ->where($tableName . '.centre_id', $centreIdForCommune);
+                        });
+                    }
+
+                    if ($communeName && \Illuminate\Support\Facades\Schema::hasColumn($tableName, 'commune')) {
+                        $q->orWhere($tableName . '.commune', $communeName);
+                    }
+                });
             }
         }
 
@@ -196,7 +227,7 @@ class U2ConsolidationController extends Controller
                 } elseif ($modelClass === 'U2EnergieSr') {
                     $q->where($tableName . '.station_relevage_name', 'like', $searchTerm);
                 } else {
-                    $columns = ['nature', 'agglomeration', 'adresse', 'designation_operation', 'step_sr_name', 'nom_sr'];
+                    $columns = ['nature', 'agglomeration', 'adresse', 'commune', 'designation_operation', 'step_sr_name', 'nom_sr'];
                     foreach ($columns as $idx => $col) {
                         if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, $col)) {
                             if ($idx === 0) {
@@ -213,22 +244,31 @@ class U2ConsolidationController extends Controller
         // Time filtering (Skipped for static models as they are persistent and shouldn't be filtered by date)
         $isStaticModel = in_array($modelClass, ['U2CollecteStatique', 'U2SrStatique']);
 
-        if (!$isStaticModel) {
+        $weeklyLocationOnly = $request->boolean('weekly_location_only')
+            && in_array($modelClass, ['U2WeeklyPreventive', 'U2WeeklyCurative'], true);
+
+        $statiqueLocationOnly = $request->boolean('statique_location_only')
+            && $modelClass === 'U2CollecteStatique';
+
+        $pointNoirLocationOnly = $request->boolean('point_noir_location_only')
+            && $modelClass === 'U2PointNoir';
+
+        if (!$isStaticModel && !$weeklyLocationOnly && !$pointNoirLocationOnly) {
             if ($request->has('date') && $request->date !== '') {
                 if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date')) {
-                    $query->where($tableName . '.date', $request->date);
+                    $query->whereDate($tableName . '.date', $request->date);
                 } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_reference')) {
-                    $query->where($tableName . '.date_reference', $request->date);
+                    $query->whereDate($tableName . '.date_reference', $request->date);
                 } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'week_start')) {
-                    $query->where($tableName . '.week_start', $request->date);
+                    $query->whereDate($tableName . '.week_start', $request->date);
                 } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_arret')) {
-                    $query->where($tableName . '.date_arret', $request->date);
+                    $query->whereDate($tableName . '.date_arret', $request->date);
                 } elseif (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'date_debut')) {
-                    $query->where($tableName . '.date_debut', $request->date);
+                    $query->whereDate($tableName . '.date_debut', $request->date);
                 }
             } 
             
-            if ($request->has('year') && $request->year !== '') {
+            if ($request->has('year') && $request->year !== '' && $request->year !== 'all') {
                 $year = $request->year;
                 if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'year')) {
                     $query->where($tableName . '.year', $year);
@@ -252,7 +292,8 @@ class U2ConsolidationController extends Controller
                 }
             }
 
-            if ($request->has('week_number') && $request->has('year') && $request->week_number !== '') {
+            if ($request->has('week_number') && $request->has('year') && $request->week_number !== ''
+                && $request->year !== '' && $request->year !== 'all') {
                 if (\Illuminate\Support\Facades\Schema::hasColumn($tableName, 'week_number')) {
                     $query->where($tableName . '.week_number', $request->week_number)
                           ->where($tableName . '.year', $request->year);
@@ -260,10 +301,22 @@ class U2ConsolidationController extends Controller
             }
         }
 
-        return $query->paginate(20);
+        if ($weeklyLocationOnly && \Illuminate\Support\Facades\Schema::hasColumn($tableName, 'year')
+            && \Illuminate\Support\Facades\Schema::hasColumn($tableName, 'week_number')) {
+            $query->orderByDesc($tableName . '.year')->orderByDesc($tableName . '.week_number');
+        }
+
+        $perPage = 20;
+        if ($weeklyLocationOnly || $statiqueLocationOnly || $pointNoirLocationOnly) {
+            $perPage = 500;
+        }
+
+        return $query->paginate($perPage);
     }
     /**
-     * Get filtering metadata (centres, communes) for the Unité.
+     * Retrieve filtering metadata (Centres and Communes) for the unit context
+     * @param Request $request Optional type (centre or centre_sr)
+     * @return \Illuminate\Http\JsonResponse Map of available centres and communes
      */
     public function getFiltersMetadata(Request $request)
     {
@@ -290,15 +343,35 @@ class U2ConsolidationController extends Controller
                 'name' => $c->name
             ])->values();
         } else {
-            $centres = $unite->centres->map(fn($c) => [
-                'id' => $c->id,
-                'name' => $c->name
-            ]);
+            $centres = $unite->centres->map(function ($centre) {
+                return [
+                    'id' => $centre->id,
+                    'name' => $centre->name,
+                    'communes' => $centre->communes->map(fn($commune) => [
+                        'id' => $commune->id,
+                        'name' => $commune->name
+                    ])->values(),
+                ];
+            })->values();
 
-            $communes = $unite->centres->flatMap->communes->unique('id')->map(fn($c) => [
-                'id' => $c->id,
-                'name' => $c->name
-            ])->values();
+            $communes = $unite->centres
+                ->flatMap(function ($centre) {
+                    return $centre->communes->map(fn($commune) => [
+                        'id' => $commune->id,
+                        'name' => $commune->name,
+                        'centre_id' => $centre->id,
+                    ]);
+                })
+                ->groupBy('id')
+                ->map(function ($communeGroup) {
+                    $first = $communeGroup->first();
+                    return [
+                        'id' => $first['id'],
+                        'name' => $first['name'],
+                        'centre_ids' => $communeGroup->pluck('centre_id')->unique()->values(),
+                    ];
+                })
+                ->values();
         }
 
         return response()->json([

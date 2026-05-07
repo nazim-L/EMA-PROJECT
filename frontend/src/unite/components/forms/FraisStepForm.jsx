@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Save, X, PlusCircle, Building2 } from 'lucide-react';
 import FormField from './FormField';
 
-const FraisStepForm = ({ onSubmit, onCancel }) => {
+const FraisStepForm = ({ onSubmit, onCancel, existingRows = [] }) => {
     const [formData, setFormData] = useState({
         step_name: '',
         cadre_da: '',
@@ -23,6 +23,32 @@ const FraisStepForm = ({ onSubmit, onCancel }) => {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+
+        // Auto-fill logic if name matches an existing STEP
+        if (name === 'step_name' && value.trim() !== '') {
+            const match = existingRows.find(
+                r => r.step_name.trim().toLowerCase() === value.trim().toLowerCase()
+            );
+            if (match) {
+                setFormData(prev => ({
+                    ...prev,
+                    step_name: match.step_name,
+                    cadre_da: match.cadre_da || '',
+                    maitrise_da: match.maitrise_da || '',
+                    execution_da: match.execution_da || '',
+                    energie_facture_da: match.energie_facture_da || '',
+                    pieces_rechanges_da: match.pieces_rechanges_da || '',
+                    petit_equipement_da: match.petit_equipement_da || '',
+                    materiel_outillage_da: match.materiel_outillage_da || '',
+                    prestations_exterieures_da: match.prestations_exterieures_da || '',
+                    produits_chimiques_da: match.produits_chimiques_da || '',
+                    reactifs_labo_da: match.reactifs_labo_da || '',
+                    carburants_lubrifiants_da: match.carburants_lubrifiants_da || '',
+                    epi_da: match.epi_da || '',
+                    quincaillerie_da: match.quincaillerie_da || '',
+                }));
+            }
+        }
     };
 
     const handleFormSubmit = (e) => {
@@ -59,14 +85,29 @@ const FraisStepForm = ({ onSubmit, onCancel }) => {
                     <h3 className="text-lg font-bold text-slate-800">Identification de la STEP</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                        label="Nom de la Station d'épuration"
-                        name="step_name"
-                        value={formData.step_name}
-                        onChange={handleChange}
-                        required
-                        placeholder="Ex: STEP Est"
-                    />
+                    <div className="relative">
+                        <FormField
+                            label="Nom de la Station d'épuration"
+                            name="step_name"
+                            value={formData.step_name}
+                            onChange={handleChange}
+                            required
+                            placeholder="Tapez ou sélectionnez une STEP..."
+                            list="step-list"
+                            autoComplete="off"
+                        />
+                        <datalist id="step-list">
+                            {existingRows.map((step, idx) => (
+                                <option key={idx} value={step.step_name} />
+                            ))}
+                        </datalist>
+                        {formData.step_name && existingRows.some(r => r.step_name.toLowerCase() === formData.step_name.toLowerCase()) && (
+                            <div className="absolute right-3 top-[3.2rem] flex items-center gap-1.5 px-2 py-1 bg-emerald-100 text-emerald-700 rounded-md text-[10px] font-bold animate-pulse">
+                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                                STEP EXISTANTE
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 

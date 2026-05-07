@@ -31,6 +31,11 @@ class DashboardController extends Controller
 {
     use ApiResponse;
 
+    /**
+     * Retrieve aggregated statistics for the unit dashboard
+     * @param Request $request Optional month and year filters
+     * @return \Illuminate\Http\JsonResponse Consolidated stats including costs, operations, and workflow
+     */
     public function stats(Request $request)
     {
         $unite = $request->user()->unite;
@@ -72,6 +77,13 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * Aggregate operating costs from STEP, SR, and Centres for a specific period
+     * @param int $uniteId
+     * @param int $month
+     * @param int $year
+     * @return array Categorized costs and source breakdown
+     */
     private function aggregateCosts($uniteId, $month, $year)
     {
         $step = U2CoutsFraisStep::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->get();
@@ -125,6 +137,13 @@ class DashboardController extends Controller
         ];
     }
 
+    /**
+     * Aggregate operational metrics such as black spots and station counts
+     * @param int $uniteId
+     * @param int $month
+     * @param int $year
+     * @return array Points noirs statistics and SR totals
+     */
     private function aggregateOperations($uniteId, $month, $year)
     {
         // Points Noirs
@@ -147,6 +166,14 @@ class DashboardController extends Controller
         ];
     }
 
+    /**
+     * Calculate exploitation ratios based on volumes and costs
+     * @param int $uniteId
+     * @param int $month
+     * @param int $year
+     * @param array $costs Previously aggregated costs
+     * @return array Volume breakdown and R1/R2/R3 ratios
+     */
     private function getRatios($uniteId, $month, $year, $costs)
     {
         $data = U2RatioExploitation::where('unite_id', $uniteId)->where('month', $month)->where('year', $year)->first();
@@ -168,6 +195,13 @@ class DashboardController extends Controller
         ];
     }
 
+    /**
+     * Aggregate human and material resources statistics
+     * @param int $uniteId
+     * @param int $month
+     * @param int $year
+     * @return array Staff breakdown and equipment availability rates
+     */
     private function aggregateResources($uniteId, $month, $year)
     {
         // Staff
@@ -198,6 +232,13 @@ class DashboardController extends Controller
         ];
     }
 
+    /**
+     * Track the validation and signature workflow status across modules
+     * @param int $uniteId
+     * @param int $month
+     * @param int $year
+     * @return array Module-wise completion rates and global status
+     */
     private function getWorkflowStatus($uniteId, $month, $year)
     {
         $models = [
@@ -246,7 +287,9 @@ class DashboardController extends Controller
     }
 
     /**
-     * Return last 6 months of trends for comparison charts
+     * Generate historical trends for the last 6 months
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse Time-series data for costs and volumes
      */
     public function trends(Request $request)
     {
@@ -288,7 +331,9 @@ class DashboardController extends Controller
     }
 
     /**
-     * Comprehensive Bilan Data (Monthly/Yearly)
+     * Retrieve comprehensive monthly/yearly report data (Bilan)
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse All detailed records for the period
      */
     public function bilan(Request $request)
     {
@@ -338,7 +383,10 @@ class DashboardController extends Controller
     }
 
     /**
-     * Aggregates a collection of records by a group key, summing all numeric fields.
+     * Group a collection of records by a specific key and sum numeric fields
+     * @param \Illuminate\Support\Collection $collection
+     * @param string $groupKey Key to group by (default: commune_id)
+     * @return \Illuminate\Support\Collection Aggregated data with summed values
      */
     protected function aggregateByGroupKey($collection, $groupKey = 'commune_id')
     {

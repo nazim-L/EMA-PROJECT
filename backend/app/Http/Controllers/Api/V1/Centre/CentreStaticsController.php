@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\ApiResponse;
 use App\Models\CentreCommuneStatics;
 use App\Models\Commune;
+use App\Events\RecordSubmitted;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -60,6 +61,9 @@ class CentreStaticsController extends Controller
             ['centre_id' => Auth::user()->centre_id, 'commune_id' => $communeId],
             $params
         );
+
+        // 🚀 Trigger consolidation to Unité (Level 2)
+        event(new RecordSubmitted($statics, 'centre'));
 
         return $this->success($statics, 'Statics updated successfully');
     }

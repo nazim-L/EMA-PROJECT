@@ -32,10 +32,6 @@ const SrOperationsPage = () => {
     const [srs, setSrs] = useState([]);
     const [showConsolidated, setShowConsolidated] = useState(false);
 
-    useEffect(() => {
-        fetchSrs();
-    }, []);
-
     const fetchSrs = async () => {
         try {
             const response = await apiSr.get('/srs');
@@ -45,6 +41,10 @@ const SrOperationsPage = () => {
             console.error("Error fetching SRs", error);
         }
     };
+
+    useEffect(() => {
+        fetchSrs();
+    }, []);
 
     // Update URL when state changes
     const updateUrl = (newMonth, newYear, newTab) => {

@@ -83,10 +83,22 @@ const SaisieFraisSr = () => {
 
     const handleAddRow = (newSrData) => {
         newSrData.total_general_da = calculateRowTotal(newSrData);
-        const existingData = data.filter(r => r.sr_name !== newSrData.sr_name);
-        setData([newSrData, ...existingData]);
+        
+        const existingIndex = data.findIndex(r => r.sr_name.toLowerCase() === newSrData.sr_name.toLowerCase());
+        
+        if (existingIndex !== -1) {
+            // Update existing row in its current position
+            const newData = [...data];
+            newData[existingIndex] = { ...newData[existingIndex], ...newSrData };
+            setData(newData);
+            setMessage({ text: `Données de la SR '${newSrData.sr_name}' mises à jour.`, type: 'success' });
+        } else {
+            // Add new row at the top
+            setData([newSrData, ...data]);
+            setMessage({ text: `Nouvelle SR '${newSrData.sr_name}' ajoutée au tableau.`, type: 'success' });
+        }
+
         setIsFormOpen(false);
-        setMessage({ text: `SR '${newSrData.sr_name}' ajoutée au tableau. N'oubliez pas d'enregistrer.`, type: 'success' });
         setTimeout(() => setMessage({ text: '', type: '' }), 4000);
     };
 
@@ -224,6 +236,7 @@ const SaisieFraisSr = () => {
                     <FraisSrForm
                         onSubmit={handleAddRow}
                         onCancel={() => setIsFormOpen(false)}
+                        existingRows={data}
                     />
                 </div>
             )}

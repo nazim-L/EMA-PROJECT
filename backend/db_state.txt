@@ -1,0 +1,40 @@
+﻿=== Users ===
+ID: 1 | email: centretst@gmail.com | role: {"id":1,"name":"Admin Centre","slug":"admin_centre","created_at":"2026-03-25T15:51:05.000000Z","updated_at":"2026-03-25T15:51:05.000000Z"} | unite_id: NULL | centre_id: 1
+ID: 2 | email: centresrtst@gmail.com | role: {"id":2,"name":"Admin Centre SR","slug":"centre_sr_admin","created_at":"2026-03-25T15:51:05.000000Z","updated_at":"2026-03-25T15:51:05.000000Z"} | unite_id: NULL | centre_id: NULL
+ID: 3 | email: unitetst@gmail.com | role: {"id":3,"name":"Admin Unit\u00e9","slug":"unite_admin","created_at":"2026-03-25T15:51:05.000000Z","updated_at":"2026-03-25T15:51:05.000000Z"} | unite_id: 1 | centre_id: NULL
+ID: 4 | email: zonetst@gmail.com | role: {"id":4,"name":"Admin Zone","slug":"zone_admin","created_at":"2026-03-25T15:51:06.000000Z","updated_at":"2026-03-25T15:51:06.000000Z"} | unite_id: NULL | centre_id: NULL
+ID: 5 | email: dgtst@gmail.com | role: {"id":5,"name":"Admin DG","slug":"dg_admin","created_at":"2026-03-25T22:59:15.000000Z","updated_at":"2026-03-25T22:59:15.000000Z"} | unite_id: NULL | centre_id: NULL
+ID: 6 | email: admin@ona.dz | role: {"id":6,"name":"Administrateur Syst\u00e8me","slug":"admin","created_at":"2026-03-25T23:26:19.000000Z","updated_at":"2026-03-25T23:26:19.000000Z"} | unite_id: NULL | centre_id: NULL
+ID: 7 | email: centreghardaia@gmail.com | role: {"id":5,"name":"Admin DG","slug":"dg_admin","created_at":"2026-03-25T22:59:15.000000Z","updated_at":"2026-03-25T22:59:15.000000Z"} | unite_id: NULL | centre_id: NULL
+
+=== Unites ===
+ID: 1 | name: Unit├⌐ Alger
+
+=== Centres ===
+ID: 1 | name: Centre Alger Centre | unite_id: 1
+
+=== Communes ===
+ID: 1 | name: gue de canstantine | centre_id: 1
+
+=== L1 centre_commune_statics ===
+ID: 1 | centre_id: 1 | commune_id: 1 | pop: 124000
+
+=== L2 u2_collecte_statique ===
+ID: 1 | unite_id: 1 | centre_id: 1 | commune_id: 1 | status: submitted | pop: 124000
+
+=== L2 u2_collecte_daily ===
+ID: 1 | unite_id: 1 | centre_id: 1 | commune_id: 1 | status: submitted
+ID: 2 | unite_id: 1 | centre_id: 1 | commune_id: 1 | status: submitted
+
+=== L2 u2_collecte_travaux ===
+ID: 1 | unite_id: 1 | centre_id: 1 | commune_id: 1 | status: submitted
+ID: 2 | unite_id: 1 | centre_id: 1 | commune_id: 1 | status: submitted
+
+=== L2 u2_weekly_preventive ===
+ID: 1 | unite_id: 1 | centre_id: 1 | commune_id: NULL | status: submitted
+
+=== L2 u2_weekly_curative ===
+ID: 1 | unite_id: 1 | centre_id: 1 | commune_id: NULL | status: submitted
+
+=== L2 u2_points_noirs ===
+ID: 1 | unite_id: 1 | centre_id: 1 | commune_id: 1 | status: submitted

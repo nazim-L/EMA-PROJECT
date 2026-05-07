@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
     ShieldCheck, Save, Download, FileSpreadsheet, FileText,
     Filter, CheckCircle2, MapPin, ChevronDown, CheckSquare,
-    BarChart3, Activity, PieChart, AlertTriangle, Trash2
+    BarChart3, Activity, PieChart, AlertTriangle, Trash2, Info
 } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -22,7 +22,20 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
     const accentColor = type === 'preventive' ? 'indigo' : 'rose';
 
     const { filters, updateFilters, isRecordLocked, canModifyRecord } = useUnite();
-    const { data, loading, error, fetchData } = useU2Api(model);
+    const { data, loading, error, fetchData, clearData } = useU2Api(model);
+
+    const hasLocationFilter = Boolean(
+        filters.centre_id && filters.centre_id !== 'all'
+        && filters.commune && filters.commune !== 'all'
+    );
+
+    const weeklyFetchParams = useMemo(() => ({
+        centre_id: filters.centre_id,
+        commune: filters.commune,
+        status: filters.status,
+        search: filters.search || '',
+        weekly_location_only: true,
+    }), [filters.centre_id, filters.commune, filters.status, filters.search]);
 
     // States
     const [selectedRecord, setSelectedRecord] = useState(null);
@@ -31,13 +44,17 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
     const [isExporting, setIsExporting] = useState(null);
 
     useEffect(() => {
-        fetchData(filters);
-    }, [filters, fetchData, model]);
+        if (!hasLocationFilter) {
+            clearData();
+            return;
+        }
+        fetchData(weeklyFetchParams);
+    }, [hasLocationFilter, weeklyFetchParams, fetchData, clearData, model]);
 
     const [searchTerm, setSearchTerm] = useState('');
 
     const filteredData = useMemo(() => {
-        if (!data) return [];
+        if (!hasLocationFilter || !data) return [];
         if (!searchTerm) return data;
         const lowSearch = searchTerm.toLowerCase();
         return data.filter(r =>
@@ -46,21 +63,21 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
             (r.wilaya_name?.toLowerCase().includes(lowSearch)) ||
             (r.wilaya_code?.toString().includes(lowSearch))
         );
-    }, [data, searchTerm]);
+    }, [data, searchTerm, hasLocationFilter]);
 
     // KPI Calculations
     const kpis = useMemo(() => {
-        if (!data || data.length === 0) return null;
-        const totalWeeks = data.length;
-        const totalCure = data.reduce((acc, r) => acc + parseFloat(r.lineaire_cure_ml || 0), 0).toFixed(0);
-        const totalDechets = data.reduce((acc, r) => acc + parseFloat(r.dechets_evacues_m3 || 0), 0).toFixed(1);
-        const signedCount = data.filter(r => r.status === 'signed').length;
+        if (!filteredData || filteredData.length === 0) return null;
+        const totalWeeks = filteredData.length;
+        const totalCure = filteredData.reduce((acc, r) => acc + parseFloat(r.lineaire_cure_ml || 0), 0).toFixed(0);
+        const totalDechets = filteredData.reduce((acc, r) => acc + parseFloat(r.dechets_evacues_m3 || 0), 0).toFixed(1);
+        const signedCount = filteredData.filter(r => r.status === 'signed').length;
 
         return {
             totalWeeks,
             totalCure,
             totalDechets,
-            signedProgress: (signedCount / data.length * 100).toFixed(0)
+            signedProgress: (signedCount / filteredData.length * 100).toFixed(0)
         };
     }, [filteredData]);
 
@@ -68,7 +85,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
         if (window.confirm(`Voulez-vous signer ${selectedRows.length} rapports hebdomadaires ?`)) {
             alert(`✅ ${selectedRows.length} rapports signés`);
             setSelectedRows([]);
-            fetchData(weeklyFilters);
+            fetchData(weeklyFetchParams);
         }
     };
 
@@ -89,7 +106,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
     const groups = useMemo(() => {
         if (type === 'preventive') {
             return [
-                { label: 'Identification', colspan: 3, className: 'bg-slate-100 text-slate-700 font-bold' },
+                { label: 'Identification', colspan: 5, className: 'bg-slate-100 text-slate-700 font-bold' },
                 { label: 'Curage', colspan: 4, className: 'bg-blue-50 text-blue-800 font-bold' },
                 { label: 'Production', colspan: 2, className: 'bg-emerald-50 text-emerald-800 font-bold' },
                 { label: 'Ressources', colspan: 2, className: 'bg-amber-50 text-amber-800 font-bold' },
@@ -97,7 +114,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
             ];
         } else {
             return [
-                { label: 'Identification', colspan: 3, className: 'bg-slate-100 text-slate-700 font-bold' },
+                { label: 'Identification', colspan: 5, className: 'bg-slate-100 text-slate-700 font-bold' },
                 { label: 'Incidents', colspan: 2, className: 'bg-rose-50 text-rose-800 font-bold' },
                 { label: 'Résultats', colspan: 2, className: 'bg-emerald-50 text-emerald-800 font-bold' },
                 { label: 'Ressources', colspan: 2, className: 'bg-amber-50 text-amber-800 font-bold' },
@@ -111,6 +128,8 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
             { key: 'wilaya_code', label: "Code Wilaya", className: 'font-bold text-center' },
             { key: 'wilaya_name', label: "Wilaya", className: 'font-black' },
             { key: 'nb_communes', label: "Nb Communes", className: 'text-center' },
+            { key: 'year', label: 'Année', className: 'text-center font-bold text-slate-700' },
+            { key: 'week_number', label: 'Sem.', className: 'text-center font-bold text-slate-600' },
         ];
 
         if (type === 'preventive') {
@@ -189,6 +208,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                         </div>
                     </div>
 
+                    {hasLocationFilter && (
                     <div className="grid grid-cols-4 gap-6">
                         <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm hover:shadow-md transition-all">
                             <p className="text-slate-500 font-bold text-xs uppercase tracking-wider mb-2">Total Centres/Semaines</p>
@@ -219,6 +239,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                             <span className="font-black text-slate-800 text-sm">{kpis?.signedProgress || 0}% validés</span>
                         </div>
                     </div>
+                    )}
                 </div>
             </header>
 
@@ -227,13 +248,40 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                     filters={filters}
                     onFilterChange={updateFilters}
                     onSearch={setSearchTerm}
-                    totalCount={filteredData.length}
+                    searchValue={searchTerm}
+                    showCentre={true}
+                    showCommune={true}
+                    totalCount={hasLocationFilter ? filteredData.length : 0}
                     type="weekly"
+                    hideWeeklyPeriodSelectors
                 />
+
+                {!hasLocationFilter && (
+                    <div className="flex items-start gap-4 rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-amber-950">
+                        <Info className="w-6 h-6 flex-shrink-0 mt-0.5" />
+                        <div>
+                            <p className="font-black text-sm">Sélectionnez un centre et une commune</p>
+                            <p className="text-sm font-medium text-amber-900/90 mt-1">
+                                Choisissez un centre et une commune pour afficher les rapports hebdomadaires consolidés envoyés depuis ce centre pour cette commune.
+                            </p>
+                            <p className="text-sm font-medium text-amber-900/80 mt-2" dir="rtl">
+                                اختر المركز والبلدية لعرض التقارير الأسبوعية المرسلة من ذلك المركز لهذه البلدية.
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+                {error && hasLocationFilter && (
+                    <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 font-semibold text-sm">
+                        {error}
+                    </div>
+                )}
 
                 <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between backdrop-blur-md bg-white/90 mb-6 font-bold">
                     <div className="flex items-center gap-4">
-                        <span className="text-slate-500 text-xs uppercase tracking-widest">{data?.length || 0} rapports trouvés</span>
+                        <span className="text-slate-500 text-xs uppercase tracking-widest">
+                            {hasLocationFilter ? `${filteredData.length} rapport${filteredData.length !== 1 ? 's' : ''} trouvé${filteredData.length !== 1 ? 's' : ''}` : '—'}
+                        </span>
                     </div>
 
                     {selectedRows.length > 0 && (
@@ -250,7 +298,20 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                     )}
                 </div>
 
-                {!loading ? (
+                {hasLocationFilter && !loading && filteredData.length === 0 && !error && (
+                    <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+                        <p className="font-black text-slate-800 text-lg">Aucune donnée envoyée</p>
+                        <p className="text-slate-600 font-medium mt-2 max-w-lg mx-auto">
+                            Aucune information hebdomadaire consolidée n’a été reçue pour ce centre et cette commune.
+                        </p>
+                        <p className="text-slate-600 font-medium mt-3 max-w-lg mx-auto" dir="rtl">
+                            لم يتم إرسال المعلومات من هذا المركز لهذه البلدية.
+                        </p>
+                    </div>
+                )}
+
+                {hasLocationFilter && !loading ? (
+                    filteredData.length > 0 ? (
                     <DataTable
                         data={filteredData}
                         columns={columns}
@@ -262,11 +323,12 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                         selectedRowId={selectedRecord?.id}
                         pageSize={20}
                     />
-                ) : (
+                    ) : null
+                ) : hasLocationFilter && loading ? (
                     <div className="animate-pulse space-y-4">
                         {[...Array(5)].map((_, i) => <div key={i} className="h-20 bg-white border border-slate-200 rounded-3xl" />)}
                     </div>
-                )}
+                ) : null}
             </div>
 
             {showMap && (
@@ -286,7 +348,7 @@ const CollecteWeekly = ({ type = 'preventive' }) => {
                         record={selectedRecord}
                         onClose={() => setSelectedRecord(null)}
                         onStatusChange={(newStatus) => {
-                            fetchData(filters);
+                            fetchData(weeklyFetchParams);
                             setSelectedRecord(prev => prev ? { ...prev, status: newStatus } : null);
                         }}
                         model={model}
